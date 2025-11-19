@@ -332,6 +332,6 @@ export async function generateCourse(topic: string, apiKey: string) {
 			topic,
 			description,
 		},
-		materials: chapters,
+		chapters,
 	};
 }

@@ -45,7 +45,7 @@ export default {
 			if (messageBody.type === "generate_course") {
 				const { topic, courseId, userId } = messageBody;
 
-				const { course, materials } = await generateCourse(topic, env.DEEPSEEK_API_KEY);
+				const { course, chapters } = await generateCourse(topic, env.DEEPSEEK_API_KEY);
 
 				await db.insert(schema.coursesTable).values({
 					id: courseId,
@@ -54,14 +54,31 @@ export default {
 					userId,
 				});
 
-				const materialsDataToInsert: typeof schema.chaptersTable.$inferInsert[] = materials.map(material => ({
-					courseId,
-					description: material.description,
-					order: material.order,
-					title: material.title,
-				}));
+				const chaptersDataToInsert: typeof schema.chaptersTable.$inferInsert[] = [];
+				const subChaptersDataToInsert: typeof schema.subChaptersTable.$inferInsert[] = [];
 
-				await db.insert(schema.chaptersTable).values(materialsDataToInsert);
+				for (const chapter of chapters) {
+					const chapterId = crypto.randomUUID();
+					chaptersDataToInsert.push({
+						id: chapterId,
+						courseId,
+						description: chapter.description,
+						order: chapter.order,
+						title: chapter.title,
+					});
+
+					for (const subChapter of chapter.subChapters) {
+						subChaptersDataToInsert.push({
+							chapterId,
+							title: subChapter.title,
+							content: subChapter.content,
+						});
+					}
+				}
+
+				await db.insert(schema.chaptersTable).values(chaptersDataToInsert);
+
+				await db.insert(schema.subChaptersTable).values(subChaptersDataToInsert);
 
 				await db.update(schema.courseAvailabilityTable).set({
 					status: "generated",
