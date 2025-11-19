@@ -26,9 +26,12 @@
 		}
 	],
 	"queues": {
-		"consumers":
-      [
-      	{ "queue": "seamt" }
-      ]
+		"consumers": [
+			{
+				"queue": "seamt",
+				"max_retries": 4,
+				"max_concurrency": 8
+			}
+		]
 	}
 }

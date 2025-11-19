@@ -26,13 +26,12 @@
 		}
 	],
 	"queues": {
-		"producers":
-    [
-    	{
-    		"binding": "QUEUE",
-    		"queue": "seamt",
-    		"remote": true
-    	}
-    ]
+		"producers": [
+			{
+				"binding": "QUEUE",
+				"queue": "seamt",
+				"remote": true
+			}
+		]
 	}
 }
