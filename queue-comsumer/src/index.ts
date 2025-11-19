@@ -1,7 +1,7 @@
 import type { QueueMessage } from "@server/types/queue";
 import * as schema from "@server/db/schema";
 import { AISDKError } from "ai";
-import { DrizzleQueryError, eq } from "drizzle-orm";
+import { DrizzleError, DrizzleQueryError, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { generateCourse } from "./utils/course-generation";
 
@@ -47,7 +47,9 @@ export default {
 				const { topic, courseId, userId } = messageBody;
 
 				try {
+					console.log(`Starting course generation for topic: ${topic}`);
 					const { course, chapters } = await generateCourse(topic, env.DEEPSEEK_API_KEY);
+					console.log(`Generated ${chapters.length} chapters with subchapters`);
 
 					await db.insert(schema.coursesTable).values({
 						id: courseId,
@@ -59,6 +61,7 @@ export default {
 					const chaptersDataToInsert: typeof schema.chaptersTable.$inferInsert[] = [];
 					const subChaptersDataToInsert: typeof schema.subChaptersTable.$inferInsert[] = [];
 
+					console.log(`Processing ${chapters.length} chapters for insertion`);
 					for (const chapter of chapters) {
 						const chapterId = crypto.randomUUID();
 						chaptersDataToInsert.push({
@@ -69,18 +72,30 @@ export default {
 							title: chapter.title,
 						});
 
-						for (const subChapter of chapter.subChapters) {
-							subChaptersDataToInsert.push({
-								chapterId,
-								title: subChapter.title,
-								content: subChapter.content,
-							});
+						if (chapter.subChapters && Array.isArray(chapter.subChapters)) {
+							for (const subChapter of chapter.subChapters) {
+								subChaptersDataToInsert.push({
+									chapterId,
+									title: subChapter.title,
+									content: subChapter.content,
+								});
+							}
+						}
+						else {
+							console.warn(`Chapter "${chapter.title}" has no subChapters or invalid subChapters format`);
 						}
 					}
 
+					console.log(`Inserting ${chaptersDataToInsert.length} chapters`);
 					await db.insert(schema.chaptersTable).values(chaptersDataToInsert);
 
-					await db.insert(schema.subChaptersTable).values(subChaptersDataToInsert);
+					if (subChaptersDataToInsert.length > 0) {
+						console.log(`Inserting ${subChaptersDataToInsert.length} sub-chapters`);
+						await db.insert(schema.subChaptersTable).values(subChaptersDataToInsert);
+					}
+					else {
+						console.warn("No sub-chapters to insert");
+					}
 
 					await db.update(schema.courseAvailabilityTable).set({
 						status: "generated",
@@ -109,6 +124,13 @@ export default {
 							query: error.query,
 							params: error.params,
 							cause: error.cause,
+						});
+					}
+					else if (error instanceof DrizzleError) {
+						console.log("Drizzle Error", {
+							message: error.message,
+							name: error.name,
+							stack: error.stack,
 						});
 					}
 					else {

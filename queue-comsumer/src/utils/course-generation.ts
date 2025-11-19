@@ -269,7 +269,7 @@ EXAMPLE JSON OUTPUT:
     },
     {
 				"title": "Contoh Kasus",
-				"Ringkasan Chapter": "Variabel memudahkan kamu menyimpan nilai dan memodifikasi sesuai kebutuhan. Kenali tipe data agar operasi berjalan mulus."
+				"content": "Variabel memudahkan kamu menyimpan nilai dan memodifikasi sesuai kebutuhan. Kenali tipe data agar operasi berjalan mulus."
 		}
 ]
 
