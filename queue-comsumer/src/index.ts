@@ -51,6 +51,11 @@ export default {
 					const { course, chapters } = await generateCourse(topic, env.DEEPSEEK_API_KEY);
 					console.log(`Generated ${chapters.length} chapters with subchapters`);
 
+					// Validate that we have chapters
+					if (!chapters || chapters.length === 0) {
+						throw new Error("No chapters generated");
+					}
+
 					await db.insert(schema.coursesTable).values({
 						id: courseId,
 						topic,
@@ -63,6 +68,12 @@ export default {
 
 					console.log(`Processing ${chapters.length} chapters for insertion`);
 					for (const chapter of chapters) {
+						// Validate chapter data
+						if (!chapter.title || !chapter.description) {
+							console.error("Invalid chapter data", chapter);
+							throw new Error(`Invalid chapter data: missing title or description`);
+						}
+
 						const chapterId = crypto.randomUUID();
 						chaptersDataToInsert.push({
 							id: chapterId,
@@ -74,6 +85,12 @@ export default {
 
 						if (chapter.subChapters && Array.isArray(chapter.subChapters)) {
 							for (const subChapter of chapter.subChapters) {
+								// Validate subChapter data
+								if (!subChapter.title || !subChapter.content) {
+									console.warn(`Invalid subChapter data in chapter "${chapter.title}"`, subChapter);
+									continue; // Skip invalid subchapter instead of failing
+								}
+
 								subChaptersDataToInsert.push({
 									chapterId,
 									title: subChapter.title,
@@ -106,6 +123,19 @@ export default {
 					console.log(`Generated course with id ${courseId} and topic ${topic}`);
 				}
 				catch (error) {
+					// Update course availability status to failed
+					try {
+						await db.update(schema.courseAvailabilityTable).set({
+							status: "failed",
+						}).where(
+							eq(schema.courseAvailabilityTable.courseId, courseId),
+						);
+						console.log(`Updated course ${courseId} status to failed`);
+					}
+					catch (updateError) {
+						console.error("Failed to update course availability status", updateError);
+					}
+
 					// retry if error is AISDKError or unknown error, if the error is DrizzleQueryError, do not retry
 					if (error instanceof AISDKError) {
 						console.log("AI SDK Error", {

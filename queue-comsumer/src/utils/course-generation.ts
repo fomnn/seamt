@@ -108,8 +108,14 @@ EXAMPLE JSON OUTPUT:
         "order": 4,
         "subject": "Neural Networks and Deep Learning"
     },
-    "Model Evaluation and Validation",
-    "Real-world Applications and Case Studies"
+    {
+        "order": 5,
+        "subject": "Model Evaluation and Validation"
+    },
+    {
+        "order": 6,
+        "subject": "Real-world Applications and Case Studies"
+    }
 ]
 
 EXAMPLE INPUT:
@@ -311,21 +317,33 @@ export async function generateCourse(topic: string, apiKey: string) {
 	const { description } = await generateCourseDescription(topic, apiKey);
 	const chapterTitles = await generateChapterList(topic, apiKey);
 
-	const chapters = await Promise.all(
-		chapterTitles.map(async (chapterTitle, i) => {
+	// Validate chapter titles
+	if (!chapterTitles || chapterTitles.length === 0) {
+		throw new Error("Failed to generate chapter list");
+	}
+
+	// Generate chapters sequentially to avoid rate limiting
+	const chapters = [];
+	for (let i = 0; i < chapterTitles.length; i++) {
+		const chapterTitle = chapterTitles[i];
+		try {
 			const { description, title } = await generateChapterDescription(chapterTitle.subject, apiKey);
 			const subChapters = await generateChapterContents(chapterTitle.subject, apiKey);
 
 			console.log(`Generated chapter ${i + 1} of ${chapterTitles.length}`);
 
-			return {
+			chapters.push({
 				order: i + 1,
 				description,
 				title,
 				subChapters,
-			};
-		}),
-	);
+			});
+		}
+		catch (error) {
+			console.error(`Failed to generate chapter ${i + 1}: ${chapterTitle.subject}`, error);
+			throw error;
+		}
+	}
 
 	return {
 		course: {
