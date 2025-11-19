@@ -1,0 +1,1 @@
+ALTER TABLE `course_availability_table` ADD `topic` text NOT NULL;

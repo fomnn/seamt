@@ -1,0 +1,1 @@
+ALTER TABLE `course_availability_table` ADD `user_id` text NOT NULL REFERENCES users_table(id);

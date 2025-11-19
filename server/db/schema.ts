@@ -1,60 +1,91 @@
-import { randomUUID } from 'node:crypto'
-import { relations } from 'drizzle-orm'
-import { int, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { randomUUID } from "node:crypto";
+import { relations } from "drizzle-orm";
+import { int, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-export const usersTable = sqliteTable('users_table', {
-  id: text('id').primaryKey().$defaultFn(() => randomUUID()),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  password: text('password').notNull(),
-})
+const courseAvailabilityStatusEnum = ["generated", "in_progress", "failed"] as const;
 
-export const coursesTable = sqliteTable('courses_table', {
-  id: text('id').primaryKey().$defaultFn(() => randomUUID()),
-  topic: text('topic').notNull(),
-  description: text('description').notNull(),
-  userId: text('user_id').notNull().references(() => usersTable.id),
-})
+export const timestamps = {
+	createdAt: int("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
+	updatedAt: int("updated_at", { mode: "timestamp" }).$defaultFn(() => new Date()).$onUpdateFn(() => new Date()),
+};
 
-export const chaptersTable = sqliteTable('chapters_table', {
-  id: text('id').primaryKey().$defaultFn(() => randomUUID()),
-  courseId: text('course_id').notNull().references(() => coursesTable.id),
-  order: int('order').notNull(),
-  title: text('title').notNull(),
-  description: text('description').notNull(),
-  estimatedTimeReading: integer('estimated_time_reading'), // in minutes
-})
+export const usersTable = sqliteTable("users_table", {
+	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+	name: text("name").notNull(),
+	email: text("email").notNull().unique(),
+	password: text("password").notNull(),
+	...timestamps,
+});
 
-export const subChaptersTable = sqliteTable('sub_chapters_table', {
-  id: text('id').primaryKey().$defaultFn(() => randomUUID()),
-  chapterId: text('chapter_id').notNull().references(() => chaptersTable.id),
-  title: text('title').notNull(),
-  content: text('content').notNull(),
-})
+export const coursesTable = sqliteTable("courses_table", {
+	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+	topic: text("topic").notNull(),
+	description: text("description").notNull(),
+	userId: text("user_id").notNull().references(() => usersTable.id),
+	...timestamps,
+});
+
+export const courseAvailabilityTable = sqliteTable("course_availability_table", {
+	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+	status: text("status", { enum: courseAvailabilityStatusEnum }).notNull(),
+	topic: text("topic").notNull(),
+	userId: text("user_id").notNull().references(() => usersTable.id),
+	courseId: text("course_id").notNull().references(() => coursesTable.id),
+	...timestamps,
+});
+
+export const chaptersTable = sqliteTable("chapters_table", {
+	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+	courseId: text("course_id").notNull().references(() => coursesTable.id),
+	order: int("order").notNull(),
+	title: text("title").notNull(),
+	description: text("description").notNull(),
+	estimatedTimeReading: integer("estimated_time_reading"), // in minutes
+	...timestamps,
+});
+
+export const subChaptersTable = sqliteTable("sub_chapters_table", {
+	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+	chapterId: text("chapter_id").notNull().references(() => chaptersTable.id),
+	title: text("title").notNull(),
+	content: text("content").notNull(),
+	...timestamps,
+});
 
 export const usersRelations = relations(usersTable, ({ many }) => ({
-  courses: many(coursesTable),
-}))
+	courses: many(coursesTable),
+}));
 
 export const coursesRelations = relations(coursesTable, ({ one, many }) => ({
-  user: one(usersTable, {
-    fields: [coursesTable.userId],
-    references: [usersTable.id],
-  }),
-  chapters: many(chaptersTable),
-}))
+	user: one(usersTable, {
+		fields: [coursesTable.userId],
+		references: [usersTable.id],
+	}),
+	chapters: many(chaptersTable),
+}));
 
 export const chaptersRelations = relations(chaptersTable, ({ one, many }) => ({
-  course: one(coursesTable, {
-    fields: [chaptersTable.courseId],
-    references: [coursesTable.id],
-  }),
-  subChapters: many(subChaptersTable),
-}))
+	course: one(coursesTable, {
+		fields: [chaptersTable.courseId],
+		references: [coursesTable.id],
+	}),
+	subChapters: many(subChaptersTable),
+}));
 
 export const subChaptersRelations = relations(subChaptersTable, ({ one }) => ({
-  chapter: one(chaptersTable, {
-    fields: [subChaptersTable.chapterId],
-    references: [chaptersTable.id],
-  }),
-}))
+	chapter: one(chaptersTable, {
+		fields: [subChaptersTable.chapterId],
+		references: [chaptersTable.id],
+	}),
+}));
+
+export const courseAvailabilityRelations = relations(courseAvailabilityTable, ({ one }) => ({
+	course: one(coursesTable, {
+		fields: [courseAvailabilityTable.courseId],
+		references: [coursesTable.id],
+	}),
+	user: one(usersTable, {
+		fields: [courseAvailabilityTable.userId],
+		references: [usersTable.id],
+	}),
+}));

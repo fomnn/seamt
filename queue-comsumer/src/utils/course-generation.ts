@@ -1,21 +1,21 @@
-import { createDeepSeek } from '@ai-sdk/deepseek'
-import { generateObject } from 'ai'
-import { z } from 'zod'
+import { createDeepSeek } from "@ai-sdk/deepseek";
+import { generateObject } from "ai";
+import { z } from "zod";
 
-async function generateDescription(topic: string, apiKey: string) {
-  const deepseek = createDeepSeek({ apiKey })
+async function generateCourseDescription(topic: string, apiKey: string) {
+	const deepseek = createDeepSeek({ apiKey });
 
-  const { object } = await generateObject({
-    model: deepseek('deepseek-chat'),
-    temperature: 0.7,
-    maxOutputTokens: 1500,
-    schema: z.object({
-      description: z.string(),
-    }),
-    messages: [
-      {
-        role: 'system',
-        content: `
+	const { object } = await generateObject({
+		model: deepseek("deepseek-chat"),
+		temperature: 0.7,
+		maxOutputTokens: 1500,
+		schema: z.object({
+			description: z.string(),
+		}),
+		messages: [
+			{
+				role: "system",
+				content: `
 You are an expert educational content creator. When the user provides a topic, generate a comprehensive description of the topic and output in this exact JSON format:
 
 {
@@ -35,30 +35,30 @@ EXAMPLE JSON OUTPUT:
     "description": "Machine Learning is a subset of artificial intelligence that enables computers to learn without being explicitly programmed... [brief overview of 1-2 sentences]"
 }
         `,
-      },
-      {
-        role: 'user',
-        content: `the topic is ${topic}`,
-      },
-    ],
-  })
+			},
+			{
+				role: "user",
+				content: `the topic is ${topic}`,
+			},
+		],
+	});
 
-  return object
+	return object;
 }
 
-async function generateSubjectList(topic: string, apiKey: string) {
-  const deepseek = createDeepSeek({ apiKey })
+async function generateChapterList(topic: string, apiKey: string) {
+	const deepseek = createDeepSeek({ apiKey });
 
-  const { object: subjects } = await generateObject({
-    model: deepseek('deepseek-chat'),
-    schema: z.array(z.object({
-      order: z.number().describe('The order of the subject'),
-      subject: z.string().describe('The subject name'),
-    })),
-    messages: [
-      {
-        role: 'system',
-        content: `
+	const { object: subjects } = await generateObject({
+		model: deepseek("deepseek-chat"),
+		schema: z.array(z.object({
+			order: z.number().describe("The order of the subject"),
+			subject: z.string().describe("The subject name"),
+		})),
+		messages: [
+			{
+				role: "system",
+				content: `
 You are an expert educational content creator. When the user provides a topic, generate a comprehensive list of subjects/chapters related to that topic and output them in this exact JSON format:
 
 [
@@ -148,39 +148,37 @@ EXAMPLE JSON OUTPUT:
 ]
     `,
 
-      },
-      {
-        role: 'user',
-        content: `the topic is ${topic}`,
-      },
-    ],
-  })
+			},
+			{
+				role: "user",
+				content: `the topic is ${topic}`,
+			},
+		],
+	});
 
-  return subjects
+	return subjects;
 }
 
-async function generateSubjectContent(subject: string, apiKey: string) {
-  const deepseek = createDeepSeek({ apiKey })
+async function generateChapterDescription(subject: string, apiKey: string) {
+	const deepseek = createDeepSeek({ apiKey });
 
-  const { object } = await generateObject({
-    model: deepseek('deepseek-chat'),
-    temperature: 0.7,
-    maxOutputTokens: 1500,
-    schema: z.object({
-      title: z.string(),
-      description: z.string(),
-      content: z.string(),
-    }),
-    messages: [
-      {
-        role: 'system',
-        content: `
+	const { object } = await generateObject({
+		model: deepseek("deepseek-chat"),
+		temperature: 0.7,
+		maxOutputTokens: 1500,
+		schema: z.object({
+			title: z.string(),
+			description: z.string(),
+		}),
+		messages: [
+			{
+				role: "system",
+				content: `
 You are an expert educational content creator. When the user provides a topic, generate structured learning material and output in this exact JSON format:
 
 {
     "title": "string - clear and engaging title",
     "description": "string - brief overview of 1-2 sentences",
-    "content": "string - comprehensive educational content with clear explanations, examples, and key points"
 }
 
 Guidelines:
@@ -197,42 +195,143 @@ EXAMPLE JSON OUTPUT:
 {
     "title": "Fundamentals of Machine Learning",
     "description": "Learn the basic concepts, types, and real-world applications of machine learning algorithms",
-    "content": "Machine Learning is a subset of artificial intelligence that enables computers to learn without being explicitly programmed... [detailed educational content]"
 }
         `,
-      },
-      {
-        role: 'user',
-        content: `the topic is ${subject}`,
-      },
-    ],
-  })
+			},
+			{
+				role: "user",
+				content: `the topic is ${subject}`,
+			},
+		],
+	});
 
-  return object
+	return object;
+}
+
+async function generateChapterContents(subject: string, apiKey: string) {
+	const deepseek = createDeepSeek({ apiKey });
+
+	const { object: contents } = await generateObject({
+		model: deepseek("deepseek-chat"),
+		temperature: 0.7,
+		maxOutputTokens: 3000,
+		schema: z.array(z.object({
+			title: z.string().describe("The content section title"),
+			content: z.string().describe("The detailed content explanation"),
+		})),
+		messages: [
+			{
+				role: "system",
+				content: `
+You are an expert educational content creator. When the user provides a subject/chapter topic, generate detailed learning content sections and output them in this exact JSON format:
+
+[
+    {
+        "title": "string - clear section title",
+        "content": "string - detailed explanation with examples and key points"
+    },
+    {
+        "title": "string - clear section title",
+        "content": "string - detailed explanation with examples and key points"
+    }
+]
+
+Guidelines:
+- Create 4-8 content sections that cover the subject comprehensively
+- Each section should have a clear, descriptive title
+- Content should be detailed, educational, and easy to understand
+- Include practical examples, tips, and important notes
+- Use bullet points (with - or •) for lists within content
+- Highlight important concepts with backticks when relevant
+- Progress from basic concepts to more advanced topics
+- Make content engaging and suitable for learners
+
+EXAMPLE INPUT:
+Python Variables and Data Types
+
+EXAMPLE JSON OUTPUT:
+[
+    {
+        "title": "Memahami variabel",
+        "content": "Variabel adalah penampung nilai. Python tidak perlu deklarasi tipe secara eksplisit, sehingga kamu bisa langsung menuliskan nama variabel dan nilainya.\\n- Gunakan nama variabel yang deskriptif, misalnya \`total_siswa\`.\\n- Python bersifat case-sensitive: \`Data\` berbeda dengan \`data\`."
+    },
+    {
+        "title": "Tipe data dasar",
+        "content": "Python memiliki tipe data utama seperti \`int\`, \`float\`, \`str\`, \`bool\`, dan struktur data seperti \`list\`, \`tuple\`, dan \`dict\`.\\nPastikan tipe data sesuai dengan operasi yang ingin dilakukan untuk menghindari runtime error."
+    },
+    {
+        "title": "Konversi tipe data",
+        "content": "Kamu dapat mengonversi tipe data menggunakan fungsi bawaan seperti \`int()\`, \`float()\`, \`str()\`.\\n- Contoh: \`int('123')\` menghasilkan 123\\n- Hati-hati dengan konversi yang tidak valid, seperti \`int('abc')\` akan menghasilkan error."
+    },
+    {
+        "title": "Operasi pada variabel",
+        "content": "Variabel dapat digunakan dalam berbagai operasi aritmatika, string concatenation, dan operasi logika.\\n- Aritmatika: \`x + y\`, \`x * y\`\\n- String: \`nama + ' ' + belakang\`\\n- Logika: \`x > 10 and y < 5\`"
+    },
+    {
+				"title": "Contoh Kasus",
+				"Ringkasan Chapter": "Variabel memudahkan kamu menyimpan nilai dan memodifikasi sesuai kebutuhan. Kenali tipe data agar operasi berjalan mulus."
+		}
+]
+
+EXAMPLE INPUT:
+Introduction to Machine Learning
+
+EXAMPLE JSON OUTPUT:
+[
+    {
+        "title": "What is Machine Learning?",
+        "content": "Machine Learning is a subset of artificial intelligence that enables computers to learn and improve from experience without being explicitly programmed.\\n- It uses algorithms to identify patterns in data\\n- Applications include recommendation systems, image recognition, and predictive analytics\\n- Three main types: supervised, unsupervised, and reinforcement learning"
+    },
+    {
+        "title": "Key Components of ML Systems",
+        "content": "Every machine learning system consists of three essential components:\\n- \`Data\`: The raw information used for training\\n- \`Model\`: The algorithm that learns patterns\\n- \`Predictions\`: The output generated by the trained model\\nQuality of data directly impacts model performance."
+    },
+    {
+        "title": "The Learning Process",
+        "content": "Machine learning follows a systematic process:\\n1. Collect and prepare data\\n2. Choose an appropriate algorithm\\n3. Train the model on training data\\n4. Evaluate performance on test data\\n5. Fine-tune and optimize\\n6. Deploy for real-world use"
+    },
+    {
+        "title": "Common Applications",
+        "content": "Machine learning powers many modern technologies:\\n- \`Email filtering\`: Spam detection\\n- \`Healthcare\`: Disease diagnosis and drug discovery\\n- \`Finance\`: Fraud detection and algorithmic trading\\n- \`Transportation\`: Self-driving cars\\n- \`Entertainment\`: Content recommendations on Netflix and Spotify"
+    }
+]
+        `,
+			},
+			{
+				role: "user",
+				content: `the subject is ${subject}`,
+			},
+		],
+	});
+
+	return contents;
 }
 
 export async function generateCourse(topic: string, apiKey: string) {
-  const { description } = await generateDescription(topic, apiKey)
-  const subjects = await generateSubjectList(topic, apiKey)
+	const { description } = await generateCourseDescription(topic, apiKey);
+	const chapterTitles = await generateChapterList(topic, apiKey);
 
-  const materials = await Promise.all(
-    subjects.map((subject, i) => {
-      const material = generateSubjectContent(subject.subject, apiKey)
+	const chapters = await Promise.all(
+		chapterTitles.map(async (chapterTitle, i) => {
+			const { description, title } = await generateChapterDescription(chapterTitle.subject, apiKey);
+			const subChapters = await generateChapterContents(chapterTitle.subject, apiKey);
 
-      console.log(`Generated material ${i + 1} of ${subjects.length}`)
+			console.log(`Generated chapter ${i + 1} of ${chapterTitles.length}`);
 
-      return {
-        ...material,
-        order: i + 1,
-      }
-    }),
-  )
+			return {
+				order: i + 1,
+				description,
+				title,
+				subChapters,
+			};
+		}),
+	);
 
-  return {
-    course: {
-      topic,
-      description,
-    },
-    materials,
-  }
+	return {
+		course: {
+			topic,
+			description,
+		},
+		materials: chapters,
+	};
 }

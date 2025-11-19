@@ -1,26 +1,26 @@
 {
-  "compilerOptions": {
-    "types": ["./worker-configuration.d.ts", "node", "./env.d.ts"]
-  },
-  "references": [
-    {
-      "path": "./.nuxt/tsconfig.app.json"
-    },
-    {
-      "path": "./.nuxt/tsconfig.server.json"
-    },
-    {
-      "path": "./.nuxt/tsconfig.shared.json"
-    },
-    {
-      "path": "./.nuxt/tsconfig.node.json"
-    }
-  ],
-  // https://nuxt.com/docs/guide/concepts/typescript
-  "files": [],
-  "exclude": [
-    "node_modules",
-    "dist",
-    ".output"
-  ]
+	"compilerOptions": {
+		"types": ["./worker-configuration.d.ts", "node", "./env.d.ts"]
+	},
+	"references": [
+		{
+			"path": "./.nuxt/tsconfig.app.json"
+		},
+		{
+			"path": "./.nuxt/tsconfig.server.json"
+		},
+		{
+			"path": "./.nuxt/tsconfig.shared.json"
+		},
+		{
+			"path": "./.nuxt/tsconfig.node.json"
+		}
+	],
+	// https://nuxt.com/docs/guide/concepts/typescript
+	"files": [],
+	"exclude": [
+		"node_modules",
+		"dist",
+		".output"
+	]
 }

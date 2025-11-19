@@ -1,70 +1,70 @@
 <script lang="ts" setup>
-import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
-import type z from 'zod'
-import { ref } from 'vue'
-import { SignupBodySchema } from '~~/shared/validations/auth'
+import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
+import type z from "zod";
+import { ref } from "vue";
+import { SignupBodySchema } from "~~/shared/validations/auth";
 
-type Schema = z.output<typeof SignupBodySchema>
+type Schema = z.output<typeof SignupBodySchema>;
 
 const fields: AuthFormField[] = [
-  {
-    name: 'name',
-    type: 'text',
-    label: 'Name',
-    placeholder: 'Enter your name',
-    required: true,
-  },
-  {
-    name: 'email',
-    type: 'email',
-    label: 'Email',
-    placeholder: 'Enter your email',
-    required: true,
-  },
-  {
-    name: 'password',
-    label: 'Password',
-    type: 'password',
-    placeholder: 'Enter your password',
-    required: true,
-  },
-  {
-    name: 'agree',
-    label: 'I agree to the terms and conditions',
-    type: 'checkbox',
-  },
-]
+	{
+		name: "name",
+		type: "text",
+		label: "Name",
+		placeholder: "Enter your name",
+		required: true,
+	},
+	{
+		name: "email",
+		type: "email",
+		label: "Email",
+		placeholder: "Enter your email",
+		required: true,
+	},
+	{
+		name: "password",
+		label: "Password",
+		type: "password",
+		placeholder: "Enter your password",
+		required: true,
+	},
+	{
+		name: "agree",
+		label: "I agree to the terms and conditions",
+		type: "checkbox",
+	},
+];
 
-const { fetch: fetchUserSession } = useUserSession()
-const isLoading = ref(false)
+const { fetch: fetchUserSession } = useUserSession();
+const isLoading = ref(false);
 
 async function onSubmit({ data }: FormSubmitEvent<Schema>) {
-  isLoading.value = true
+	isLoading.value = true;
 
-  await $fetch('/api/auth/signup', {
-    method: 'POST',
-    body: data,
-  })
+	await $fetch("/api/auth/signup", {
+		method: "POST",
+		body: data,
+	});
 
-  isLoading.value = false
-  await fetchUserSession()
-  await navigateTo('/dashboard')
+	isLoading.value = false;
+	await fetchUserSession();
+	await navigateTo("/dashboard");
 }
 </script>
 
 <template>
-  <div class="">
-    <main class="mx-auto flex w-full max-w-4xl flex-col items-center gap-12 px-6 pb-20">
-      <UPageCard class="w-full max-w-md">
-        <UAuthForm
-          description="Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI."
-          :fields="fields"
-          icon="i-lucide-user-plus"
-          :schema="SignupBodySchema"
-          title="Daftar"
-          @submit="onSubmit"
-        />
-      </UPageCard>
-    </main>
-  </div>
+	<div class="">
+		<main class="mx-auto flex w-full max-w-4xl flex-col items-center gap-12 px-6 pb-20">
+			<UPageCard class="w-full max-w-md">
+				<UAuthForm
+					description="Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI."
+					:fields="fields"
+					icon="i-lucide-user-plus"
+					:schema="SignupBodySchema"
+					title="Daftar"
+					@submit="onSubmit"
+				/>
+			</UPageCard>
+		</main>
+	</div>
 </template>

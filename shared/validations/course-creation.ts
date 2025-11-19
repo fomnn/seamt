@@ -1,5 +1,5 @@
-import z from 'zod'
+import z from "zod";
 
 export const CreateCourseBodySchema = z.object({
-  topic: z.string().min(3).max(100),
-})
+	topic: z.string().min(3).max(100),
+});

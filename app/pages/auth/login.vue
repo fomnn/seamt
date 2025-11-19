@@ -1,61 +1,61 @@
 <script lang="ts" setup>
-import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
-import type z from 'zod'
+import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
+import type z from "zod";
 
-type Schema = z.output<typeof LoginBodySchema>
+type Schema = z.output<typeof LoginBodySchema>;
 
 const fields: AuthFormField[] = [
-  {
-    name: 'email',
-    type: 'email',
-    label: 'Email',
-    placeholder: 'Enter your email',
-    required: true,
-    defaultValue: 'asep@example.com',
-  },
-  {
-    name: 'password',
-    label: 'Password',
-    type: 'password',
-    placeholder: 'Enter your password',
-    required: true,
-    defaultValue: 'asepasep',
-  },
-]
+	{
+		name: "email",
+		type: "email",
+		label: "Email",
+		placeholder: "Enter your email",
+		required: true,
+		defaultValue: "asep@example.com",
+	},
+	{
+		name: "password",
+		label: "Password",
+		type: "password",
+		placeholder: "Enter your password",
+		required: true,
+		defaultValue: "asepasep",
+	},
+];
 
-const { fetch: fetchUserSession } = useUserSession()
-const route = useRoute()
-const redirect = route.query.redirect as string | undefined
+const { fetch: fetchUserSession } = useUserSession();
+const route = useRoute();
+const redirect = route.query.redirect as string | undefined;
 
-const isLoading = ref(false)
+const isLoading = ref(false);
 
 async function onSubmit({ data }: FormSubmitEvent<Schema>) {
-  isLoading.value = true
+	isLoading.value = true;
 
-  await $fetch('/api/auth/login', {
-    method: 'POST',
-    body: data,
-  })
+	await $fetch("/api/auth/login", {
+		method: "POST",
+		body: data,
+	});
 
-  isLoading.value = false
-  await fetchUserSession()
-  await navigateTo(redirect || '/dashboard')
+	isLoading.value = false;
+	await fetchUserSession();
+	await navigateTo(redirect || "/dashboard");
 }
 </script>
 
 <template>
-  <div class="">
-    <main class="mx-auto flex w-full max-w-4xl flex-col items-center gap-12 px-6 pb-20">
-      <UPageCard class="w-full max-w-md">
-        <UAuthForm
-          description="Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres."
-          :fields="fields"
-          icon="i-lucide-user"
-          :schema="LoginBodySchema"
-          title="Login"
-          @submit="onSubmit"
-        />
-      </UPageCard>
-    </main>
-  </div>
+	<div class="">
+		<main class="mx-auto flex w-full max-w-4xl flex-col items-center gap-12 px-6 pb-20">
+			<UPageCard class="w-full max-w-md">
+				<UAuthForm
+					description="Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres."
+					:fields="fields"
+					icon="i-lucide-user"
+					:schema="LoginBodySchema"
+					title="Login"
+					@submit="onSubmit"
+				/>
+			</UPageCard>
+		</main>
+	</div>
 </template>

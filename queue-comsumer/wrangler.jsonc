@@ -3,32 +3,32 @@
  * https://developers.cloudflare.com/workers/wrangler/configuration/
  */
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "seamt-queue-comsumer",
-  "main": "src/index.ts",
-  "compatibility_date": "2025-11-17",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": {
-    "enabled": true
-  },
-  "routes": [
-    {
-      "pattern": "queueconsumer.seamt.fomnn.org",
-      "custom_domain": true
-    }
-  ],
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "seamt",
-      "database_id": "9729f7e2-2786-4b4f-a6f3-7c94c6ffe1ff",
-      "remote": true
-    }
-  ],
-  "queues": {
-    "consumers":
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "seamt-queue-comsumer",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-11-17",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true
+	},
+	"routes": [
+		{
+			"pattern": "queueconsumer.seamt.fomnn.org",
+			"custom_domain": true
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "seamt",
+			"database_id": "9729f7e2-2786-4b4f-a6f3-7c94c6ffe1ff",
+			"remote": true
+		}
+	],
+	"queues": {
+		"consumers":
       [
-        { "queue": "seamt" }
+      	{ "queue": "seamt" }
       ]
-  }
+	}
 }

@@ -1,19 +1,22 @@
-import { randomUUID } from 'node:crypto'
-import { coursesTable } from '~~/server/db/schema'
-import { CreateCourseBodySchema } from '~~/shared/validations/course-creation'
+import { randomUUID } from "node:crypto";
+import { courseAvailabilityTable } from "~~/server/db/schema";
+import { CreateCourseBodySchema } from "~~/shared/validations/course-creation";
 
 export default defineEventHandler(async (event) => {
-  const db = getDb(event)
-  const { topic } = await readValidatedBody(event, CreateCourseBodySchema.parse)
-  const { user } = await requireUserSession(event)
+	const db = getDb(event);
+	const { topic } = await readValidatedBody(event, CreateCourseBodySchema.parse);
+	const { user } = await requireUserSession(event);
 
-  const courseId = randomUUID()
+	const courseId = randomUUID();
 
-  await addTopicToGenerateCourseQueue(topic, courseId, user.id)
+	await addTopicToGenerateCourseQueue(topic, courseId, user.id);
 
-  await db.insert(coursesTable)
+	await db.insert(courseAvailabilityTable).values({
+		courseId,
+		status: "in_progress",
+		topic,
+		userId: user.id,
+	});
 
-  return {
-    courseId,
-  }
-})
+	return null;
+});
