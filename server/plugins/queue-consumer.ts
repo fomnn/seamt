@@ -1,8 +1,11 @@
 import type { QueueMessage } from "../types/queue";
+import { processCourseGeneration } from "../utils/course-generation";
 
 export default defineNitroPlugin((nitroApp) => {
-	nitroApp.hooks.hook("cloudflare:queue", async ({ batch }) => {
-		console.log("Received batch", batch);
+	nitroApp.hooks.hook("cloudflare:queue", async ({ batch, env }) => {
+		const d1 = (env as any).DB as D1Database;
+		const deepseekApiKey = (env as any).DEEPSEEK_API_KEY as string;
+
 		for (const message of batch.messages) {
 			const messageBody = message.body as unknown as QueueMessage | Error;
 
@@ -17,10 +20,13 @@ export default defineNitroPlugin((nitroApp) => {
 			if (messageBody.type === "generate_course") {
 				const { topic, courseId, userId } = messageBody;
 
-				console.log({
+				await processCourseGeneration({
 					topic,
 					courseId,
 					userId,
+				}, {
+					apiKey: deepseekApiKey,
+					d1,
 				});
 			}
 		}
