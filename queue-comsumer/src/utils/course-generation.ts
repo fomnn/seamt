@@ -243,12 +243,11 @@ You are an expert educational content creator. When the user provides a subject/
 ]
 
 Guidelines:
-- Create 4-8 content sections that cover the subject comprehensively
+- Create 3-5 content sections that cover the subject comprehensively
 - Each section should have a clear, descriptive title
 - Content should be detailed, educational, and easy to understand
-- Include practical examples, tips, and important notes
-- Use bullet points (with - or •) for lists within content
-- Highlight important concepts with backticks when relevant
+- Include practical tips, and important notes
+- Use markdown formatting for lists, bold, italic, etc.
 - Progress from basic concepts to more advanced topics
 - Make content engaging and suitable for learners
 

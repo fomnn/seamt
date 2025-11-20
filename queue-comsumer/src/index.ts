@@ -47,7 +47,6 @@ export default {
 				const { topic, courseId, userId } = messageBody;
 
 				try {
-					console.log(`Starting course generation for topic: ${topic}`);
 					const { course, chapters } = await generateCourse(topic, env.DEEPSEEK_API_KEY);
 					console.log(`Generated ${chapters.length} chapters with subchapters`);
 
@@ -56,17 +55,9 @@ export default {
 						throw new Error("No chapters generated");
 					}
 
-					await db.insert(schema.coursesTable).values({
-						id: courseId,
-						topic,
-						description: course.description,
-						userId,
-					});
-
 					const chaptersDataToInsert: typeof schema.chaptersTable.$inferInsert[] = [];
 					const subChaptersDataToInsert: typeof schema.subChaptersTable.$inferInsert[] = [];
 
-					console.log(`Processing ${chapters.length} chapters for insertion`);
 					for (const chapter of chapters) {
 						// Validate chapter data
 						if (!chapter.title || !chapter.description) {
@@ -103,38 +94,24 @@ export default {
 						}
 					}
 
-					console.log(`Inserting ${chaptersDataToInsert.length} chapters`);
+					await db.insert(schema.coursesTable).values({
+						id: courseId,
+						topic,
+						description: course.description,
+						userId,
+					});
 
-					// Batch insert chapters if there are many
-					if (chaptersDataToInsert.length > 20) {
-						const CHAPTER_BATCH_SIZE = 20;
-						for (let i = 0; i < chaptersDataToInsert.length; i += CHAPTER_BATCH_SIZE) {
-							const batch = chaptersDataToInsert.slice(i, i + CHAPTER_BATCH_SIZE);
-							await db.insert(schema.chaptersTable).values(batch);
-							console.log(`Inserted chapter batch ${Math.floor(i / CHAPTER_BATCH_SIZE) + 1}: ${batch.length} chapters`);
-						}
-					}
-					else {
-						await db.insert(schema.chaptersTable).values(chaptersDataToInsert);
+					for (const chapterData of chaptersDataToInsert) {
+						await db.insert(schema.chaptersTable).values(chapterData);
 					}
 
-					if (subChaptersDataToInsert.length > 0) {
-						console.log(`Inserting ${subChaptersDataToInsert.length} sub-chapters in batches`);
+					console.log("Inserted chapters");
 
-						// Batch insert to avoid D1 parameter limit
-						// D1 has a limit on parameters per query, so we batch insert
-						const BATCH_SIZE = 50; // Safe batch size to stay under parameter limits
-						for (let i = 0; i < subChaptersDataToInsert.length; i += BATCH_SIZE) {
-							const batch = subChaptersDataToInsert.slice(i, i + BATCH_SIZE);
-							await db.insert(schema.subChaptersTable).values(batch);
-							console.log(`Inserted batch ${Math.floor(i / BATCH_SIZE) + 1}: ${batch.length} sub-chapters`);
-						}
+					for (const subChapterData of subChaptersDataToInsert) {
+						await db.insert(schema.subChaptersTable).values(subChapterData);
+					}
 
-						console.log(`Successfully inserted all ${subChaptersDataToInsert.length} sub-chapters`);
-					}
-					else {
-						console.warn("No sub-chapters to insert");
-					}
+					console.log("Inserted subchapters");
 
 					await db.update(schema.courseAvailabilityTable).set({
 						status: "generated",
