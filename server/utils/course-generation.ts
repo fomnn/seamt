@@ -358,7 +358,7 @@ export async function generateCourse(topic: string, apiKey: string) {
 			});
 		}
 		catch (error) {
-			console.error(`Failed to generate chapter ${i + 1}: ${chapterTitle.subject}`, error);
+			console.error(`Failed to generate chapter ${i + 1}: ${chapterTitle?.subject}`, error);
 			throw error;
 		}
 	}
