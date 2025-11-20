@@ -1,6 +1,8 @@
 import type { QueueMessage } from "../types/queue";
 import { processCourseGeneration } from "../utils/course-generation";
 
+globalThis.AI_SDK_LOG_WARNINGS = false;
+
 export default defineNitroPlugin((nitroApp) => {
 	nitroApp.hooks.hook("cloudflare:queue", async ({ batch, env }) => {
 		const d1 = (env as any).DB as D1Database;
