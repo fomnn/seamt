@@ -30,7 +30,7 @@ export const courseAvailabilityTable = sqliteTable("course_availability_table", 
 	status: text("status", { enum: courseAvailabilityStatusEnum }).notNull(),
 	topic: text("topic").notNull(),
 	userId: text("user_id").notNull().references(() => usersTable.id),
-	courseId: text("course_id").notNull().references(() => coursesTable.id),
+	courseId: text("course_id").notNull(),
 	...timestamps,
 });
 
@@ -80,10 +80,6 @@ export const subChaptersRelations = relations(subChaptersTable, ({ one }) => ({
 }));
 
 export const courseAvailabilityRelations = relations(courseAvailabilityTable, ({ one }) => ({
-	course: one(coursesTable, {
-		fields: [courseAvailabilityTable.courseId],
-		references: [coursesTable.id],
-	}),
 	user: one(usersTable, {
 		fields: [courseAvailabilityTable.userId],
 		references: [usersTable.id],

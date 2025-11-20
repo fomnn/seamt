@@ -38,6 +38,7 @@ export default withNuxt(
 			}],
 			"node/prefer-global/process": "off",
 			"no-console": "off",
+			"vue/order-in-components": "warn",
 		},
 	}),
 );

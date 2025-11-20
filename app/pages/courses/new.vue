@@ -14,8 +14,6 @@ function submitButtonClicked() {
 }
 
 async function handleSubmit() {
-	open();
-
 	const _courseId = await $fetch("/api/courses/generate", {
 		method: "POST",
 		body: state,

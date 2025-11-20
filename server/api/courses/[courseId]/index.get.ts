@@ -11,13 +11,8 @@ export default defineEventHandler(async (event) => {
 
 	const db = getDb(event);
 
-	console.log(courseId);
-
 	const course = await db.query.coursesTable.findFirst({
 		where: eq(coursesTable.id, courseId),
-		with: {
-			chapters: true,
-		},
 	});
 
 	if (!course) {

@@ -13,6 +13,7 @@ export default defineNuxtConfig({
 		"@nuxt/ui",
 		"nuxt-auth-utils",
 		"@vueuse/nuxt",
+		// "nitro-cloudflare-dev",
 	],
 
 	vite: {
@@ -33,10 +34,6 @@ export default defineNuxtConfig({
 			websocket: true,
 		},
 		preset: "cloudflare_module",
-		cloudflare: {
-			deployConfig: true,
-			nodeCompat: true,
-		},
 		typescript: {
 			tsConfig: {
 				include: [
@@ -91,4 +88,5 @@ export default defineNuxtConfig({
 			"~~/shared/validations",
 		],
 	},
+
 });

@@ -2,6 +2,7 @@
 	"name": "nuxt-app",
 	"type": "module",
 	"private": true,
+	"packageManager": "pnpm@10.22.0+sha512.bf049efe995b28f527fd2b41ae0474ce29186f7edcb3bf545087bd61fbbebb2bf75362d1307fda09c2d288e1e499787ac12d4fcb617a974718a6051f2eee741c",
 	"scripts": {
 		"build": "nuxt build",
 		"dev": "nuxt dev",
@@ -13,7 +14,7 @@
 		"cf-typegen": "wrangler types",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "wrangler d1 migrations apply seamt --remote",
-		"db:push": "drizzle-kit push"
+		"db:migrate:local": "wrangler d1 migrations apply seamt"
 	},
 	"dependencies": {
 		"@nuxt/eslint": "1.9.0",
@@ -39,7 +40,9 @@
 	},
 	"devDependencies": {
 		"@antfu/eslint-config": "^5.4.1",
+		"@iconify-json/lucide": "^1.2.74",
 		"@types/node": "^24.5.2",
+		"baseline-browser-mapping": "^2.8.29",
 		"drizzle-kit": "^0.31.5",
 		"h3": "^1.15.4",
 		"nitro-cloudflare-dev": "latest",

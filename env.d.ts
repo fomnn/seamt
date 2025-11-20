@@ -5,7 +5,7 @@ declare module "h3" {
 		cf: CfProperties;
 		cloudflare: {
 			request: Request;
-			env: Env;
+			env: Cloudflare.Env;
 			context: ExecutionContext;
 		};
 		userId: string;

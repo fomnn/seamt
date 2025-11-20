@@ -4,6 +4,7 @@
 	"main": "./.output/server/index.mjs",
 	"compatibility_date": "2025-11-17",
 	"compatibility_flags": ["nodejs_compat"],
+	"account_id": "817f0c81d20c6fd5ef674fcec48f4644",
 	"routes": [
 		{
 			"pattern": "seamt.fomnn.org",
@@ -22,6 +23,7 @@
 			"binding": "DB",
 			"database_name": "seamt",
 			"database_id": "9729f7e2-2786-4b4f-a6f3-7c94c6ffe1ff",
+			"migrations_dir": "migrations",
 			"remote": true
 		}
 	],
@@ -29,8 +31,15 @@
 		"producers": [
 			{
 				"binding": "QUEUE",
+				"queue": "seamt"
+				// "remote": true
+			}
+		],
+		"consumers": [
+			{
 				"queue": "seamt",
-				"remote": true
+				"max_retries": 4,
+				"max_concurrency": 8
 			}
 		]
 	}

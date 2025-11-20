@@ -4,14 +4,14 @@ import type { NotAnEmptyString } from "~/types/NotAnEmptyString";
 const route = useRoute("courses-courseId-overview");
 
 const { data: course } = await useFetch(`/api/courses/${route.params.courseId as NotAnEmptyString}`);
+const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId as NotAnEmptyString}/chapters`);
 
 const courseTitle = course.value?.topic;
 const courseDescription = course.value?.description;
-const chapters = course.value?.chapters;
 
 // const activeChapterIndex = ref(1)
 
-const totalChapters = chapters?.length ?? 0;
+const totalChapters = chapters.value?.length ?? 0;
 const completedCount = ref(1);
 const inProgressCount = ref(1);
 // const activeChapter = ref(1)
@@ -30,7 +30,7 @@ function openChapter(chapterId: string) {
 }
 
 function startCourse() {
-	const firstChapter = chapters?.[0];
+	const firstChapter = chapters.value?.[0];
 	if (!firstChapter)
 		return;
 	openChapter(firstChapter.id);

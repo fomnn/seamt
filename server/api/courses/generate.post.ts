@@ -11,6 +11,8 @@ export default defineEventHandler(async (event) => {
 
 	await addTopicToGenerateCourseQueue(topic, courseId, user.id);
 
+	console.log("send to queue");
+
 	await db.insert(courseAvailabilityTable).values({
 		courseId,
 		status: "in_progress",

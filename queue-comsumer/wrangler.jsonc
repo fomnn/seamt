@@ -21,8 +21,8 @@
 		{
 			"binding": "DB",
 			"database_name": "seamt",
-			"database_id": "9729f7e2-2786-4b4f-a6f3-7c94c6ffe1ff",
-			"remote": true
+			"database_id": "9729f7e2-2786-4b4f-a6f3-7c94c6ffe1ff"
+			// "remote": true
 		}
 	],
 	"queues": {
