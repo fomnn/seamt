@@ -25,8 +25,17 @@ export default defineNuxtConfig({
 		],
 	},
 
-	devServer: {
-		port: 3000,
+	app: {
+		head: {
+			// icon
+			link: [
+				{
+					rel: "icon",
+					type: "image/png",
+					href: "/logo.png",
+				},
+			],
+		},
 	},
 
 	nitro: {

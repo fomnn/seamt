@@ -10,6 +10,7 @@ useSeoMeta({
 	robots: "index, follow",
 	ogTitle: "Seamt - AI-powered Learning Platform",
 	ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+	ogImage: "https://seamt.fomnn.org/logo.png",
 });
 </script>
 
