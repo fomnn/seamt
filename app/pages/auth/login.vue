@@ -41,6 +41,15 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 	await fetchUserSession();
 	await navigateTo(redirect || "/dashboard");
 }
+
+useSeoMeta({
+	title: "Seamt | Login",
+	description: "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres.",
+	viewport: "width=device-width, initial-scale=1.0",
+	robots: "index, follow",
+	ogTitle: "Seamt - AI-powered Learning Platform",
+	ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+});
 </script>
 
 <template>

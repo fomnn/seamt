@@ -51,6 +51,15 @@ function toggleAllChapters() {
 definePageMeta({
 	layout: "detail-course",
 });
+
+useSeoMeta({
+	title: "Seamt | Course Overview",
+	description: "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun.",
+	viewport: "width=device-width, initial-scale=1.0",
+	robots: "index, follow",
+	ogTitle: "Seamt - AI-powered Learning Platform",
+	ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+});
 </script>
 
 <template>

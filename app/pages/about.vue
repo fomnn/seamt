@@ -13,6 +13,15 @@ const highlights = [
 		description: "Bagikan pengalaman belajar dan kolaborasi dengan kreator dari berbagai latar.",
 	},
 ];
+
+useSeoMeta({
+	title: "Seamt | About",
+	description: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+	viewport: "width=device-width, initial-scale=1.0",
+	robots: "index, follow",
+	ogTitle: "Seamt - AI-powered Learning Platform",
+	ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+});
 </script>
 
 <template>

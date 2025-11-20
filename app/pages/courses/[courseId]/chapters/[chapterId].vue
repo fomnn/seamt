@@ -10,8 +10,8 @@ const { data: subChapters } = await useFetch(`/api/courses/${route.params.course
 
 const totalChapters = chapters.value?.length;
 const currentChapterOrder = chapter.value?.order;
-const previousChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder]?.id : undefined;
-const nextChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder + 1]?.id : undefined;
+const previousChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder - 2]?.id : undefined;
+const nextChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder]?.id : undefined;
 
 const progressPercent = computed(() => {
 	return 55;
@@ -232,28 +232,32 @@ definePageMeta({
 					</form>
 				</section> -->
 
-				<footer class="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-					<div v-if="currentChapterOrder && totalChapters" class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+				<footer class="flex w-full flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+					<div v-if="currentChapterOrder && totalChapters" class="flex w-full justify-between items-center gap-3 text-xs text-slate-300">
 						<NuxtLink
 							v-if="currentChapterOrder > 1"
 							class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"
+							prefetch
 							:to="`/courses/${route.params.courseId}/chapters/${previousChapterId}`"
 						>
 							← Bab sebelumnya
 						</NuxtLink>
-						<NuxtLink
-							v-if="currentChapterOrder < totalChapters"
-							class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
-							:to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
-						>
-							Bab berikutnya →
-						</NuxtLink>
+						<div v-else class="" />
 						<NuxtLink
 							class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"
 							:to="`/courses/${route.params.courseId}/overview`"
 						>
 							Daftar semua bab
 						</NuxtLink>
+						<NuxtLink
+							v-if="currentChapterOrder < totalChapters"
+							class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
+							prefetch
+							:to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
+						>
+							Bab berikutnya →
+						</NuxtLink>
+						<div v-else class="" />
 					</div>
 				</footer>
 			</main>

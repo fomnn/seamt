@@ -27,6 +27,15 @@ async function handleSubmit() {
 
 	// trackCourseCreation(courseId)
 }
+
+useSeoMeta({
+	title: "Seamt | Generate Course",
+	description: "Buat materi baru dengan cepat dan mudah.",
+	viewport: "width=device-width, initial-scale=1.0",
+	robots: "index, follow",
+	ogTitle: "Seamt - AI-powered Learning Platform",
+	ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+});
 </script>
 
 <template>
