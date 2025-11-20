@@ -344,6 +344,10 @@ export async function generateCourse(topic: string, apiKey: string) {
 	const chapters = [];
 	for (let i = 0; i < chapterTitles.length; i++) {
 		const chapterTitle = chapterTitles[i];
+		if (!chapterTitle) {
+			console.error(`Chapter title ${i + 1} is missing`);
+			continue;
+		}
 		try {
 			const { description, title } = await generateChapterDescription(chapterTitle.subject, apiKey);
 			const subChapters = await generateChapterContents(chapterTitle.subject, apiKey);
