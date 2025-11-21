@@ -12,8 +12,10 @@ export default defineNuxtConfig({
 		"@nuxt/image",
 		"@nuxt/ui",
 		"nuxt-auth-utils",
-		"@vueuse/nuxt",
 		// "nitro-cloudflare-dev",
+		"@vueuse/nuxt",
+		"@nuxtjs/sitemap",
+		"@nuxtjs/robots",
 	],
 
 	vite: {
@@ -97,5 +99,12 @@ export default defineNuxtConfig({
 			"~~/shared/validations",
 		],
 	},
-
+	site: {
+		indexable: true,
+		url: "https://seamt.fomnn.org",
+		name: "AI-Powered Course Generator - Create AI Courses Instantly",
+	},
+	robots: {
+		blockNonSeoBots: true,
+	},
 });
