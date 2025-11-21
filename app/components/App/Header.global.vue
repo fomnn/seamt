@@ -61,12 +61,15 @@ const items = computed<NavigationMenuItem[]>(() => [
 					</UButton>
 					<template #content>
 						<div class="p-4 flex flex-col gap-1 min-w-42">
-							<UButton variant="ghost">
+							<!-- <UButton variant="ghost">
 								Profile
 							</UButton>
 							<UButton variant="ghost">
 								Settings
-							</UButton>
+							</UButton> -->
+							<span class="px-2 py-0.5 text-xs">
+								Other features will be added soon
+							</span>
 							<UButton variant="ghost" @click="logout">
 								Logout
 							</UButton>
