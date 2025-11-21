@@ -53,7 +53,7 @@ definePageMeta({
 });
 
 useSeoMeta({
-	title: "Seamt | Course Overview",
+	title: "Course Overview | Seamt",
 	description: "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun.",
 	viewport: "width=device-width, initial-scale=1.0",
 	robots: "index, follow",

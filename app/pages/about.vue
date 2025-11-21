@@ -15,7 +15,7 @@ const highlights = [
 ];
 
 useSeoMeta({
-	title: "Seamt | About",
+	title: "About | Seamt",
 	description: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
 	viewport: "width=device-width, initial-scale=1.0",
 	robots: "index, follow",

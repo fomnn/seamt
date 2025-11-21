@@ -52,7 +52,7 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 }
 
 useSeoMeta({
-	title: "Seamt | Daftar",
+	title: "Signup | Seamt",
 	description: "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI.",
 	viewport: "width=device-width, initial-scale=1.0",
 	robots: "index, follow",

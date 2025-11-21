@@ -43,7 +43,7 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 }
 
 useSeoMeta({
-	title: "Seamt | Login",
+	title: "Login | Seamt",
 	description: "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres.",
 	viewport: "width=device-width, initial-scale=1.0",
 	robots: "index, follow",

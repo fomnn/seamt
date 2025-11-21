@@ -29,7 +29,7 @@ async function handleSubmit() {
 }
 
 useSeoMeta({
-	title: "Seamt | Generate Course",
+	title: "Generate Course | Seamt",
 	description: "Buat materi baru dengan cepat dan mudah.",
 	viewport: "width=device-width, initial-scale=1.0",
 	robots: "index, follow",

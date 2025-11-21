@@ -29,6 +29,16 @@ const progressPercent = computed(() => {
 definePageMeta({
 	layout: "detail-course",
 });
+
+useSeoMeta({
+	title: `${chapter?.value?.title ?? "Chapter"} | Seamt`,
+	description: "Pelajari materi ini dan uji pemahaman kamu dengan kuis interaktif.",
+	viewport: "width=device-width, initial-scale=1.0",
+	robots: "index, follow",
+	ogTitle: "Seamt - AI-powered Learning Platform",
+	ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+	ogImage: "https://seamt.fomnn.org/logo.png",
+});
 </script>
 
 <template>
@@ -116,7 +126,7 @@ definePageMeta({
 						<h2 class="text-xl font-semibold text-white">
 							{{ subChapter.title }}
 						</h2>
-						<p>{{ subChapter.content }}</p>
+						<div id="content-container" v-html="subChapter.content" />
 						<!-- <div class="mt-4 space-y-4 text-sm text-slate-300">
 							<p v-for="paragraph in section.paragraphs" :key="paragraph">
 								{{ paragraph }}
@@ -263,14 +273,50 @@ definePageMeta({
 	</div>
 </template>
 
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
-}
+<style lang="scss">
+#content-container {
+	h1 {
+		font-size: 1.5rem;
+		line-height: 1.2;
+		font-weight: 700;
+		margin-bottom: 1rem;
+	}
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+ h2 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  h4 {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    margin-bottom: 0.75rem;
+    line-height: 1.625;
+  }
+
+  ul,
+  ol {
+    margin-bottom: 0.75rem;
+    padding-left: 1.25rem;
+    list-style-type: disc;
+  }
+
+  li {
+    margin-bottom: 0.25rem;
+  }
 }
 </style>

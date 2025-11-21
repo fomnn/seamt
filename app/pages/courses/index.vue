@@ -4,7 +4,7 @@ const { data: courses } = await useFetch("/api/courses");
 const searchText = ref("");
 
 useSeoMeta({
-	title: "Seamt | Public Courses",
+	title: "Public Courses | Seamt",
 	description: "Jelajahi materi gratis yang siap pakai untuk siapa pun.",
 	viewport: "width=device-width, initial-scale=1.0",
 	robots: "index, follow",
