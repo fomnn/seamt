@@ -123,7 +123,7 @@ useSeoMeta({
 						:key="subChapter.id"
 						class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur"
 					>
-						<h2 class="text-xl font-semibold text-white">
+						<h2 class="text-xl font-semibold text-white mb-4">
 							{{ subChapter.title }}
 						</h2>
 						<div id="content-container" v-html="subChapter.content" />

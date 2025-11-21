@@ -253,7 +253,7 @@ async function insertGeneratedCourseDataToDb(
 
 	await db.insert(coursesTable).values({
 		id: courseId,
-		topic: course.topic,
+		topic: `${course.topic[0].toUpperCase() + course.topic.slice(1)}`,
 		description: course.description,
 		userId,
 	});

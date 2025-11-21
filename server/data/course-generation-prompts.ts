@@ -136,6 +136,7 @@ Each array item must follow this exact structure:
 - Avoid overlap; each subject should introduce a distinct concept or skill.
 - Use approachable language suitable for motivated beginners.
 - Pastikan seluruh daftar ditulis dalam bahasa Indonesia.
+- In Subject, add emoji as visual aid for better visual appeal and engagement, but keep the text clear and professional. if there are no appropriate emojis, then omit the emoji.
 </guidelines>
 
 <example>
