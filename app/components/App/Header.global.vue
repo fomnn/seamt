@@ -29,15 +29,16 @@ const items = computed<NavigationMenuItem[]>(() => [
 </script>
 
 <template>
-	<UHeader>
-		<template #title>
-			<div class="flex items-center gap-2">
-				<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-lg font-semibold backdrop-blur">se</span>
-				<span class="text-base font-medium tracking-[0.2em] uppercase">Seamt</span>
-			</div>
-		</template>
-
+	<UHeader mode="modal" title="Seamt">
 		<UNavigationMenu :items="items" />
+
+		<template #body>
+			<UNavigationMenu
+				class="-mx-2.5"
+				:items="items"
+				orientation="vertical"
+			/>
+		</template>
 
 		<template #right>
 			<template v-if="!loggedIn">

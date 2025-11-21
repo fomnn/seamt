@@ -16,8 +16,6 @@ const completedCount = ref(1);
 const inProgressCount = ref(1);
 // const activeChapter = ref(1)
 
-const isAllChaptersOpen = ref(false);
-
 // function goToCurrentChapter() {
 //   const current = chapters.value[activeChapterIndex.value]
 //   if (!current)
@@ -35,18 +33,6 @@ function startCourse() {
 		return;
 	openChapter(firstChapter.id);
 }
-
-function toggleAllChapters() {
-	isAllChaptersOpen.value = !isAllChaptersOpen.value;
-}
-
-// function chapterStatusBadge(status: ChapterStatus) {
-//   if (status === 'completed')
-//     return 'Selesai'
-//   if (status === 'in-progress')
-//     return 'Sedang dipelajari'
-//   return 'Belum dibuka'
-// }
 
 definePageMeta({
 	layout: "detail-course",
@@ -101,7 +87,7 @@ useSeoMeta({
 								<button
 									v-for="(chapter, index) in chapters"
 									:key="chapter.id"
-									class="flex min-w-[140px] items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-white/20 hover:bg-white/10"
+									class="flex sm:min-w-[140px] items-center justify-between rounded-2xl min-w-[78px] border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-white/20 hover:bg-white/10"
 									:class="{
 										// 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100': chapter.status === 'completed',
 										// 'border-amber-400/50 bg-amber-500/15 text-amber-100': chapter.status === 'in-progress',
@@ -121,9 +107,6 @@ useSeoMeta({
 					<div class="flex flex-col gap-3 sm:flex-row">
 						<AppButton class="flex-1" @click="startCourse">
 							Mulai dari Bab 1
-						</AppButton>
-						<AppButton variant="secondary" @click="toggleAllChapters">
-							Lihat Semua Bab
 						</AppButton>
 					</div>
 				</div>
@@ -147,14 +130,14 @@ useSeoMeta({
 							Pilih bab untuk melompat langsung ke kontennya.
 						</p>
 					</div>
-					<button
+					<!-- <button
 						class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white transition hover:border-white/40"
 						type="button"
 						@click="toggleAllChapters"
 					>
 						Lihat Semua Bab
 						<span aria-hidden="true">→</span>
-					</button>
+					</button> -->
 				</header>
 				<div class="mt-6 grid gap-4 md:grid-cols-2">
 					<AppCard
@@ -191,65 +174,9 @@ useSeoMeta({
 				</div>
 			</section>
 		</main>
-
-		<transition name="fade">
-			<div
-				v-if="isAllChaptersOpen"
-				class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/80 px-4"
-				@click.self="toggleAllChapters"
-			>
-				<div class="w-full max-w-2xl rounded-3xl border border-white/10 bg-slate-900/90 p-6 shadow-2xl backdrop-blur">
-					<header class="flex items-center justify-between text-white">
-						<h2 class="text-lg font-semibold">
-							Semua Bab
-						</h2>
-						<button
-							class="text-sm text-slate-300 transition hover:text-white"
-							type="button"
-							@click="toggleAllChapters"
-						>
-							Tutup
-						</button>
-					</header>
-					<div class="mt-6 space-y-4">
-						<article
-							v-for="(chapter, index) in chapters"
-							:key="chapter.id"
-							class="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-200"
-						>
-							<div class="flex flex-col gap-1">
-								<span class="text-xs text-slate-400">Bab {{ index + 1 }}</span>
-								<p class="text-sm font-semibold text-white">
-									{{ chapter.title }}
-								</p>
-								<p class="text-xs text-slate-400">
-									{{ chapter.estimatedTimeReading }} menit
-								</p>
-							</div>
-							<button
-								class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white transition hover:border-white/40"
-								type="button"
-								@click="openChapter(chapter.id)"
-							>
-								Buka bab
-								<span aria-hidden="true">→</span>
-							</button>
-						</article>
-					</div>
-				</div>
-			</div>
-		</transition>
 	</div>
 </template>
 
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
-}
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
 </style>

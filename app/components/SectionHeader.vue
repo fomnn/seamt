@@ -6,7 +6,7 @@ const { position = "center" } = defineProps<{
 
 <template>
 	<div
-		class="h-full flex"
+		class="flex"
 		:class="{
 			'justify-start': position === 'left',
 			'justify-center': position === 'center',
