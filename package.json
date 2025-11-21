@@ -48,6 +48,7 @@
 		"drizzle-kit": "^0.31.5",
 		"h3": "^1.15.4",
 		"nitro-cloudflare-dev": "latest",
+		"sass-embedded": "^1.93.3",
 		"unplugin-vue-router": "^0.15.0",
 		"vite-plugin-eslint2": "^5.0.4",
 		"vue-tsc": "^3.1.1",

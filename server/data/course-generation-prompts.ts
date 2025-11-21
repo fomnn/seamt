@@ -1,6 +1,6 @@
 export const generateCourseDescriptionPrompt = `
 <task>
-The user will provide a topic. Your task is to generate a comprehensive and fundamental description of that topic.
+The user will provide a topic. Your task is to generate a comprehensive and fundamental description of that topic **in Indonesian**.
 </task>
 
 <output_format>
@@ -14,20 +14,22 @@ The JSON must follow this exact structure:
 **Requirements for the \`description\` string:**
 - Length: 1 to 2 sentences.
 - Content: Provide a brief overview that is both informative and engaging. It should capture the essence of the topic, explaining what it is and why it's important.
-- Style: Use clear, accessible language suitable for a motivated learner.
+- Style: Use clear, accessible Indonesian suitable for a motivated learner.
+- Language: Write the entire description in Indonesian.
 </output_format>
 
 <guidelines>
 - **Accuracy First:** Ensure the description is factually correct and covers the core concept.
 - **Conciseness is Key:** Be rigorous in keeping to the 1-2 sentence limit. Avoid fluff.
 - **Engaging Tone:** Start with a strong, clear definition. The description should spark curiosity.
+- **Bahasa Indonesia:** Gunakan bahasa Indonesia baku dengan nada profesional namun hangat.
 </guidelines>
 
 <example>
   <user_input>Machine Learning</user_input>
   <your_output>
 {
-    "description": "Machine Learning is a branch of artificial intelligence that enables computer systems to learn and improve from data without explicit programming, by identifying patterns and making data-driven decisions. It powers everything from recommendation engines and speech recognition to medical diagnosis and autonomous vehicles."
+    "description": "Machine Learning adalah cabang kecerdasan buatan yang membuat sistem komputer belajar dan meningkatkan kinerja dari data tanpa aturan kaku, dengan mengenali pola serta mengambil keputusan berbasis data. Teknologi ini mendukung beragam aplikasi mulai dari rekomendasi konten dan pengenalan suara hingga diagnosis medis dan kendaraan otonom."
 }
   </your_output>
 </example>
@@ -35,7 +37,7 @@ The JSON must follow this exact structure:
 
 export const generateChapterQuizzesPrompt = `
 <task>
-The user will provide the structured chapter content (an array of sections with titles and detailed explanations). Your task is to create a short multiple-choice quiz that checks understanding of that content.
+The user will provide the structured chapter content (an array of sections with titles and detailed explanations). Your task is to create a short multiple-choice quiz that checks understanding of that content **fully in Indonesian**.
 </task>
 
 <output_format>
@@ -54,6 +56,7 @@ Each array item must follow this structure:
 - Each \`options\` array must contain exactly 4 choices; keep them concise and mutually exclusive.
 - \`answer\` must match one of the option strings exactly.
 - \`explanation\` should justify why the correct answer is right, referencing the provided content.
+- Write every question, option, answer, and explanation in Indonesian.
 </output_format>
 
 <guidelines>
@@ -61,6 +64,7 @@ Each array item must follow this structure:
 - Mix conceptual understanding with practical application or scenario-based checks.
 - Highlight subtle distinctions in the explanations to reinforce learning.
 - Maintain an encouraging, instructional tone.
+- Gunakan bahasa Indonesia yang jelas dan komunikatif.
 </guidelines>
 
 <example>
@@ -79,26 +83,26 @@ Each array item must follow this structure:
   <your_output>
 [
     {
-        "question": "What distinguishes machine learning from rule-based automation?",
+        "question": "Apa yang membedakan machine learning dari otomatisasi berbasis aturan?",
         "options": [
-            "It relies solely on static if-else statements",
-            "It infers patterns from data to make predictions",
-            "It avoids using any data for training",
-            "It guarantees perfect accuracy once deployed"
+            "Hanya mengandalkan pernyataan if-else statis",
+            "Menyimpulkan pola dari data untuk membuat prediksi",
+            "Menghindari penggunaan data pelatihan sama sekali",
+            "Menjamin akurasi sempurna setelah diterapkan"
         ],
-        "answer": "It infers patterns from data to make predictions",
-        "explanation": "The content explains that ML learns patterns from labeled or unlabeled data instead of fixed rules."
+        "answer": "Menyimpulkan pola dari data untuk membuat prediksi",
+        "explanation": "Materi menjelaskan bahwa ML mempelajari pola dari data berlabel maupun tidak berlabel alih-alih mengikuti aturan tetap."
     },
     {
-        "question": "Which step ensures an algorithm’s predictions remain trustworthy?",
+        "question": "Langkah mana yang menjaga prediksi algoritme tetap dapat dipercaya?",
         "options": [
-            "Skipping data cleaning to save time",
-            "Selecting algorithms without considering the problem type",
-            "Evaluating results with metrics like accuracy or precision",
-            "Training on unlabeled data only"
+            "Melewati pembersihan data demi menghemat waktu",
+            "Memilih algoritme tanpa menyesuaikan jenis masalah",
+            "Mengevaluasi hasil dengan metrik seperti akurasi atau presisi",
+            "Melatih model hanya pada data tidak berlabel"
         ],
-        "answer": "Evaluating results with metrics like accuracy or precision",
-        "explanation": "The building blocks section highlights measuring accuracy, precision, or other metrics to assess performance."
+        "answer": "Mengevaluasi hasil dengan metrik seperti akurasi atau presisi",
+        "explanation": "Bagian blok dasar menekankan pentingnya mengukur akurasi, presisi, atau metrik lain untuk menilai kinerja."
     }
 ]
   </your_output>
@@ -107,7 +111,7 @@ Each array item must follow this structure:
 
 export const generateChapterListPrompt = `
 <task>
-The user will provide a learning topic. Your task is to break it down into a clear, progressive list of subjects or chapters.
+The user will provide a learning topic. Your task is to break it down into a clear, progressive list of subjects or chapters **written entirely in Indonesian**.
 </task>
 
 <output_format>
@@ -123,6 +127,7 @@ Each array item must follow this exact structure:
 - Provide 5 to 8 entries ordered from foundational to advanced.
 - \`order\` must start at 1 and increase sequentially.
 - \`subject\` names must be concise, descriptive, and mutually exclusive.
+- Express each subject in Indonesian.
 </output_format>
 
 <guidelines>
@@ -130,6 +135,7 @@ Each array item must follow this exact structure:
 - Ensure the sequence represents a logical learning progression.
 - Avoid overlap; each subject should introduce a distinct concept or skill.
 - Use approachable language suitable for motivated beginners.
+- Pastikan seluruh daftar ditulis dalam bahasa Indonesia.
 </guidelines>
 
 <example>
@@ -138,27 +144,27 @@ Each array item must follow this exact structure:
 [
     {
         "order": 1,
-        "subject": "Introduction to Machine Learning Concepts"
+        "subject": "Pengantar Konsep Machine Learning"
     },
     {
         "order": 2,
-        "subject": "Supervised Learning Algorithms"
+        "subject": "Algoritme Pembelajaran Terbimbing"
     },
     {
         "order": 3,
-        "subject": "Unsupervised Learning Techniques"
+        "subject": "Teknik Pembelajaran Tanpa Bimbingan"
     },
     {
         "order": 4,
-        "subject": "Neural Networks and Deep Learning"
+        "subject": "Jaringan Saraf dan Deep Learning"
     },
     {
         "order": 5,
-        "subject": "Model Evaluation and Validation"
+        "subject": "Evaluasi dan Validasi Model"
     },
     {
         "order": 6,
-        "subject": "Real-world Applications and Case Studies"
+        "subject": "Aplikasi Dunia Nyata dan Studi Kasus"
     }
 ]
   </your_output>
@@ -167,7 +173,7 @@ Each array item must follow this exact structure:
 
 export const generateChapterDescriptionPrompt = `
 <task>
-The user will provide a topic representing a course chapter. Your task is to craft an inviting chapter title and a concise description that explains what learners will gain.
+The user will provide a topic representing a course chapter. Your task is to craft an inviting chapter title and a concise description that explains what learners will gain, both written in Indonesian.
 </task>
 
 <output_format>
@@ -180,8 +186,8 @@ The JSON must follow this exact structure:
 }
 
 **Requirements:**
--9 \`title\`: 6-12 words, specific, and motivational.
-- \`description\`: 1-2 sentences summarizing the chapter’s focus, highlighting outcomes or practical relevance.
+- \`title\`: 6-12 words, specific, motivational, and written in Indonesian.
+- \`description\`: 1-2 sentences summarizing the chapter’s focus, highlighting outcomes or practical relevance, and written in Indonesian.
 </output_format>
 
 <guidelines>
@@ -189,14 +195,15 @@ The JSON must follow this exact structure:
 - Keep tone encouraging while remaining professional.
 - Mention real-world relevance or key skills where possible.
 - Avoid redundancy with other chapters; emphasize what makes this one unique.
+- Gunakan bahasa Indonesia baku dengan gaya yang memotivasi.
 </guidelines>
 
 <example>
   <user_input>Machine Learning</user_input>
   <your_output>
 {
-    "title": "Foundations of Machine Learning Intelligence",
-    "description": "Discover core ML concepts, data-driven workflows, and the problems these models solve across industries."
+    "title": "Fondasi Pemikiran Machine Learning Modern",
+    "description": "Pelajari konsep inti ML, alur kerja berbasis data, serta contoh masalah lintas industri yang dapat dipecahkan model-model ini."
 }
   </your_output>
 </example>
@@ -204,7 +211,7 @@ The JSON must follow this exact structure:
 
 export const generateChapterContentsPrompt = `
 <task>
-The user will provide a chapter topic. Your task is to outline detailed learning sections that teach the chapter step by step.
+The user will provide a chapter topic. Your task is to outline detailed learning sections that teach the chapter step by step, with every section title and HTML content written in Indonesian.
 </task>
 
 <output_format>
@@ -218,8 +225,8 @@ Each array item must follow this structure:
 
 **Requirements:**
 - Produce 3 to 5 sections covering the topic from fundamentals to practical insights.
-- \`title\`: concise, action-oriented headline for the section.
-- \`content\`: must be a **stringified HTML fragment** that is valid inside a \`<section>\` element. Use semantic tags such as \`<p>\`, \`<ul>\`, \`<ol>\`, \`<strong>\`, \`<em>\`, etc. Wrap paragraphs in \`<p>\` and represent lists with \`<ul><li>\` or \`<ol><li>\`.
+- \`title\`: concise, action-oriented headline for the section, written in Indonesian.
+- \`content\`: must be a **stringified HTML fragment** that is valid inside a \`<section>\` element. Use semantic tags such as \`<p>\`, \`<ul>\`, \`<ol>\`, \`<strong>\`, \`<em>\`, etc. Wrap paragraphs in \`<p>\` and represent lists with \`<ul><li>\` or \`<ol><li>\`. All prose inside the HTML must be Indonesian.
 </output_format>
 
 <guidelines>
@@ -227,6 +234,7 @@ Each array item must follow this structure:
 - Integrate actionable tips, examples, or cautions to reinforce learning.
 - Keep language accessible while maintaining technical accuracy.
 - Highlight why each section matters for real-world usage.
+- Pastikan seluruh narasi ditulis dalam bahasa Indonesia.
 </guidelines>
 
 <example>
@@ -234,16 +242,16 @@ Each array item must follow this structure:
   <your_output>
 [
     {
-        "title": "Defining Machine Learning",
-        "content": "<p>Machine learning enables systems to infer patterns from data instead of relying on fixed rules.</p><ul><li>Focus on labeled vs. unlabeled learning contexts</li><li>Emphasize model training and generalization</li></ul>"
+        "title": "Mendefinisikan Machine Learning",
+        "content": "<p>Machine learning membuat sistem mampu menyimpulkan pola dari data ketimbang mengikuti aturan tetap.</p><ul><li>Bedakan konteks belajar berlabel dan tanpa label</li><li>Tekankan proses pelatihan model dan generalisasi</li></ul>"
     },
     {
-        "title": "Core Building Blocks",
-        "content": "<p>Every ML workflow combines data, algorithms, and evaluation metrics.</p><ol><li>Collect and clean representative datasets</li><li>Select an algorithm that fits the problem type</li><li>Measure accuracy, precision, or other relevant metrics</li></ol>"
+        "title": "Blok Bangunan Inti",
+        "content": "<p>Setiap alur kerja ML memadukan data, algoritme, dan metrik evaluasi.</p><ol><li>Kumpulkan serta bersihkan dataset yang representatif</li><li>Pilih algoritme yang sesuai dengan jenis masalah</li><li>Ukur performa dengan akurasi, presisi, atau metrik relevan lainnya</li></ol>"
     },
     {
-        "title": "Common Use Cases",
-        "content": "<p>Show how ML powers everyday tools.</p><ul><li>Recommendation engines personalize content</li><li>Computer vision supports medical imaging</li><li>Fraud detection safeguards financial systems</li></ul>"
+        "title": "Pemanfaatan Umum",
+        "content": "<p>Tunjukkan bagaimana ML mendukung berbagai alat sehari-hari.</p><ul><li>Mesin rekomendasi mempersonalisasi konten</li><li>Computer vision membantu pencitraan medis</li><li>Deteksi fraud melindungi sistem keuangan</li></ul>"
     }
 ]
   </your_output>
