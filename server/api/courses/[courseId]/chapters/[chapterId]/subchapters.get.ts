@@ -1,5 +1,12 @@
-export default defineEventHandler(async (event) => {
-	const chapterId = getRouterParam(event, "chapterId")!;
+import type { H3Event } from "h3";
+import z from "zod";
+
+const CourseChapterSubChaptersParamsSchema = z.object({
+	courseId: z.string(),
+	chapterId: z.string(),
+});
+
+const cachedCourseChapterSubChapters = defineCachedFunction(async (event: H3Event, chapterId: string) => {
 	const db = getDb(event);
 
 	const subChapters = await db.query.subChaptersTable.findMany({
@@ -7,4 +14,14 @@ export default defineEventHandler(async (event) => {
 	});
 
 	return subChapters;
+}, {
+	maxAge: 60 * 60 * 24 * 30, // 30 days
+	name: "courseChapterSubChapters",
+	getKey: (_event: H3Event, chapterId: string) => chapterId,
+});
+
+export default defineEventHandler(async (event) => {
+	const { chapterId } = await getValidatedRouterParams(event, CourseChapterSubChaptersParamsSchema.parse);
+
+	return cachedCourseChapterSubChapters(event, chapterId);
 });
