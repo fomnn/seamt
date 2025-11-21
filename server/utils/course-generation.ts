@@ -181,115 +181,132 @@ export async function generateCourse(topic: string, apiKey: string) {
 	};
 }
 
+async function insertGeneratedCourseDataToDb(
+	d1: D1Database,
+	courseId: string,
+	userId: string,
+	{ course, chapters }: Awaited<ReturnType<typeof generateCourse>>,
+) {
+	const db = getDb(d1);
+
+	const chaptersDataToInsert: typeof chaptersTable.$inferInsert[] = [];
+	const subChaptersDataToInsert: typeof subChaptersTable.$inferInsert[] = [];
+	const quizzesDataToInsert: typeof quizzesTable.$inferInsert[] = [];
+
+	for (const chapter of chapters) {
+		// Validate chapter data
+		if (!chapter.title || !chapter.description) {
+			console.error("Invalid chapter data", chapter);
+			throw new Error(`Invalid chapter data: missing title or description`);
+		}
+
+		const chapterId = crypto.randomUUID();
+
+		chaptersDataToInsert.push({
+			id: chapterId,
+			courseId,
+			description: chapter.description,
+			order: chapter.order,
+			title: chapter.title,
+		});
+
+		if (chapter.subChapters && Array.isArray(chapter.subChapters)) {
+			for (const subChapter of chapter.subChapters) {
+				// Validate subChapter data
+				if (!subChapter.title || !subChapter.content) {
+					console.warn(`Invalid subChapter data in chapter "${chapter.title}"`, subChapter);
+					continue; // Skip invalid subchapter instead of failing
+				}
+
+				subChaptersDataToInsert.push({
+					chapterId,
+					title: subChapter.title,
+					content: subChapter.content,
+				});
+			}
+		}
+		else {
+			console.warn(`Chapter "${chapter.title}" has no subChapters or invalid subChapters format`);
+		}
+
+		if (chapter.quizzes && Array.isArray(chapter.quizzes)) {
+			for (const quiz of chapter.quizzes) {
+				// Validate quiz data
+				if (!quiz.question || !quiz.options || !quiz.answer || !quiz.explanation) {
+					console.warn(`Invalid quiz data in chapter "${chapter.title}"`, quiz);
+					continue; // Skip invalid quiz instead of failing
+				}
+
+				quizzesDataToInsert.push({
+					chapterId,
+					question: quiz.question,
+					options: quiz.options,
+					answer: quiz.answer,
+					explanation: quiz.explanation,
+				});
+			}
+		}
+		else {
+			console.warn(`Chapter "${chapter.title}" has no quizzes or invalid quizzes format`);
+		}
+	}
+
+	await db.insert(coursesTable).values({
+		id: courseId,
+		topic: course.topic,
+		description: course.description,
+		userId,
+	});
+
+	for (const chapterData of chaptersDataToInsert) {
+		await db.insert(chaptersTable).values(chapterData);
+	}
+
+	console.log("Inserted chapters", {
+		chaptersDataToInsert,
+	});
+
+	for (const subChapterData of subChaptersDataToInsert) {
+		await db.insert(subChaptersTable).values(subChapterData);
+	}
+
+	console.log("Inserted subchapters", {
+		subChaptersDataToInsert,
+	});
+
+	for (const quizData of quizzesDataToInsert) {
+		await db.insert(quizzesTable).values(quizData);
+	}
+
+	console.log("Inserted quizzes", {
+		quizzesDataToInsert,
+	});
+
+	await db.update(courseAvailabilityTable).set({
+		status: "generated",
+	}).where(
+		eq(courseAvailabilityTable.courseId, courseId),
+	);
+}
+
 export async function processCourseGeneration(data: { topic: string; courseId: string; userId: string }, { apiKey, d1 }: { apiKey: string; d1: D1Database }) {
 	const { topic, courseId, userId } = data;
 	const db = getDb(d1);
 
 	try {
-		const { course, chapters } = await generateCourse(topic, apiKey);
-		console.log(`Generated ${chapters.length} chapters with subchapters`);
+		const generatedCourseData = await generateCourse(topic, apiKey);
+		console.log(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`);
 
 		// Validate that we have chapters
-		if (!chapters || chapters.length === 0) {
+		if (!generatedCourseData.chapters || generatedCourseData.chapters.length === 0) {
 			throw new Error("No chapters generated");
 		}
 
-		const chaptersDataToInsert: typeof chaptersTable.$inferInsert[] = [];
-		const subChaptersDataToInsert: typeof subChaptersTable.$inferInsert[] = [];
-		const quizzesDataToInsert: typeof quizzesTable.$inferInsert[] = [];
-
-		for (const chapter of chapters) {
-			// Validate chapter data
-			if (!chapter.title || !chapter.description) {
-				console.error("Invalid chapter data", chapter);
-				throw new Error(`Invalid chapter data: missing title or description`);
-			}
-
-			const chapterId = crypto.randomUUID();
-			chaptersDataToInsert.push({
-				id: chapterId,
-				courseId,
-				description: chapter.description,
-				order: chapter.order,
-				title: chapter.title,
-			});
-
-			if (chapter.subChapters && Array.isArray(chapter.subChapters)) {
-				for (const subChapter of chapter.subChapters) {
-					// Validate subChapter data
-					if (!subChapter.title || !subChapter.content) {
-						console.warn(`Invalid subChapter data in chapter "${chapter.title}"`, subChapter);
-						continue; // Skip invalid subchapter instead of failing
-					}
-
-					subChaptersDataToInsert.push({
-						chapterId,
-						title: subChapter.title,
-						content: subChapter.content,
-					});
-				}
-			}
-			else {
-				console.warn(`Chapter "${chapter.title}" has no subChapters or invalid subChapters format`);
-			}
-
-			if (chapter.quizzes && Array.isArray(chapter.quizzes)) {
-				for (const quiz of chapter.quizzes) {
-					// Validate quiz data
-					if (!quiz.question || !quiz.options || !quiz.answer || !quiz.explanation) {
-						console.warn(`Invalid quiz data in chapter "${chapter.title}"`, quiz);
-						continue; // Skip invalid quiz instead of failing
-					}
-
-					quizzesDataToInsert.push({
-						chapterId,
-						question: quiz.question,
-						options: quiz.options,
-						answer: quiz.answer,
-						explanation: quiz.explanation,
-					});
-				}
-			}
-			else {
-				console.warn(`Chapter "${chapter.title}" has no quizzes or invalid quizzes format`);
-			}
-		}
-
-		await db.insert(coursesTable).values({
-			id: courseId,
-			topic,
-			description: course.description,
+		await insertGeneratedCourseDataToDb(
+			d1,
+			courseId,
 			userId,
-		});
-
-		for (const chapterData of chaptersDataToInsert) {
-			await db.insert(chaptersTable).values(chapterData);
-		}
-
-		console.log("Inserted chapters", {
-			chaptersDataToInsert,
-		});
-
-		for (const subChapterData of subChaptersDataToInsert) {
-			await db.insert(subChaptersTable).values(subChapterData);
-		}
-
-		console.log("Inserted subchapters", {
-			subChaptersDataToInsert,
-		});
-
-		for (const quizData of quizzesDataToInsert) {
-			await db.insert(quizzesTable).values(quizData);
-		}
-
-		console.log("Inserted quizzes", {
-			quizzesDataToInsert,
-		});
-
-		await db.update(courseAvailabilityTable).set({
-			status: "generated",
-		}).where(
-			eq(courseAvailabilityTable.courseId, courseId),
+			generatedCourseData,
 		);
 
 		console.log(`Generated course with id ${courseId} and topic ${topic}`);
