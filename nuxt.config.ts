@@ -29,7 +29,9 @@ export default defineNuxtConfig({
 
 	app: {
 		head: {
-			// icon
+			htmlAttrs: {
+				lang: "id																															",
+			},
 			link: [
 				{
 					rel: "icon",

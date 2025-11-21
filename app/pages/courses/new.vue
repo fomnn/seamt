@@ -7,16 +7,20 @@ const state = reactive({
 	topic: "sejarah china",
 });
 
-// const { open, trackCourseCreation, isOpen } = useTrackCourseCreationWebsocket()
+const isLoading = ref(false);
 
 function submitButtonClicked() {
 	formRef.value?.submit();
 }
 
 async function handleSubmit() {
-	const _courseId = await $fetch("/api/courses/generate", {
+	isLoading.value = true;
+	await $fetch("/api/courses/generate", {
 		method: "POST",
 		body: state,
+		onResponse: () => {
+			isLoading.value = false;
+		},
 	});
 
 	toast.add({
@@ -35,7 +39,7 @@ useSeoMeta({
 	robots: "index, follow",
 	ogTitle: "Seamt - AI-powered Learning Platform",
 	ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
-	ogImage: "https://seamt.fomnn.org/logo.png",
+	ogImage: "https://seamt.fomnn.org/illustration.png",
 });
 </script>
 
@@ -87,7 +91,7 @@ useSeoMeta({
 			<template #footer>
 				<div class="flex justify-end">
 					<UButton
-						:disabled="!loggedIn"
+						:disabled="!loggedIn || isLoading"
 						type="button"
 						@click="submitButtonClicked"
 					>
