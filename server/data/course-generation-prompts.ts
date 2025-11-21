@@ -219,7 +219,7 @@ Each array item must follow this structure:
 **Requirements:**
 - Produce 3 to 5 sections covering the topic from fundamentals to practical insights.
 - \`title\`: concise, action-oriented headline for the section.
-- \`content\`: 3-6 sentences. Use Markdown bullets or numbered lists when listing tips, steps, or examples.
+- \`content\`: must be a **stringified HTML fragment** that is valid inside a \`<section>\` element. Use semantic tags such as \`<p>\`, \`<ul>\`, \`<ol>\`, \`<strong>\`, \`<em>\`, etc. Wrap paragraphs in \`<p>\` and represent lists with \`<ul><li>\` or \`<ol><li>\`.
 </output_format>
 
 <guidelines>
@@ -235,15 +235,15 @@ Each array item must follow this structure:
 [
     {
         "title": "Defining Machine Learning",
-        "content": "Machine learning enables systems to infer patterns from data instead of relying on fixed rules.\n- Focus on labeled vs. unlabeled learning contexts\n- Emphasize model training and generalization"
+        "content": "<p>Machine learning enables systems to infer patterns from data instead of relying on fixed rules.</p><ul><li>Focus on labeled vs. unlabeled learning contexts</li><li>Emphasize model training and generalization</li></ul>"
     },
     {
         "title": "Core Building Blocks",
-        "content": "Every ML workflow combines data, algorithms, and evaluation metrics.\n1. Collect and clean representative datasets\n2. Select an algorithm that fits the problem type\n3. Measure accuracy, precision, or other relevant metrics"
+        "content": "<p>Every ML workflow combines data, algorithms, and evaluation metrics.</p><ol><li>Collect and clean representative datasets</li><li>Select an algorithm that fits the problem type</li><li>Measure accuracy, precision, or other relevant metrics</li></ol>"
     },
     {
         "title": "Common Use Cases",
-        "content": "Show how ML powers everyday tools.\n- Recommendation engines personalize content\n- Computer vision supports medical imaging\n- Fraud detection safeguards financial systems"
+        "content": "<p>Show how ML powers everyday tools.</p><ul><li>Recommendation engines personalize content</li><li>Computer vision supports medical imaging</li><li>Fraud detection safeguards financial systems</li></ul>"
     }
 ]
   </your_output>
