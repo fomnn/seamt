@@ -7,11 +7,20 @@ const { data: course } = await useFetch(`/api/courses/${route.params.courseId as
 const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters`);
 const { data: chapter } = await useFetch(`/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`);
 const { data: subChapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/subchapters`);
+const { data: quizzes } = await useFetch(`/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quizzes`);
 
 const totalChapters = chapters.value?.length;
 const currentChapterOrder = chapter.value?.order;
 const previousChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder - 2]?.id : undefined;
 const nextChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder]?.id : undefined;
+
+const quizState = reactive({
+	questions: quizzes.value || [],
+	answers: new Map<string, string>(),
+	submitted: false,
+	correctCount: 0,
+	score: 0,
+});
 
 const progressPercent = computed(() => {
 	return 55;
@@ -147,28 +156,21 @@ definePageMeta({
 					</article> -->
 				</section>
 
-				<!-- <section class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
+				<section class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
 					<header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 						<div>
 							<h2 class="text-xl font-semibold text-white">
-								{{ currentChapter?.quiz.title }}
+								Quiz
 							</h2>
 							<p class="text-xs text-slate-300">
 								Kerjakan soal setelah membaca materi untuk memperkuat pemahaman.
 							</p>
 						</div>
-						<button
-							class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white transition hover:border-white/40"
-							type="button"
-							@click="regenerateQuiz"
-						>
-							Generate ulang soal
-						</button>
 					</header>
 
-					<form class="mt-6 space-y-6" @submit.prevent="submitQuiz">
+					<form class="mt-6 space-y-6" @submit.prevent="">
 						<div
-							v-for="(question, index) in quizState.randomizedQuestions"
+							v-for="(question, index) in quizzes"
 							:key="question.id"
 							class="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:border-white/20 hover:bg-white/10"
 						>
@@ -180,22 +182,18 @@ definePageMeta({
 							</h3>
 							<div class="mt-4 space-y-3 text-sm text-slate-200">
 								<label
-									v-for="(option, optionIndex) in question.options"
+									v-for="option in question.options"
 									:key="option"
 									class="flex items-center gap-3 rounded-2xl border border-white/10 px-4 py-3 transition hover:border-white/20 hover:bg-white/10"
-									:class="{
-										'border-emerald-300/50 bg-emerald-500/10 text-emerald-100': quizState.submitted && optionIndex === question.answer,
-										'border-rose-400/60 bg-rose-500/10 text-rose-100': quizState.submitted && quizState.answers.get(question.id) === optionIndex && optionIndex !== question.answer,
-									}"
 								>
 									<input
-										:checked="quizState.answers.get(question.id) === optionIndex"
+										:checked="quizState.answers.get(question.id) === option"
 										class="h-4 w-4 border-white/20 bg-white/10 text-indigo-400 focus:ring-indigo-400"
 										:disabled="quizState.submitted"
 										:name="`question-${question.id}`"
 										type="radio"
-										:value="optionIndex"
-										@change="quizState.answers.set(question.id, optionIndex)"
+										:value="option"
+										@change="quizState.answers.set(question.id, option)"
 									>
 									<span>{{ option }}</span>
 								</label>
@@ -211,26 +209,26 @@ definePageMeta({
 						<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 							<button
 								class="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
-								:disabled="quizState.submitted || quizState.answers.size < quizState.randomizedQuestions.length"
+								:disabled="quizState.submitted || quizState.answers.size < quizState.questions.length"
 								type="submit"
 							>
 								Kirim jawaban
 							</button>
 							<div v-if="quizState.submitted" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
 								<p class="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-100">
-									✔️ {{ quizState.correctCount }}/{{ quizState.randomizedQuestions.length }} benar — skor {{ quizState.score }}%
+									✔️ {{ quizState.correctCount }}/{{ quizState.questions.length }} benar — skor {{ quizState.score }}%
 								</p>
-								<button
+								<!-- <button
 									class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white transition hover:border-white/40"
 									type="button"
 									@click="handleSaveNotes"
 								>
 									Simpan ke catatan saya
-								</button>
+								</button> -->
 							</div>
 						</div>
 					</form>
-				</section> -->
+				</section>
 
 				<footer class="flex w-full flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
 					<div v-if="currentChapterOrder && totalChapters" class="flex w-full justify-between items-center gap-3 text-xs text-slate-300">

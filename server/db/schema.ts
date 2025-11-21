@@ -56,7 +56,7 @@ export const quizzesTable = sqliteTable("quizzes_table", {
 	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
 	chapterId: text("chapter_id").notNull().references(() => chaptersTable.id),
 	question: text("question").notNull(),
-	options: text("options", { mode: "json" }).notNull(),
+	options: text("options", { mode: "json" }).$type<string[]>().notNull(),
 	answer: text("answer").notNull(),
 	explanation: text("explanation").notNull(),
 	...timestamps,
