@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
+import type { LocationQueryValue } from "vue-router";
 import type z from "zod";
 
 type Schema = z.output<typeof LoginBodySchema>;
@@ -25,21 +26,37 @@ const fields: AuthFormField[] = [
 
 const { fetch: fetchUserSession } = useUserSession();
 const route = useRoute();
-const redirect = route.query.redirect as string | undefined;
+const toast = useToast();
 
 const isLoading = ref(false);
+const redirectQuery = route.query.redirect as LocationQueryValue | undefined;
 
 async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 	isLoading.value = true;
 
-	await $fetch("/api/auth/login", {
-		method: "POST",
-		body: data,
-	});
-
-	isLoading.value = false;
-	await fetchUserSession();
-	await navigateTo(redirect || "/dashboard");
+	try {
+		await $fetch("/api/auth/login", {
+			method: "POST",
+			body: data,
+		});
+		isLoading.value = false;
+		await fetchUserSession();
+		toast.add({
+			title: "Berhasil Login",
+			color: "success",
+		});
+		await navigateTo(redirectQuery ?? "/courses");
+	}
+	catch (error) {
+		console.error(error);
+		toast.add({
+			title: "Gagal Login",
+			color: "warning",
+		});
+	}
+	finally {
+		isLoading.value = false;
+	}
 }
 
 useSeoMeta({
@@ -56,11 +73,19 @@ useSeoMeta({
 <template>
 	<div class="">
 		<main class="mx-auto flex w-full max-w-4xl flex-col items-center gap-12 px-6 pb-20">
+			<UAlert
+				v-if="redirectQuery"
+				color="warning"
+				:description="`you'll go to page ${redirectQuery}`"
+				title="You have to login first if you want to access the page"
+				variant="subtle"
+			/>
 			<UPageCard class="w-full max-w-md">
 				<UAuthForm
 					description="Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres."
 					:fields="fields"
 					icon="i-lucide-user"
+					:loading="isLoading"
 					:schema="LoginBodySchema"
 					title="Login"
 					@submit="onSubmit"

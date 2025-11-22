@@ -35,20 +35,37 @@ const fields: AuthFormField[] = [
 	},
 ];
 
+const toast = useToast();
+
 const { fetch: fetchUserSession } = useUserSession();
 const isLoading = ref(false);
 
 async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 	isLoading.value = true;
 
-	await $fetch("/api/auth/signup", {
-		method: "POST",
-		body: data,
-	});
+	try {
+		await $fetch("/api/auth/signup", {
+			method: "POST",
+			body: data,
+		});
 
-	isLoading.value = false;
-	await fetchUserSession();
-	await navigateTo("/dashboard");
+		await fetchUserSession();
+		toast.add({
+			title: "Berhasil mendaftar",
+			color: "success",
+		});
+		await navigateTo("/courses");
+	}
+	catch (error) {
+		console.error(error);
+		toast.add({
+			title: "Gagal mendaftar",
+			color: "warning",
+		});
+	}
+	finally {
+		isLoading.value = false;
+	}
 }
 
 useSeoMeta({
@@ -70,6 +87,7 @@ useSeoMeta({
 					description="Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI."
 					:fields="fields"
 					icon="i-lucide-user-plus"
+					:loading="isLoading"
 					:schema="SignupBodySchema"
 					title="Daftar"
 					@submit="onSubmit"

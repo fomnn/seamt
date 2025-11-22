@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from "@nuxt/ui";
 
-const { loggedIn, clear: logout } = useUserSession();
+const { loggedIn, clear } = useUserSession();
 const route = useRoute();
+
+const isOpenMenu = ref(false);
 
 const items = computed<NavigationMenuItem[]>(() => [
 	{
@@ -26,6 +28,11 @@ const items = computed<NavigationMenuItem[]>(() => [
 		active: route.name === "about",
 	},
 ]);
+
+async function logout() {
+	await clear();
+	await navigateTo("/auth/login");
+}
 </script>
 
 <template>
@@ -53,14 +60,14 @@ const items = computed<NavigationMenuItem[]>(() => [
 				</UButton>
 			</template>
 			<template v-else>
-				<UPopover>
+				<UPopover v-model:open="isOpenMenu">
 					<UButton
 						variant="ghost"
 					>
 						<Icon class="text-2xl" name="lucide:circle-user" />
 					</UButton>
 					<template #content>
-						<div class="p-4 flex flex-col gap-1 min-w-42">
+						<div class="p-4 flex flex-col gap-1 min-w-42" @click="isOpenMenu = false">
 							<!-- <UButton variant="ghost">
 								Profile
 							</UButton>
@@ -70,6 +77,12 @@ const items = computed<NavigationMenuItem[]>(() => [
 							<span class="px-2 py-0.5 text-xs">
 								Other features will be added soon
 							</span>
+							<UButton
+								to="/courses/queue"
+								variant="ghost"
+							>
+								Queued courses
+							</UButton>
 							<UButton variant="ghost" @click="logout">
 								Logout
 							</UButton>
