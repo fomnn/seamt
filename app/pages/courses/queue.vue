@@ -20,7 +20,7 @@ const columns: TableColumn<CoursesAvailabilityRow>[] = [
 		header: "Status",
 		cell: ({ row }) => {
 			const color = {
-				in_progress: "primary" as const,
+				in_progress: "secondary" as const,
 				failed: "error" as const,
 				generated: "success" as const,
 			}[row.getValue("status") as string];

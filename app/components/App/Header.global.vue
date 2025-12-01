@@ -74,9 +74,9 @@ async function logout() {
 							<UButton variant="ghost">
 								Settings
 							</UButton> -->
-							<span class="px-2 py-0.5 text-xs">
+							<!-- <span class="px-2 py-0.5 text-xs">
 								Other features will be added soon
-							</span>
+							</span> -->
 							<UButton
 								to="/courses/queue"
 								variant="ghost"
