@@ -32,7 +32,7 @@ export const courseAvailabilityTable = sqliteTable("course_availability_table", 
 	status: text("status", { enum: courseAvailabilityStatusEnum }).notNull(),
 	topic: text("topic").notNull(),
 	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-	courseId: text("course_id").notNull().references(() => coursesTable.id, { onDelete: "cascade" }),
+	courseId: text("course_id").notNull(),
 	...timestamps,
 });
 
