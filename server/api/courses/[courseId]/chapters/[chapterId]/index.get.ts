@@ -9,7 +9,7 @@ const CourseChapterParamsSchema = z.object({
 const cachedCourseChapter = defineCachedFunction(async (event: H3Event, chapterId: string) => {
 	const db = getDb(event);
 
-	const chapter = await db.query.chaptersTable.findFirst({
+	const chapter = await db.query.courseChaptersTable.findFirst({
 		where: (chapters, { eq }) => eq(chapters.id, chapterId),
 	});
 

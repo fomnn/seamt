@@ -13,14 +13,14 @@ const items = computed<NavigationMenuItem[]>(() => [
 		active: route.name === "index",
 	},
 	{
-		label: "Courses",
+		label: "Public Courses",
 		to: "/courses",
 		active: route.name === "courses",
 	},
 	{
 		label: "Create",
-		to: "/courses/new",
-		active: route.name === "courses-new",
+		to: "/generate",
+		active: route.name === "generate",
 	},
 	{
 		label: "About",

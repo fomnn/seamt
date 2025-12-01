@@ -15,8 +15,8 @@ const items = computed<NavigationMenuItem[]>(() => [
 	},
 	{
 		label: "Create",
-		to: "/courses/new",
-		active: route.name === "courses-new",
+		to: "/generate",
+		active: route.name === "generate",
 	},
 	{
 		label: "About",

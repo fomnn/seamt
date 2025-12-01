@@ -151,7 +151,7 @@ useSeoMeta({
 					<div class="flex flex-col items-center justify-center gap-3 sm:flex-row">
 						<AppButton
 							as-link
-							to="/courses/new"
+							to="/generate"
 							variant="default"
 						>
 							Buat Kursus Pertamamu

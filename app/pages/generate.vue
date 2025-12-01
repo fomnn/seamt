@@ -1,23 +1,31 @@
 <script lang="ts" setup>
+import type { z } from "zod";
+
 const { loggedIn } = useUserSession();
 const toast = useToast();
-const formRef = useTemplateRef("formRef");
+const formGenerateCourseRef = useTemplateRef("formGenerateCourseRef");
 
-const state = reactive({
-	topic: "sejarah china",
-});
+const topic = ref("Sejarah china");
 
 const isLoading = ref(false);
+let generationType: GenerationType;
 
-function submitButtonClicked() {
-	formRef.value?.submit();
+function submitGenerateCourseButtonClicked(type: GenerationType) {
+	generationType = type;
+	formGenerateCourseRef.value?.submit();
 }
 
-async function handleSubmit() {
+async function generateCourse() {
 	isLoading.value = true;
+
+	const body: z.infer<typeof CreateCourseBodySchema> = {
+		topic: topic.value,
+		type: generationType,
+	};
+
 	await $fetch("/api/courses/generate", {
 		method: "POST",
-		body: state,
+		body,
 		onResponse: () => {
 			isLoading.value = false;
 		},
@@ -28,8 +36,6 @@ async function handleSubmit() {
 		description: "Please wait while we generate your course",
 		color: "info",
 	});
-
-	// trackCourseCreation(courseId)
 }
 
 useSeoMeta({
@@ -52,13 +58,13 @@ useSeoMeta({
 					label: 'Login',
 					variant: 'soft',
 					color: 'primary',
-					to: '/auth/login?redirect=/courses/new',
+					to: '/auth/login?redirect=/generate',
 				},
 				{
 					label: 'Signup',
 					variant: 'soft',
 					color: 'secondary',
-					to: '/auth/signup?redirect=/courses/new',
+					to: '/auth/signup?redirect=/generate',
 				},
 			]"
 			color="warning"
@@ -73,14 +79,14 @@ useSeoMeta({
 					Generate Course
 				</h1>
 			</template>
-			<UForm ref="formRef" @submit.prevent="handleSubmit">
+			<UForm ref="formGenerateCourseRef" @submit.prevent="generateCourse">
 				<UFormField
 					description="Write the topic of the course"
 					label="Topic"
 				>
 					<UInput
 						id="topic"
-						v-model="state.topic"
+						v-model="topic"
 						class="block"
 						:disabled="!loggedIn"
 						name="topic"
@@ -89,13 +95,23 @@ useSeoMeta({
 				</UFormField>
 			</UForm>
 			<template #footer>
-				<div class="flex justify-end">
+				<div class="flex gap-2 justify-end">
 					<UButton
+						class="cursor-pointer"
+						color="secondary"
 						:disabled="!loggedIn || isLoading"
 						type="button"
-						@click="submitButtonClicked"
+						@click="submitGenerateCourseButtonClicked('cheatsheet')"
 					>
-						Generate
+						Generate Cheatsheet
+					</UButton>
+					<UButton
+						class="cursor-pointer"
+						:disabled="!loggedIn || isLoading"
+						type="button"
+						@click="submitGenerateCourseButtonClicked('course')"
+					>
+						Generate Course
 					</UButton>
 				</div>
 			</template>

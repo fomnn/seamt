@@ -6,7 +6,7 @@ import * as validations from "@@/server/validations/course-generation";
 import { createDeepSeek } from "@ai-sdk/deepseek";
 import { AISDKError, generateObject } from "ai";
 import { DrizzleError, DrizzleQueryError, eq } from "drizzle-orm";
-import { chaptersTable, courseAvailabilityTable, coursesTable, quizzesTable, subChaptersTable } from "../db/schema";
+import { courseAvailabilityTable, courseChaptersTable, courseQuizzesTable, coursesTable, courseSubChaptersTable } from "../db/schema";
 
 /**
  * The courseId needed to track the course generation
@@ -189,9 +189,9 @@ async function insertGeneratedCourseDataToDb(
 ) {
 	const db = getDb(d1);
 
-	const chaptersDataToInsert: typeof chaptersTable.$inferInsert[] = [];
-	const subChaptersDataToInsert: typeof subChaptersTable.$inferInsert[] = [];
-	const quizzesDataToInsert: typeof quizzesTable.$inferInsert[] = [];
+	const chaptersDataToInsert: typeof courseChaptersTable.$inferInsert[] = [];
+	const subChaptersDataToInsert: typeof courseSubChaptersTable.$inferInsert[] = [];
+	const quizzesDataToInsert: typeof courseQuizzesTable.$inferInsert[] = [];
 
 	for (const chapter of chapters) {
 		// Validate chapter data
@@ -259,7 +259,7 @@ async function insertGeneratedCourseDataToDb(
 	});
 
 	for (const chapterData of chaptersDataToInsert) {
-		await db.insert(chaptersTable).values(chapterData);
+		await db.insert(courseChaptersTable).values(chapterData);
 	}
 
 	console.log("Inserted chapters", {
@@ -267,7 +267,7 @@ async function insertGeneratedCourseDataToDb(
 	});
 
 	for (const subChapterData of subChaptersDataToInsert) {
-		await db.insert(subChaptersTable).values(subChapterData);
+		await db.insert(courseSubChaptersTable).values(subChapterData);
 	}
 
 	console.log("Inserted subchapters", {
@@ -275,7 +275,7 @@ async function insertGeneratedCourseDataToDb(
 	});
 
 	for (const quizData of quizzesDataToInsert) {
-		await db.insert(quizzesTable).values(quizData);
+		await db.insert(courseQuizzesTable).values(quizData);
 	}
 
 	console.log("Inserted quizzes", {

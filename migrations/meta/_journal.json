@@ -71,6 +71,13 @@
       "when": 1764551920197,
       "tag": "0009_jittery_whistler",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1764622726453,
+      "tag": "0010_complete_glorian",
+      "breakpoints": true
     }
   ]
 }

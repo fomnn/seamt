@@ -4,21 +4,24 @@ import { CreateCourseBodySchema } from "~~/shared/validations/course-creation";
 
 export default defineEventHandler(async (event) => {
 	const db = getDb(event);
-	const { topic } = await readValidatedBody(event, CreateCourseBodySchema.parse);
+	const { topic, type } = await readValidatedBody(event, CreateCourseBodySchema.parse);
 	const { user } = await requireUserSession(event);
 
 	const courseId = randomUUID();
 
-	await addTopicToGenerateCourseQueue(topic, courseId, user.id);
-
-	console.log("send to queue");
-
-	await db.insert(courseAvailabilityTable).values({
-		courseId,
-		status: "in_progress",
-		topic,
-		userId: user.id,
-	});
+	if (type === "course") {
+		await addTopicToGenerateCourseQueue(topic, courseId, user.id);
+		console.log("send to queue");
+		await db.insert(courseAvailabilityTable).values({
+			courseId,
+			status: "in_progress",
+			topic,
+			userId: user.id,
+		});
+	}
+	else {
+		return;
+	}
 
 	return null;
 });
