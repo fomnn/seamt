@@ -14,6 +14,7 @@ export const usersTable = sqliteTable("users_table", {
 	name: text("name").notNull(),
 	email: text("email").notNull().unique(),
 	password: text("password").notNull(),
+	archivedAt: int("archived_at", { mode: "timestamp" }),
 	...timestamps,
 });
 
@@ -22,6 +23,7 @@ export const coursesTable = sqliteTable("courses_table", {
 	topic: text("topic").notNull(),
 	description: text("description").notNull(),
 	userId: text("user_id").notNull().references(() => usersTable.id),
+	archivedAt: int("archived_at", { mode: "timestamp" }),
 	...timestamps,
 });
 

@@ -50,6 +50,13 @@
       "when": 1763702501401,
       "tag": "0006_mushy_iceman",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1764551327907,
+      "tag": "0007_clammy_husk",
+      "breakpoints": true
     }
   ]
 }
