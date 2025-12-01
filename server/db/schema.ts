@@ -22,7 +22,7 @@ export const coursesTable = sqliteTable("courses_table", {
 	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
 	topic: text("topic").notNull(),
 	description: text("description").notNull(),
-	userId: text("user_id").notNull().references(() => usersTable.id),
+	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
 	archivedAt: int("archived_at", { mode: "timestamp" }),
 	...timestamps,
 });
@@ -31,14 +31,14 @@ export const courseAvailabilityTable = sqliteTable("course_availability_table", 
 	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
 	status: text("status", { enum: courseAvailabilityStatusEnum }).notNull(),
 	topic: text("topic").notNull(),
-	userId: text("user_id").notNull().references(() => usersTable.id),
-	courseId: text("course_id").notNull(),
+	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+	courseId: text("course_id").notNull().references(() => coursesTable.id, { onDelete: "cascade" }),
 	...timestamps,
 });
 
 export const chaptersTable = sqliteTable("chapters_table", {
 	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
-	courseId: text("course_id").notNull().references(() => coursesTable.id),
+	courseId: text("course_id").notNull().references(() => coursesTable.id, { onDelete: "cascade" }),
 	order: int("order").notNull(),
 	title: text("title").notNull(),
 	description: text("description").notNull(),
@@ -48,7 +48,7 @@ export const chaptersTable = sqliteTable("chapters_table", {
 
 export const subChaptersTable = sqliteTable("sub_chapters_table", {
 	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
-	chapterId: text("chapter_id").notNull().references(() => chaptersTable.id),
+	chapterId: text("chapter_id").notNull().references(() => chaptersTable.id, { onDelete: "cascade" }),
 	title: text("title").notNull(),
 	content: text("content").notNull(),
 	...timestamps,
@@ -56,7 +56,7 @@ export const subChaptersTable = sqliteTable("sub_chapters_table", {
 
 export const quizzesTable = sqliteTable("quizzes_table", {
 	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
-	chapterId: text("chapter_id").notNull().references(() => chaptersTable.id),
+	chapterId: text("chapter_id").notNull().references(() => chaptersTable.id, { onDelete: "cascade" }),
 	question: text("question").notNull(),
 	options: text("options", { mode: "json" }).$type<string[]>().notNull(),
 	answer: text("answer").notNull(),
