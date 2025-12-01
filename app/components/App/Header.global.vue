@@ -78,6 +78,12 @@ async function logout() {
 								Other features will be added soon
 							</span> -->
 							<UButton
+								to="/courses/mine"
+								variant="ghost"
+							>
+								Your Courses
+							</UButton>
+							<UButton
 								to="/courses/queue"
 								variant="ghost"
 							>
