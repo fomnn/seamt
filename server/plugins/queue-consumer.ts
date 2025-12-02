@@ -1,5 +1,4 @@
 import type { QueueMessage } from "../types/queue";
-import { processCourseGeneration } from "../utils/course-generation";
 
 globalThis.AI_SDK_LOG_WARNINGS = false;
 

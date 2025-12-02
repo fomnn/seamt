@@ -1,16 +1,12 @@
-import type { z } from "zod";
-
-import type { QueueMessage } from "../types/queue";
+import type { QueueMessage } from "../../types/queue";
 import * as prompts from "@@/server/data/course-generation-prompts";
 import * as validations from "@@/server/validations/course-generation";
-import { createDeepSeek } from "@ai-sdk/deepseek";
-import { AISDKError, generateObject } from "ai";
+import { AISDKError } from "ai";
 import { DrizzleError, DrizzleQueryError, eq } from "drizzle-orm";
-import { courseAvailabilityTable, courseChaptersTable, courseQuizzesTable, coursesTable, courseSubChaptersTable } from "../db/schema";
+import { courseAvailabilityTable, courseChaptersTable, courseQuizzesTable, coursesTable, courseSubChaptersTable } from "../../db/schema";
+import { generateAI } from "./core";
 
-/**
- * The courseId needed to track the course generation
- */
+// The courseId needed to track the course generation
 export async function addTopicToGenerateCourseQueue(topic: string, courseId: string, userId: string) {
 	const event = useEvent();
 
@@ -23,124 +19,23 @@ export async function addTopicToGenerateCourseQueue(topic: string, courseId: str
 	await event.context.cloudflare.env.QUEUE.send(message, { contentType: "json" });
 }
 
-async function generateCourseDescription(topic: string, apiKey: string) {
-	const deepseek = createDeepSeek({ apiKey });
-
-	const { object } = await generateObject({
-		model: deepseek("deepseek-chat"),
-		temperature: 0.7,
-		maxOutputTokens: 1500,
-		schema: validations.GenerateCourseDescriptionOutputSchema,
-		messages: [
-			{
-				role: "system",
-				content: prompts.generateCourseDescriptionPrompt,
-			},
-			{
-				role: "user",
-				content: topic,
-			},
-		],
-	});
-
-	return object;
-}
-
-async function generateChapterList(topic: string, apiKey: string) {
-	const deepseek = createDeepSeek({ apiKey });
-
-	const { object: subjects } = await generateObject({
-		model: deepseek("deepseek-chat"),
-		schema: validations.GenerateChapterListOutputSchema,
-		messages: [
-			{
-				role: "system",
-				content: prompts.generateChapterListPrompt,
-			},
-			{
-				role: "user",
-				content: topic,
-			},
-		],
-	});
-
-	return subjects;
-}
-
-async function generateChapterDescription(subject: string, apiKey: string) {
-	const deepseek = createDeepSeek({ apiKey });
-
-	const { object } = await generateObject({
-		model: deepseek("deepseek-chat"),
-		temperature: 0.7,
-		maxOutputTokens: 1500,
-		schema: validations.GenerateChapterDescriptionOutputSchema,
-		messages: [
-			{
-				role: "system",
-				content: prompts.generateChapterDescriptionPrompt,
-			},
-			{
-				role: "user",
-				content: subject,
-			},
-		],
-	});
-
-	return object;
-}
-
-async function generateChapterContents(subject: string, apiKey: string) {
-	const deepseek = createDeepSeek({ apiKey });
-
-	const { object: contents } = await generateObject({
-		model: deepseek("deepseek-chat"),
-		temperature: 0.7,
-		maxOutputTokens: 3000,
-		schema: validations.GenerateChapterContentsOutputSchema,
-		messages: [
-			{
-				role: "system",
-				content: prompts.generateChapterContentsPrompt,
-			},
-			{
-				role: "user",
-				content: subject,
-			},
-		],
-	});
-
-	return contents;
-}
-
-async function generateChapterQuizzes(content: z.infer<typeof validations.GenerateChapterContentsOutputSchema>, apiKey: string) {
-	const deepseek = createDeepSeek({ apiKey });
-
-	const { object: quizzes } = await generateObject({
-		model: deepseek("deepseek-chat"),
-		schema: validations.GenerateChapterQuizzesOutputSchema,
-		messages: [
-			{
-				role: "system",
-				content: prompts.generateChapterQuizzesPrompt,
-			},
-			{
-				role: "user",
-				content: JSON.stringify(content),
-			},
-		],
-	});
-
-	return quizzes;
-};
-
 export async function generateCourse(topic: string, apiKey: string) {
-	const { description } = await generateCourseDescription(topic, apiKey);
-	const chapterTitles = await generateChapterList(topic, apiKey);
+	const { description } = await generateAI({
+		objectSchema: validations.GenerateCourseDescriptionOutputSchema,
+		userMessage: topic,
+		systemMessage: prompts.generateCourseDescriptionPrompt,
+		apiKey,
+	});
+	const chapterTitles = await generateAI({
+		apiKey,
+		objectSchema: validations.GenerateChapterListOutputSchema,
+		userMessage: topic,
+		systemMessage: prompts.generateChapterListPrompt,
+	});
 
 	// Validate chapter titles
 	if (!chapterTitles || chapterTitles.length === 0) {
-		throw new Error("Failed to generate chapter list");
+		throw createError({ statusCode: 400, message: "Failed to generate chapter list" });
 	}
 
 	// Generate chapters sequentially to avoid rate limiting
@@ -152,9 +47,24 @@ export async function generateCourse(topic: string, apiKey: string) {
 			continue;
 		}
 		try {
-			const { description, title } = await generateChapterDescription(chapterTitle.subject, apiKey);
-			const subChapters = await generateChapterContents(chapterTitle.subject, apiKey);
-			const quizzes = await generateChapterQuizzes(subChapters, apiKey);
+			const { description, title } = await generateAI({
+				apiKey,
+				objectSchema: validations.GenerateChapterDescriptionOutputSchema,
+				userMessage: chapterTitle.subject,
+				systemMessage: prompts.generateChapterDescriptionPrompt,
+			});
+			const subChapters = await generateAI({
+				apiKey,
+				objectSchema: validations.GenerateChapterContentsOutputSchema,
+				userMessage: chapterTitle.subject,
+				systemMessage: prompts.generateChapterContentsPrompt,
+			});
+			const quizzes = await generateAI({
+				apiKey,
+				objectSchema: validations.GenerateChapterQuizzesOutputSchema,
+				systemMessage: prompts.generateChapterQuizzesPrompt,
+				userMessage: JSON.stringify(subChapters),
+			});
 
 			console.log(`Generated chapter ${i + 1} of ${chapterTitles.length}`);
 
@@ -227,6 +137,7 @@ async function insertGeneratedCourseDataToDb(
 		}
 		else {
 			console.warn(`Chapter "${chapter.title}" has no subChapters or invalid subChapters format`);
+			throw createError({ statusCode: 400, message: `Chapter "${chapter.title}" has no subChapters or invalid subChapters format` });
 		}
 
 		if (chapter.quizzes && Array.isArray(chapter.quizzes)) {
@@ -262,25 +173,13 @@ async function insertGeneratedCourseDataToDb(
 		await db.insert(courseChaptersTable).values(chapterData);
 	}
 
-	console.log("Inserted chapters", {
-		chaptersDataToInsert,
-	});
-
 	for (const subChapterData of subChaptersDataToInsert) {
 		await db.insert(courseSubChaptersTable).values(subChapterData);
 	}
 
-	console.log("Inserted subchapters", {
-		subChaptersDataToInsert,
-	});
-
 	for (const quizData of quizzesDataToInsert) {
 		await db.insert(courseQuizzesTable).values(quizData);
 	}
-
-	console.log("Inserted quizzes", {
-		quizzesDataToInsert,
-	});
 
 	await db.update(courseAvailabilityTable).set({
 		status: "generated",
