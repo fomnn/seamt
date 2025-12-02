@@ -55,15 +55,11 @@ export default defineNuxtConfig({
 				],
 			},
 		},
-	},
-
-	runtimeConfig: {
-		deepseekApiKey: "",
-		redis: {
-			host: "localhost",
-			port: 6379,
+		imports: {
+			dirs: [
+				"~/utils/*/index.ts",
+			],
 		},
-		dbFileName: "",
 	},
 
 	experimental: {
@@ -91,12 +87,6 @@ export default defineNuxtConfig({
 	},
 
 	imports: {
-		imports: [
-			{
-				from: "destr",
-				name: "destr",
-			},
-		],
 		dirs: [
 			"~~/shared/validations",
 		],
