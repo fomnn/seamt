@@ -1,9 +1,10 @@
+import type { CourseChapterInsert, CourseInsert, CourseQuizInsert, CourseSubChapterInsert } from "../../db/schema";
 import type { QueueMessage } from "../../types/queue";
-import * as prompts from "@@/server/data/course-generation-prompts";
-import * as validations from "@@/server/validations/course-generation";
-import { AISDKError } from "ai";
-import { DrizzleError, DrizzleQueryError, eq } from "drizzle-orm";
+import * as prompts from "@@/server/utils/ai/prompts/course-generation-prompts";
+import { eq } from "drizzle-orm";
+import * as validations from "~~/server/utils/ai/schemas/course-generation";
 import { courseAvailabilityTable, courseChaptersTable, courseQuizzesTable, coursesTable, courseSubChaptersTable } from "../../db/schema";
+import { handleGenerationProcessingError } from "./common";
 import { generateAI } from "./core";
 
 // The courseId needed to track the course generation
@@ -91,17 +92,29 @@ export async function generateCourse(topic: string, apiKey: string) {
 	};
 }
 
-async function insertGeneratedCourseDataToDb(
-	d1: D1Database,
-	courseId: string,
-	userId: string,
-	{ course, chapters }: Awaited<ReturnType<typeof generateCourse>>,
-) {
+async function insertGeneratedCourseDataToDb({
+	d1,
+	courseId,
+	userId,
+	data,
+}: {
+	d1: D1Database;
+	courseId: string;
+	userId: string;
+	data: Awaited<ReturnType<typeof generateCourse>>;
+}) {
 	const db = getDb(d1);
+	const { course, chapters } = data;
 
-	const chaptersDataToInsert: typeof courseChaptersTable.$inferInsert[] = [];
-	const subChaptersDataToInsert: typeof courseSubChaptersTable.$inferInsert[] = [];
-	const quizzesDataToInsert: typeof courseQuizzesTable.$inferInsert[] = [];
+	const courseDataToInsert: CourseInsert = {
+		id: courseId,
+		topic: `${course.topic[0]?.toUpperCase() + course.topic.slice(1)}`,
+		description: course.description,
+		userId,
+	};
+	const chaptersDataToInsert: CourseChapterInsert[] = [];
+	const subChaptersDataToInsert: CourseSubChapterInsert[] = [];
+	const quizzesDataToInsert: CourseQuizInsert[] = [];
 
 	for (const chapter of chapters) {
 		// Validate chapter data
@@ -120,54 +133,47 @@ async function insertGeneratedCourseDataToDb(
 			title: chapter.title,
 		});
 
-		if (chapter.subChapters && Array.isArray(chapter.subChapters)) {
-			for (const subChapter of chapter.subChapters) {
-				// Validate subChapter data
-				if (!subChapter.title || !subChapter.content) {
-					console.warn(`Invalid subChapter data in chapter "${chapter.title}"`, subChapter);
-					continue; // Skip invalid subchapter instead of failing
-				}
-
-				subChaptersDataToInsert.push({
-					chapterId,
-					title: subChapter.title,
-					content: subChapter.content,
-				});
-			}
-		}
-		else {
+		if (!chapter.subChapters || !Array.isArray(chapter.subChapters)) {
 			console.warn(`Chapter "${chapter.title}" has no subChapters or invalid subChapters format`);
 			throw createError({ statusCode: 400, message: `Chapter "${chapter.title}" has no subChapters or invalid subChapters format` });
 		}
-
-		if (chapter.quizzes && Array.isArray(chapter.quizzes)) {
-			for (const quiz of chapter.quizzes) {
-				// Validate quiz data
-				if (!quiz.question || !quiz.options || !quiz.answer || !quiz.explanation) {
-					console.warn(`Invalid quiz data in chapter "${chapter.title}"`, quiz);
-					continue; // Skip invalid quiz instead of failing
-				}
-
-				quizzesDataToInsert.push({
-					chapterId,
-					question: quiz.question,
-					options: quiz.options,
-					answer: quiz.answer,
-					explanation: quiz.explanation,
-				});
+		for (const subChapter of chapter.subChapters) {
+			// Validate subChapter data
+			if (!subChapter.title || !subChapter.content) {
+				console.warn(`Invalid subChapter data in chapter "${chapter.title}"`, subChapter);
+				continue; // Skip invalid subchapter instead of failing
 			}
+
+			subChaptersDataToInsert.push({
+				chapterId,
+				title: subChapter.title,
+				content: subChapter.content,
+			});
 		}
-		else {
+
+		if (!chapter.quizzes || !Array.isArray(chapter.quizzes)) {
 			console.warn(`Chapter "${chapter.title}" has no quizzes or invalid quizzes format`);
+			throw createError({ statusCode: 400, message: `Chapter "${chapter.title}" has no quizzes or invalid quizzes format` });
+		}
+
+		for (const quiz of chapter.quizzes) {
+			// Validate quiz data
+			if (!quiz.question || !quiz.options || !quiz.answer || !quiz.explanation) {
+				console.warn(`Invalid quiz data in chapter "${chapter.title}"`, quiz);
+				continue; // Skip invalid quiz instead of failing
+			}
+
+			quizzesDataToInsert.push({
+				chapterId,
+				question: quiz.question,
+				options: quiz.options,
+				answer: quiz.answer,
+				explanation: quiz.explanation,
+			});
 		}
 	}
 
-	await db.insert(coursesTable).values({
-		id: courseId,
-		topic: `${course.topic[0]?.toUpperCase() + course.topic.slice(1)}`,
-		description: course.description,
-		userId,
-	});
+	await db.insert(coursesTable).values(courseDataToInsert);
 
 	for (const chapterData of chaptersDataToInsert) {
 		await db.insert(courseChaptersTable).values(chapterData);
@@ -198,15 +204,10 @@ export async function processCourseGeneration(data: { topic: string; courseId: s
 
 		// Validate that we have chapters
 		if (!generatedCourseData.chapters || generatedCourseData.chapters.length === 0) {
-			throw new Error("No chapters generated");
+			throw createError({ statusCode: 500, message: "No chapters generated" });
 		}
 
-		await insertGeneratedCourseDataToDb(
-			d1,
-			courseId,
-			userId,
-			generatedCourseData,
-		);
+		await insertGeneratedCourseDataToDb({ d1, courseId, userId, data: generatedCourseData });
 
 		console.log(`Generated course with id ${courseId} and topic ${topic}`);
 	}
@@ -224,36 +225,6 @@ export async function processCourseGeneration(data: { topic: string; courseId: s
 			console.error("Failed to update course availability status", updateError);
 		}
 
-		// retry if error is AISDKError or unknown error, if the error is DrizzleQueryError, do not retry
-		if (error instanceof AISDKError) {
-			console.log("AI SDK Error", {
-				message: error.message,
-				name: error.name,
-				stack: error.stack,
-				cause: error.cause,
-			});
-			throw error;
-		}
-		else if (error instanceof DrizzleQueryError) {
-			console.log("Drizzle Query Error", {
-				message: error.message,
-				name: error.name,
-				stack: error.stack,
-				query: error.query,
-				params: error.params,
-				cause: error.cause,
-			});
-		}
-		else if (error instanceof DrizzleError) {
-			console.log("Drizzle Error", {
-				message: error.message,
-				name: error.name,
-				stack: error.stack,
-			});
-		}
-		else {
-			console.error("Unknown error", error);
-			throw error;
-		}
+		handleGenerationProcessingError(error);
 	}
 }

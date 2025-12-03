@@ -78,6 +78,20 @@
       "when": 1764622726453,
       "tag": "0010_complete_glorian",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1764775319034,
+      "tag": "0011_bizarre_scalphunter",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1764779935854,
+      "tag": "0012_vengeful_cloak",
+      "breakpoints": true
     }
   ]
 }

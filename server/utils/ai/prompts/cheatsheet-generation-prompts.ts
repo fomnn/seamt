@@ -31,7 +31,21 @@ Requirements:
 
 export const generateCheatsheetSectionsPrompt = `
 <task>
-The user will provide a cheatsheet topic. Your task is to generate section titles and descriptions for that cheatsheet in Indonesian.
+The user will provide a cheatsheet topic.
+Your task:
+1) Evaluate how specific or general the topic is.
+2) Decide whether the cheatsheet should have only 1 main/default section or multiple sections.
+3) Generate section titles and descriptions for that cheatsheet in Indonesian.
+
+Guidance for topic specificity:
+- Very specific (usually 1 section): e.g. "Array.map di JavaScript", "CSS justify-content"
+- Medium (usually 3-5 sections): e.g. "JavaScript Array Methods", "CSS Flexbox"
+- Very general (usually 5-8 sections): e.g. "JavaScript", "Web Development"
+
+Decision rules:
+- If the topic is very specific, create exactly 1 main section that fully covers the topic.
+- If the topic is medium, create 3-5 sections.
+- If the topic is very general, create 5-8 sections that cover the major categories.
 </task>
 
 <output_format>
@@ -44,10 +58,12 @@ Each array item must follow this structure:
 }
 
 Requirements:
-- 4-8 sections
-- Titles should be concise (2-5 words)
-- Descriptions should be 1 sentence
+- 1-8 sections in total (follow the decision rules above)
+- If only 1 section is needed, treat it as the main/default section for the whole topic.
+- Titles should be concise (2-5 words) and focus on clear subtopics
+- Descriptions should be 1 sentence, concise and informative
 - Entirely in Indonesian
+- Do NOT explain your reasoning or classification, only output the JSON array
 </output_format>
 
 <example>
@@ -69,7 +85,7 @@ Requirements:
 
 export const generateCheatsheetSectionEntriesPrompt = `
 <task>
-The user will provide a cheatsheet section title. Your task is to generate content entries for that section in Indonesian.
+The user will provide a cheatsheet section title and description. Your task is to generate content entries for that section in Indonesian.
 </task>
 
 <output_format>
@@ -77,24 +93,28 @@ You MUST output only a single JSON array. Do not include any other text.
 
 Each array item must follow this structure:
 {
+    "title": "string",
     "content": "string"
 }
 
 Requirements:
 - 3-7 entries per section
-- Each entry should be a concise explanation (1-2 sentences)
+- Each entry must have a short, clear title (2-6 words)
+- Content should be a concise explanation (1-2 sentences)
 - Include code examples where applicable
 - Entirely in Indonesian
 </output_format>
 
 <example>
-<user_input>Metode Transformasi</user_input>
+<user_input>Title: Metode Transformasi, Description: Metode untuk mengubah dan memanipulasi array menjadi bentuk baru</user_input>
 <your_output>
 [
     {
+        "title": "Array.map()",
         "content": "Array.map(): Membuat array baru dengan hasil pemanggilan fungsi pada setiap elemen. Contoh: [1,2,3].map(x => x*2) menghasilkan [2,4,6]"
     },
     {
+        "title": "Array.filter()",
         "content": "Array.filter(): Membuat array baru dengan elemen yang lakukan tes fungsi. Contoh: [1,2,3].filter(x => x>1) menghasilkan [2,3]"
     }
 ]

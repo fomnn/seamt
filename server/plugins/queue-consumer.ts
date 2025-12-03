@@ -30,6 +30,18 @@ export default defineNitroPlugin((nitroApp) => {
 					d1,
 				});
 			}
+			else if (messageBody.type === "generate_cheatsheet") {
+				const { topic, cheatsheetId, userId } = messageBody;
+
+				await processCheatsheetGeneration({
+					topic,
+					cheatsheetId,
+					userId,
+				}, {
+					apiKey: deepseekApiKey,
+					d1,
+				});
+			}
 		}
 	});
 });

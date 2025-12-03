@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { relations } from "drizzle-orm";
 import { int, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-const courseAvailabilityStatusEnum = ["generated", "in_progress", "failed"] as const;
+const availabilityStatusEnum = ["generated", "in_progress", "failed"] as const;
 
 export const timestamps = {
 	createdAt: int("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
@@ -24,15 +24,6 @@ export const coursesTable = sqliteTable("courses_table", {
 	description: text("description").notNull(),
 	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
 	archivedAt: int("archived_at", { mode: "timestamp" }),
-	...timestamps,
-});
-
-export const courseAvailabilityTable = sqliteTable("course_availability_table", {
-	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
-	status: text("status", { enum: courseAvailabilityStatusEnum }).notNull(),
-	topic: text("topic").notNull(),
-	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-	courseId: text("course_id").notNull(),
 	...timestamps,
 });
 
@@ -64,6 +55,15 @@ export const courseQuizzesTable = sqliteTable("course_quizzes_table", {
 	...timestamps,
 });
 
+export const courseAvailabilityTable = sqliteTable("course_availability_table", {
+	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+	status: text("status", { enum: availabilityStatusEnum }).notNull(),
+	topic: text("topic").notNull(),
+	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+	courseId: text("course_id").notNull(),
+	...timestamps,
+});
+
 export const cheatsheetsTable = sqliteTable("cheatsheets_table", {
 	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
 	title: text("title").notNull(),
@@ -77,13 +77,25 @@ export const cheatsheetSectionsTable = sqliteTable("cheatsheet_sections_table", 
 	cheatsheetId: text("cheatsheet_id").notNull().references(() => cheatsheetsTable.id, { onDelete: "cascade" }),
 	title: text("title").notNull(),
 	description: text("description"),
+	order: int("order").notNull(),
 	...timestamps,
 });
 
 export const cheatsheetSectionEntriesTable = sqliteTable("cheatsheet_section_entries_table", {
 	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
 	sectionId: text("section_id").notNull().references(() => cheatsheetSectionsTable.id, { onDelete: "cascade" }),
+	title: text("title").notNull(),
 	content: text("content").notNull(),
+	order: int("order").notNull(),
+	...timestamps,
+});
+
+export const cheatsheetAvailabilityTable = sqliteTable("cheatsheet_availability_table", {
+	id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+	status: text("status", { enum: availabilityStatusEnum }).notNull(),
+	topic: text("topic").notNull(),
+	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+	cheatsheetId: text("cheatsheet_id").notNull(),
 	...timestamps,
 });
 
@@ -144,3 +156,24 @@ export const cheatsheetSectionEntriesRelations = relations(cheatsheetSectionEntr
 		references: [cheatsheetSectionsTable.id],
 	}),
 }));
+
+export type UserInsert = typeof usersTable.$inferInsert;
+export type UserSelect = typeof usersTable.$inferSelect;
+export type CourseInsert = typeof coursesTable.$inferInsert;
+export type CourseSelect = typeof coursesTable.$inferSelect;
+export type CourseChapterInsert = typeof courseChaptersTable.$inferInsert;
+export type CourseChapterSelect = typeof courseChaptersTable.$inferSelect;
+export type CourseSubChapterInsert = typeof courseSubChaptersTable.$inferInsert;
+export type CourseSubChapterSelect = typeof courseSubChaptersTable.$inferSelect;
+export type CourseQuizInsert = typeof courseQuizzesTable.$inferInsert;
+export type CourseQuizSelect = typeof courseQuizzesTable.$inferSelect;
+export type CourseAvailabilityInsert = typeof courseAvailabilityTable.$inferInsert;
+export type CourseAvailabilitySelect = typeof courseAvailabilityTable.$inferSelect;
+export type CheatsheetInsert = typeof cheatsheetsTable.$inferInsert;
+export type CheatsheetSelect = typeof cheatsheetsTable.$inferSelect;
+export type CheatsheetSectionInsert = typeof cheatsheetSectionsTable.$inferInsert;
+export type CheatsheetSectionSelect = typeof cheatsheetSectionsTable.$inferSelect;
+export type CheatsheetSectionEntryInsert = typeof cheatsheetSectionEntriesTable.$inferInsert;
+export type CheatsheetSectionEntrySelect = typeof cheatsheetSectionEntriesTable.$inferSelect;
+export type CheatsheetAvailabilityInsert = typeof cheatsheetAvailabilityTable.$inferInsert;
+export type CheatsheetAvailabilitySelect = typeof cheatsheetAvailabilityTable.$inferSelect;

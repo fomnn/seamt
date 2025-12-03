@@ -18,7 +18,7 @@ function submitGenerateCourseButtonClicked(type: GenerationType) {
 async function generateCourse() {
 	isLoading.value = true;
 
-	const body: z.infer<typeof CreateCourseBodySchema> = {
+	const body: z.infer<typeof GenerationBodySchema> = {
 		topic: topic.value,
 		type: generationType,
 	};
