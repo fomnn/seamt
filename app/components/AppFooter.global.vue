@@ -36,7 +36,7 @@ const items = computed<NavigationMenuItem[]>(() => [
 
 		<UNavigationMenu :items="items" variant="link" />
 
-		<template #right>
+		<!-- <template #right>
 			<UButton
 				aria-label="Discord"
 				color="neutral"
@@ -61,6 +61,6 @@ const items = computed<NavigationMenuItem[]>(() => [
 				to="https://github.com/nuxt/nuxt"
 				variant="ghost"
 			/>
-		</template>
+		</template> -->
 	</UFooter>
 </template>
