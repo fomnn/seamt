@@ -3,16 +3,16 @@ import type { z } from "zod";
 
 const { loggedIn } = useUserSession();
 const toast = useToast();
-const formGenerateCourseRef = useTemplateRef("formGenerateCourseRef");
+const formGenerateRef = useTemplateRef("formGenerateRef");
 
-const topic = ref("Sejarah china");
+const topic = ref("");
 
 const isLoading = ref(false);
 let generationType: GenerationType;
 
 function submitGenerateCourseButtonClicked(type: GenerationType) {
 	generationType = type;
-	formGenerateCourseRef.value?.submit();
+	formGenerateRef.value?.submit();
 }
 
 async function generateCourse() {
@@ -23,7 +23,7 @@ async function generateCourse() {
 		type: generationType,
 	};
 
-	await $fetch("/api/courses/generate", {
+	await $fetch("/api/generate", {
 		method: "POST",
 		body,
 		onResponse: () => {
@@ -32,14 +32,14 @@ async function generateCourse() {
 	});
 
 	toast.add({
-		title: "Generating course",
-		description: "Please wait while we generate your course",
+		title: generationType === "course" ? "Generating course" : "Generating cheatsheet",
+		description: generationType === "course" ? "Please wait while we generate your course" : "Please wait while we generate your cheatsheet",
 		color: "info",
 	});
 }
 
 useSeoMeta({
-	title: "Generate Course | Seamt",
+	title: "Generate Course or Cheatsheet | Seamt",
 	description: "Buat materi baru dengan cepat dan mudah.",
 	viewport: "width=device-width, initial-scale=1.0",
 	robots: "index, follow",
@@ -51,6 +51,11 @@ useSeoMeta({
 
 <template>
 	<UContainer class="flex flex-col gap-4">
+		<UPageHeader
+			description="Buat materi baru dengan cepat dan mudah."
+			headline="Generate Course or Cheatsheet"
+			title="Buat materi baru dengan cepat dan mudah."
+		/>
 		<UAlert
 			v-if="!loggedIn"
 			:actions="[
@@ -76,10 +81,10 @@ useSeoMeta({
 		<UCard>
 			<template #header>
 				<h1 class="text-xl">
-					Generate Course
+					Generate Course or Cheatsheet
 				</h1>
 			</template>
-			<UForm ref="formGenerateCourseRef" @submit.prevent="generateCourse">
+			<UForm ref="formGenerateRef" @submit.prevent="generateCourse">
 				<UFormField
 					description="Write the topic of the course"
 					label="Topic"
