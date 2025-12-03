@@ -10,19 +10,19 @@ const items = computed<NavigationMenuItem[]>(() => [
 	},
 	{
 		label: "Courses",
-		to: "/courses",
-		active: route.name === "courses",
+		to: "/public-resourses",
+		active: route.name === "public-resourses",
 	},
 	{
 		label: "Create",
 		to: "/generate",
 		active: route.name === "generate",
 	},
-	{
-		label: "About",
-		to: "/about",
-		active: route.name === "about",
-	},
+	// {
+	// 	label: "About",
+	// 	to: "/about",
+	// 	active: route.name === "about",
+	// },
 ]);
 </script>
 

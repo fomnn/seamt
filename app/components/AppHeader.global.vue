@@ -13,20 +13,20 @@ const items = computed<NavigationMenuItem[]>(() => [
 		active: route.name === "index",
 	},
 	{
-		label: "Public Courses",
-		to: "/courses",
-		active: route.name === "courses",
+		label: "Public Resources",
+		to: "/public-resourses",
+		active: route.name === "public-resourses",
 	},
 	{
 		label: "Create",
 		to: "/generate",
 		active: route.name === "generate",
 	},
-	{
-		label: "About",
-		to: "/about",
-		active: route.name === "about",
-	},
+	// {
+	// 	label: "About",
+	// 	to: "/about",
+	// 	active: route.name === "about",
+	// },
 ]);
 
 async function logout() {
