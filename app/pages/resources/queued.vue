@@ -10,32 +10,49 @@ const { data: queuedResources } = await useFetch("/api/queued-resources", {
 
 type QueuedResourcesRow = NonNullable<typeof queuedResources.value>[number];
 const UBadge = resolveComponent("UBadge");
+const UButton = resolveComponent("UButton");
 
 const columns: TableColumn<QueuedResourcesRow>[] = [
-	// {
-	// 	accessorKey: "id",
-	// 	header: "ID",
-	// },
 	{
 		accessorKey: "topic",
 		header: "Topik",
+		cell: ({ row }) => {
+			const text = row.getValue("topic");
+
+			const status = row.getValue("status") as string;
+			const isCourse = row.getValue("type") === "course";
+
+			const resourceId = (row.original as any).courseId ?? (row.original as any).cheatsheetId;
+
+			const to = `/${isCourse ? "courses" : "cheatsheets"}/${resourceId}${isCourse ? "/overview" : ""}`;
+
+			const el = status === "generated"
+				? h(UButton, {
+						to,
+						variant: "link",
+						class: "p-0 capitalize",
+					}, () => text)
+				: text;
+
+			return el;
+		},
 	},
 	{
 		accessorKey: "type",
 		header: "Type",
-		cell: ({ row }) => {
-			const color = {
-				course: "secondary" as const,
-				cheatsheet: "success" as const,
-			}[row.getValue("type") as string];
+		// cell: ({ row }) => {
+		// 	const color = {
+		// 		course: "secondary" as const,
+		// 		cheatsheet: "success" as const,
+		// 	}[row.getValue("type") as string];
 
-			const text = {
-				course: "Course",
-				cheatsheet: "Cheatsheet",
-			}[row.getValue("type") as string];
+		// 	const text = {
+		// 		course: "Course",
+		// 		cheatsheet: "Cheatsheet",
+		// 	}[row.getValue("type") as string];
 
-			return h(UBadge, { class: "capitalize", variant: "subtle", color }, () =>	text);
-		},
+		// 	return h(UBadge, { class: "capitalize", variant: "subtle", color }, () =>	text);
+		// },
 	},
 	{
 		accessorKey: "status",
@@ -53,8 +70,7 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
 				generated: "Generated",
 			}[row.getValue("status") as string];
 
-			return h(UBadge, { class: "capitalize", variant: "subtle", color }, () =>
-				text);
+			return h(UBadge, { class: "capitalize", variant: "subtle", color }, () => text);
 		},
 	},
 	{
