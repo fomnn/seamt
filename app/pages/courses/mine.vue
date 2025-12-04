@@ -79,15 +79,13 @@ useSeoMeta({
 			</section>
 
 			<section class="flex flex-col items-center gap-4 text-center">
-				<AppButton
-					as-link
+				<UButton
 					to="/auth/signup"
-					variant="link"
-					with-border
+					variant="outline"
 				>
 					Butuh akun? Daftar gratis
 					<span aria-hidden="true">→</span>
-				</AppButton>
+				</UButton>
 			</section>
 		</main>
 	</UContainer>

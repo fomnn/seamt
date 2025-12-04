@@ -105,9 +105,9 @@ useSeoMeta({
 					</div>
 
 					<div class="flex flex-col gap-3 sm:flex-row">
-						<AppButton class="flex-1" @click="startCourse">
+						<UButton class="flex-1" @click="startCourse">
 							Mulai dari Bab 1
-						</AppButton>
+						</UButton>
 					</div>
 				</div>
 

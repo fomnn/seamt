@@ -54,7 +54,7 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 			title: "Berhasil mendaftar",
 			color: "success",
 		});
-		await navigateTo("/courses");
+		await navigateTo("/public-resourses");
 	}
 	catch (error) {
 		console.error(error);

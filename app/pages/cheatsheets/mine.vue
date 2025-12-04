@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div>
-    
-  </div>
+	<div>
+		your own cheatsheets page
+	</div>
 </template>

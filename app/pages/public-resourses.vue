@@ -19,7 +19,7 @@ const coursesGrids = computed(() => courses.value?.map<PageCardProps>(course => 
 const cheatsheetsGrids = computed(() => cheatsheets.value?.map<PageCardProps>(cheatsheet => ({
 	title: cheatsheet.title,
 	description: cheatsheet.description,
-	// to: `/cheatsheets/${cheatsheet.id}`,
+	to: `/cheatsheets/${cheatsheet.id}`,
 })));
 
 useSeoMeta({
@@ -80,6 +80,7 @@ useSeoMeta({
 					icon="solar:book-2-line-duotone"
 					spotlight
 					variant="subtle"
+					v-bind="course"
 				>
 					<template #title>
 						<h3 class="text-xl">
@@ -102,6 +103,7 @@ useSeoMeta({
 					icon="solar:document-text-line-duotone"
 					spotlight
 					variant="subtle"
+					v-bind="cheatsheet"
 				>
 					<template #title>
 						<h3 class="text-xl">
@@ -118,15 +120,13 @@ useSeoMeta({
 		</template>
 
 		<section class="flex flex-col items-center gap-4 text-center">
-			<AppButton
-				as-link
+			<UButton
 				to="/auth/signup"
-				variant="link"
-				with-border
+				variant="outline"
 			>
 				Butuh akun? Daftar gratis
 				<span aria-hidden="true">→</span>
-			</AppButton>
+			</UButton>
 		</section>
 	</UContainer>
 </template>
