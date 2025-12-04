@@ -14,8 +14,8 @@ const items = computed<NavigationMenuItem[]>(() => [
 	},
 	{
 		label: "Public Resources",
-		to: "/public-resourses",
-		active: route.name === "public-resourses",
+		to: "/resources/public",
+		active: route.name === "resources-public",
 	},
 	{
 		label: "Create",
@@ -78,16 +78,16 @@ async function logout() {
 								Other features will be added soon
 							</span> -->
 							<UButton
-								to="/courses/mine"
+								to="/resources/mine"
 								variant="ghost"
 							>
 								Your Courses
 							</UButton>
 							<UButton
-								to="/courses/queue"
+								to="/resources/queued"
 								variant="ghost"
 							>
-								Queued courses
+								Queued Resources
 							</UButton>
 							<UButton variant="ghost" @click="logout">
 								Logout

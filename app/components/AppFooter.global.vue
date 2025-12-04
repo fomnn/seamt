@@ -10,8 +10,8 @@ const items = computed<NavigationMenuItem[]>(() => [
 	},
 	{
 		label: "Courses",
-		to: "/public-resourses",
-		active: route.name === "public-resourses",
+		to: "/resources/public",
+		active: route.name === "resources-public",
 	},
 	{
 		label: "Create",

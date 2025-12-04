@@ -45,7 +45,7 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 			title: "Berhasil Login",
 			color: "success",
 		});
-		await navigateTo(redirectQuery ?? "/public-resourses");
+		await navigateTo(redirectQuery ?? "/resources/public");
 	}
 	catch (error) {
 		console.error(error);
