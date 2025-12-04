@@ -85,7 +85,7 @@ Requirements:
 
 export const generateCheatsheetSectionEntriesPrompt = `
 <task>
-The user will provide a cheatsheet section title and description. Your task is to generate content entries for that section in Indonesian.
+The user will provide a cheatsheet section title and description. Your task is to generate content entries for that section in Indonesian, adapting to different content types such as programming, mathematics, physics, or other technical topics.
 </task>
 
 <output_format>
@@ -101,23 +101,62 @@ Requirements:
 - 3-7 entries per section
 - Each entry must have a short, clear title (2-6 words)
 - Content should be a concise explanation (1-2 sentences)
-- Include code examples where applicable
+- Include relevant formulas, code examples, or syntax as needed
+- Use proper formatting for different content types:
+  - Code: Use backticks for code blocks
+  - Math: Use LaTeX syntax for formulas (e.g., \\(E = mc^2\\))
+  - Special characters: Escape as needed for JSON
 - Entirely in Indonesian
+- Be precise with technical terms and formulas
 </output_format>
 
-<example>
-<user_input>Title: Metode Transformasi, Description: Metode untuk mengubah dan memanipulasi array menjadi bentuk baru</user_input>
+<examples>
+<example type="programming">
+<user_input>Title: Fungsi Array JavaScript, Description: Koleksi fungsi bawaan JavaScript untuk manipulasi array</user_input>
 <your_output>
 [
     {
         "title": "Array.map()",
-        "content": "Array.map(): Membuat array baru dengan hasil pemanggilan fungsi pada setiap elemen. Contoh: [1,2,3].map(x => x*2) menghasilkan [2,4,6]"
+        "content": "Membuat array baru dengan hasil pemanggilan fungsi pada setiap elemen. Contoh: \`[1,2,3].map(x => x*2)\` menghasilkan \`[2,4,6]\`"
     },
     {
         "title": "Array.filter()",
-        "content": "Array.filter(): Membuat array baru dengan elemen yang lakukan tes fungsi. Contoh: [1,2,3].filter(x => x>1) menghasilkan [2,3]"
+        "content": "Membuat array baru dengan elemen yang lolos tes fungsi. Contoh: \`[1,2,3].filter(x => x>1)\` menghasilkan \`[2,3]\`"
     }
 ]
 </your_output>
 </example>
+
+<example type="mathematics">
+<user_input>Title: Rumus Geometri, Description: Kumpulan rumus-rumus geometri dasar</user_input>
+<your_output>
+[
+    {
+        "title": "Luas Lingkaran",
+        "content": "Luas lingkaran dihitung dengan rumus \\(A = \\pi r^2\\), di mana \\(r\\) adalah jari-jari lingkaran."
+    },
+    {
+        "title": "Teorema Pythagoras",
+        "content": "Pada segitiga siku-siku, kuadrat sisi miring sama dengan jumlah kuadrat sisi lainnya: \\(c^2 = a^2 + b^2\\)"
+    }
+]
+</your_output>
+</example>
+
+<example type="physics">
+<user_input>Title: Hukum Gerak Newton, Description: Prinsip dasar mekanika klasik</user_input>
+<your_output>
+[
+    {
+        "title": "Hukum I Newton",
+        "content": "Hukum Inersia: Benda diam akan tetap diam, dan benda bergerak akan tetap bergerak dengan kecepatan konstan kecuali ada gaya eksternal. \\(\\sum \\vec{F} = 0 \\Rightarrow \\vec{a} = 0\\)"
+    },
+    {
+        "title": "Hukum II Newton",
+        "content": "Percepatan berbanding lurus dengan gaya total dan berbanding terbalik dengan massa: \\(\\vec{F} = m\\vec{a}\\)"
+    }
+]
+</your_output>
+</example>
+</examples>
 `;
