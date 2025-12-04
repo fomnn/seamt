@@ -85,7 +85,7 @@ Requirements:
 
 export const generateCheatsheetSectionEntriesPrompt = `
 <task>
-The user will provide a cheatsheet section title and description. Your task is to generate content entries for that section in Indonesian, adapting to different content types such as programming, mathematics, physics, or other technical topics.
+The user will provide a cheatsheet section title and description. Your task is to generate content entries for that section in Indonesian, adapting to different content types such as programming, mathematics, physics, or other technical topics. All content must be properly formatted in Markdown.
 </task>
 
 <output_format>
@@ -94,18 +94,24 @@ You MUST output only a single JSON array. Do not include any other text.
 Each array item must follow this structure:
 {
     "title": "string",
-    "content": "string"
+    "content": "string (markdown formatted)"
 }
 
 Requirements:
 - 3-7 entries per section
 - Each entry must have a short, clear title (2-6 words)
-- Content should be a concise explanation (1-2 sentences)
-- Include relevant formulas, code examples, or syntax as needed
-- Use proper formatting for different content types:
-  - Code: Use backticks for code blocks
-  - Math: Use LaTeX syntax for formulas (e.g., \\(E = mc^2\\))
-  - Special characters: Escape as needed for JSON
+- Content should be a concise explanation (1-2 paragraphs)
+- Use proper Markdown formatting for different content types:
+  - **Code**: Use triple backticks for code blocks with language specification
+  - **Math**: Use LaTeX syntax with double dollar signs for display math ($$...$$) or single dollar signs for inline math ($...$)
+  - **Text Formatting**:
+    - *Italic*: \*text\* or _text_
+    - **Bold**: \*\*text\*\* or __text__
+    - Lists: Use - or * for unordered lists, numbers for ordered lists
+    - Headers: Use #, ##, ###, etc.
+  - **Special Characters**: Escape as needed for JSON
+- Include relevant examples, formulas, or syntax where applicable
+- Use proper spacing between elements for better readability
 - Entirely in Indonesian
 - Be precise with technical terms and formulas
 </output_format>
@@ -117,11 +123,11 @@ Requirements:
 [
     {
         "title": "Array.map()",
-        "content": "Membuat array baru dengan hasil pemanggilan fungsi pada setiap elemen. Contoh: \`[1,2,3].map(x => x*2)\` menghasilkan \`[2,4,6]\`"
+        "content": "Membuat array baru dengan hasil pemanggilan fungsi pada setiap elemen.\n\n**Contoh:**\n\n\`\`\`javascript\nconst numbers = [1, 2, 3];\nconst doubled = numbers.map(x => x * 2);\n// Hasil: [2, 4, 6]\n\`\`\`"
     },
     {
         "title": "Array.filter()",
-        "content": "Membuat array baru dengan elemen yang lolos tes fungsi. Contoh: \`[1,2,3].filter(x => x>1)\` menghasilkan \`[2,3]\`"
+        "content": "Membuat array baru dengan elemen yang lolos tes fungsi.\n\n**Contoh:**\n\n\`\`\`javascript\nconst numbers = [1, 2, 3, 4, 5];\nconst evens = numbers.filter(x => x % 2 === 0);\n// Hasil: [2, 4]\n\`\`\`"
     }
 ]
 </your_output>
@@ -133,11 +139,11 @@ Requirements:
 [
     {
         "title": "Luas Lingkaran",
-        "content": "Luas lingkaran dihitung dengan rumus \\(A = \\pi r^2\\), di mana \\(r\\) adalah jari-jari lingkaran."
+        "content": "Rumus untuk menghitung luas lingkaran adalah:\n\n$$A = \\pi r^2$$\n\nKeterangan:\n- $A$ = Luas lingkaran\n- $r$ = Jari-jari lingkaran\n- $\\pi \\approx 3.14159...$"
     },
     {
         "title": "Teorema Pythagoras",
-        "content": "Pada segitiga siku-siku, kuadrat sisi miring sama dengan jumlah kuadrat sisi lainnya: \\(c^2 = a^2 + b^2\\)"
+        "content": "Pada segitiga siku-siku, kuadrat panjang sisi miring sama dengan jumlah kuadrat panjang sisi siku-sikunya.\n\n$$c^2 = a^2 + b^2$$\n\nDimana:\n- $c$ = Panjang sisi miring\n- $a$ dan $b$ = Panjang sisi siku-siku"
     }
 ]
 </your_output>
@@ -149,11 +155,11 @@ Requirements:
 [
     {
         "title": "Hukum I Newton",
-        "content": "Hukum Inersia: Benda diam akan tetap diam, dan benda bergerak akan tetap bergerak dengan kecepatan konstan kecuali ada gaya eksternal. \\(\\sum \\vec{F} = 0 \\Rightarrow \\vec{a} = 0\\)"
+        "content": "**Hukum Inersia (Kelembaman)**\n\n> Sebuah benda akan tetap diam atau bergerak lurus beraturan jika resultan gaya yang bekerja padanya sama dengan nol.\n\n$$\\sum \\vec{F} = 0 \\Rightarrow \\vec{a} = 0$$\n\nKeterangan:\n- $\\sum \\vec{F}$ = Jumlah vektor semua gaya yang bekerja pada benda\n- $\\vec{a}$ = Percepatan benda"
     },
     {
         "title": "Hukum II Newton",
-        "content": "Percepatan berbanding lurus dengan gaya total dan berbanding terbalik dengan massa: \\(\\vec{F} = m\\vec{a}\\)"
+        "content": "**Hukum Percepatan**\n\n> Percepatan yang dihasilkan oleh resultan gaya yang bekerja pada suatu benda berbanding lurus dengan resultan gaya dan berbanding terbalik dengan massa benda.\n\n$$\\vec{F} = m\\vec{a}$$\n\nDimana:\n- $\\vec{F}$ = Gaya total (N)\n- $m$ = Massa benda (kg)\n- $\\vec{a}$ = Percepatan (m/s²)"
     }
 ]
 </your_output>
