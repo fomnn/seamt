@@ -1,4 +1,4 @@
-import type { H3Event } from "h3";
+import type { EventHandlerRequest, H3Event } from "h3";
 import z from "zod";
 
 const CourseChapterQuizzesParamsSchema = z.object({
@@ -6,8 +6,9 @@ const CourseChapterQuizzesParamsSchema = z.object({
 	chapterId: z.string(),
 });
 
-const cachedCourseChapterQuizzes = defineCachedFunction(async (event: H3Event, chapterId: string) => {
+export default defineCachedEventHandler(async (event) => {
 	const db = getDb(event);
+	const { chapterId } = await getValidatedRouterParams(event, CourseChapterQuizzesParamsSchema.parse);
 
 	const quizzes = await db.query.courseQuizzesTable.findMany({
 		where: (quizzesTable, { eq }) => eq(quizzesTable.chapterId, chapterId),
@@ -15,13 +16,11 @@ const cachedCourseChapterQuizzes = defineCachedFunction(async (event: H3Event, c
 
 	return quizzes;
 }, {
-	maxAge: 60 * 60 * 24 * 30, // 30 days
 	name: "courseChapterQuizzes",
-	getKey: (_event: H3Event, chapterId: string) => chapterId,
-});
-
-export default defineEventHandler(async (event) => {
-	const { chapterId } = await getValidatedRouterParams(event, CourseChapterQuizzesParamsSchema.parse);
-
-	return cachedCourseChapterQuizzes(event, chapterId);
+	getKey: (event: H3Event<EventHandlerRequest>) => {
+		const chapterId = getRouterParam(event, "chapterId")!;
+		return chapterId;
+	},
+	maxAge: 60 * 60 * 24 * 30, // 30 days
+	swr: false,
 });

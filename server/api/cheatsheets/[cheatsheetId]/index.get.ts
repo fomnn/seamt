@@ -1,0 +1,36 @@
+import type { EventHandlerRequest, H3Event } from "h3";
+import z from "zod";
+
+const DetailCheatsheetParamsSchema = z.object({
+	cheatsheetId: z.string(),
+});
+
+export default defineCachedEventHandler(async (event) => {
+	const db = getDb(event);
+	const { cheatsheetId } = await getValidatedRouterParams(event, DetailCheatsheetParamsSchema.parse);
+
+	const cheatsheet = await db.query.cheatsheetsTable.findFirst({
+		where: (cheatsheetsTable, { eq }) => eq(cheatsheetsTable.id, cheatsheetId),
+		with: {
+			sections: {
+				with: {
+					entries: true,
+				},
+			},
+		},
+	});
+
+	if (!cheatsheet) {
+		throw createError({ statusCode: 404, statusMessage: "Cheatsheet not found" });
+	}
+
+	return cheatsheet;
+}, {
+	name: "cheatsheet",
+	getKey: (event: H3Event<EventHandlerRequest>) => {
+		const cheatsheetId = getRouterParam(event, "cheatsheetId")!;
+		return cheatsheetId;
+	},
+	maxAge: 60 * 60 * 24 * 30, // 30 days
+	swr: false,
+});

@@ -1,4 +1,4 @@
-import type { H3Event } from "h3";
+import type { EventHandlerRequest, H3Event } from "h3";
 import z from "zod";
 
 const CourseChapterSubChaptersParamsSchema = z.object({
@@ -6,8 +6,9 @@ const CourseChapterSubChaptersParamsSchema = z.object({
 	chapterId: z.string(),
 });
 
-const cachedCourseChapterSubChapters = defineCachedFunction(async (event: H3Event, chapterId: string) => {
+export default defineCachedEventHandler(async (event) => {
 	const db = getDb(event);
+	const { chapterId } = await getValidatedRouterParams(event, CourseChapterSubChaptersParamsSchema.parse);
 
 	const subChapters = await db.query.courseSubChaptersTable.findMany({
 		where: (subchaptersTable, { eq }) => eq(subchaptersTable.chapterId, chapterId),
@@ -15,13 +16,11 @@ const cachedCourseChapterSubChapters = defineCachedFunction(async (event: H3Even
 
 	return subChapters;
 }, {
-	maxAge: 60 * 60 * 24 * 30, // 30 days
 	name: "courseChapterSubChapters",
-	getKey: (_event: H3Event, chapterId: string) => chapterId,
-});
-
-export default defineEventHandler(async (event) => {
-	const { chapterId } = await getValidatedRouterParams(event, CourseChapterSubChaptersParamsSchema.parse);
-
-	return cachedCourseChapterSubChapters(event, chapterId);
+	getKey: (event: H3Event<EventHandlerRequest>) => {
+		const chapterId = getRouterParam(event, "chapterId")!;
+		return chapterId;
+	},
+	maxAge: 60 * 60 * 24 * 30, // 30 days
+	swr: false,
 });

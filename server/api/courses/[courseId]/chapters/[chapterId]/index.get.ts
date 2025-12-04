@@ -1,4 +1,4 @@
-import type { H3Event } from "h3";
+import type { EventHandlerRequest, H3Event } from "h3";
 import z from "zod";
 
 const CourseChapterParamsSchema = z.object({
@@ -6,22 +6,25 @@ const CourseChapterParamsSchema = z.object({
 	chapterId: z.string(),
 });
 
-const cachedCourseChapter = defineCachedFunction(async (event: H3Event, chapterId: string) => {
+export default defineCachedEventHandler(async (event) => {
 	const db = getDb(event);
+	const { chapterId } = await getValidatedRouterParams(event, CourseChapterParamsSchema.parse);
 
 	const chapter = await db.query.courseChaptersTable.findFirst({
 		where: (chapters, { eq }) => eq(chapters.id, chapterId),
 	});
 
+	if (!chapter) {
+		throw createError({ statusCode: 404, statusMessage: "Chapter not found" });
+	}
+
 	return chapter;
 }, {
-	maxAge: 60 * 60 * 24 * 30, // 30 days
 	name: "courseChapter",
-	getKey: (_event: H3Event, chapterId: string) => chapterId,
-});
-
-export default defineEventHandler(async (event) => {
-	const { chapterId } = await getValidatedRouterParams(event, CourseChapterParamsSchema.parse);
-
-	return cachedCourseChapter(event, chapterId);
+	getKey: (event: H3Event<EventHandlerRequest>) => {
+		const chapterId = getRouterParam(event, "chapterId")!;
+		return chapterId;
+	},
+	maxAge: 60 * 60 * 24 * 30, // 30 days
+	swr: false,
 });
