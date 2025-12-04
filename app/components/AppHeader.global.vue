@@ -68,20 +68,11 @@ async function logout() {
 					</UButton>
 					<template #content>
 						<div class="p-4 flex flex-col gap-1 min-w-42" @click="isOpenMenu = false">
-							<!-- <UButton variant="ghost">
-								Profile
-							</UButton>
-							<UButton variant="ghost">
-								Settings
-							</UButton> -->
-							<!-- <span class="px-2 py-0.5 text-xs">
-								Other features will be added soon
-							</span> -->
 							<UButton
 								to="/resources/mine"
 								variant="ghost"
 							>
-								Your Courses
+								Your Courses or Cheatsheets
 							</UButton>
 							<UButton
 								to="/resources/queued"
