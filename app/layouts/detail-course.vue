@@ -5,8 +5,8 @@
 <template>
 	<div class="relative min-h-screen overflow-hidden">
 		<AppHeader />
-		<SectionDetailCourseTopNavigation />
-		<UMain>
+		<!-- <SectionDetailCourseTopNavigation /> -->
+		<UMain class="py-16">
 			<slot />
 		</UMain>
 		<AppFooter />
