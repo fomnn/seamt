@@ -1,5 +1,4 @@
 import tailwindcss from "@tailwindcss/vite";
-import eslint from "vite-plugin-eslint2";
 
 export default defineNuxtConfig({
 	compatibilityDate: "2025-10-20",
@@ -20,9 +19,6 @@ export default defineNuxtConfig({
 	vite: {
 		plugins: [
 			tailwindcss(),
-			eslint({
-				fix: true,
-			}),
 		],
 	},
 
@@ -46,14 +42,6 @@ export default defineNuxtConfig({
 			websocket: true,
 		},
 		preset: "node_server",
-		typescript: {
-			tsConfig: {
-				include: [
-					"../env.d.ts",
-					"../worker-configuration.d.ts",
-				],
-			},
-		},
 		imports: {
 			dirs: [
 				"~/utils/*/index.ts",
@@ -64,11 +52,6 @@ export default defineNuxtConfig({
 	experimental: {
 		typedPages: true,
 		asyncContext: true,
-		typescriptPlugin: true,
-	},
-
-	colorMode: {
-		preference: "dark",
 	},
 
 	css: ["~/assets/main.css"],
@@ -78,18 +61,16 @@ export default defineNuxtConfig({
 		typeCheck: true,
 	},
 
+	devServer: {
+		port: 3500,
+	},
+
 	eslint: {
-		checker: true,
 		config: {
 			standalone: false,
 		},
 	},
 
-	imports: {
-		dirs: [
-			"~~/shared/validations",
-		],
-	},
 	site: {
 		indexable: true,
 		url: "https://seamt.fomnn.org",

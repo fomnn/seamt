@@ -11,6 +11,7 @@ export default withNuxt(
 			indent: "tab",
 			semi: true,
 		},
+		pnpm: false,
 		rules: {
 			"vue/max-attributes-per-line": ["warn", {
 				singleline: { max: 2 },
