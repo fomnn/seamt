@@ -12,7 +12,6 @@ export default defineNuxtConfig({
 		"@nuxt/image",
 		"@nuxt/ui",
 		"nuxt-auth-utils",
-		// "nitro-cloudflare-dev",
 		"@vueuse/nuxt",
 		"@nuxtjs/sitemap",
 		"@nuxtjs/robots",
@@ -46,7 +45,7 @@ export default defineNuxtConfig({
 		experimental: {
 			websocket: true,
 		},
-		preset: "cloudflare_module",
+		preset: "node_server",
 		typescript: {
 			tsConfig: {
 				include: [
