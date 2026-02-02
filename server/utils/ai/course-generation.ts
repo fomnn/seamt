@@ -2,6 +2,7 @@ import type { CourseChapterInsert, CourseInsert, CourseQuizInsert, CourseSubChap
 import type { QueueMessage } from "../../types/queue";
 import * as prompts from "@@/server/utils/ai/prompts/course-generation-prompts";
 import { eq } from "drizzle-orm";
+import db from "~~/server/db";
 import * as validations from "~~/server/utils/ai/schemas/course-generation";
 import { courseAvailabilityTable, courseChaptersTable, courseQuizzesTable, coursesTable, courseSubChaptersTable } from "../../db/schema";
 import { handleGenerationProcessingError } from "./common";
@@ -93,17 +94,14 @@ export async function generateCourse(topic: string, apiKey: string) {
 }
 
 async function insertGeneratedCourseDataToDb({
-	d1,
 	courseId,
 	userId,
 	data,
 }: {
-	d1: D1Database;
 	courseId: string;
 	userId: string;
 	data: Awaited<ReturnType<typeof generateCourse>>;
 }) {
-	const db = getDb(d1);
 	const { course, chapters } = data;
 
 	const courseDataToInsert: CourseInsert = {
@@ -145,6 +143,7 @@ async function insertGeneratedCourseDataToDb({
 			}
 
 			subChaptersDataToInsert.push({
+				id: crypto.randomUUID(),
 				chapterId,
 				title: subChapter.title,
 				content: subChapter.content,
@@ -164,6 +163,7 @@ async function insertGeneratedCourseDataToDb({
 			}
 
 			quizzesDataToInsert.push({
+				id: crypto.randomUUID(),
 				chapterId,
 				question: quiz.question,
 				options: quiz.options,
@@ -194,9 +194,8 @@ async function insertGeneratedCourseDataToDb({
 	);
 }
 
-export async function processCourseGeneration(data: { topic: string; courseId: string; userId: string }, { apiKey, d1 }: { apiKey: string; d1: D1Database }) {
+export async function processCourseGeneration(data: { topic: string; courseId: string; userId: string }, { apiKey }: { apiKey: string }) {
 	const { topic, courseId, userId } = data;
-	const db = getDb(d1);
 
 	try {
 		const generatedCourseData = await generateCourse(topic, apiKey);
@@ -207,7 +206,7 @@ export async function processCourseGeneration(data: { topic: string; courseId: s
 			throw createError({ statusCode: 500, message: "No chapters generated" });
 		}
 
-		await insertGeneratedCourseDataToDb({ d1, courseId, userId, data: generatedCourseData });
+		await insertGeneratedCourseDataToDb({ courseId, userId, data: generatedCourseData });
 
 		console.log(`Generated course with id ${courseId} and topic ${topic}`);
 	}

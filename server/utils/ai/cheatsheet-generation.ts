@@ -1,6 +1,7 @@
 import type { CheatsheetInsert, CheatsheetSectionEntryInsert, CheatsheetSectionInsert } from "~~/server/db/schema";
 import type { QueueMessage } from "~~/server/types/queue";
 import { eq } from "drizzle-orm";
+import db from "~~/server/db";
 import { cheatsheetAvailabilityTable, cheatsheetSectionEntriesTable, cheatsheetSectionsTable, cheatsheetsTable } from "~~/server/db/schema";
 import * as prompts from "~~/server/utils/ai/prompts/cheatsheet-generation-prompts";
 import * as validations from "~~/server/utils/ai/schemas/cheatsheet-generation";
@@ -72,17 +73,14 @@ export async function generateCheatsheet(topic: string, apiKey: string) {
 }
 
 async function insertGeneratedCheatsheetDataToDb({
-	d1,
 	cheatsheetId,
 	userId,
 	data,
 }: {
-	d1: D1Database;
 	cheatsheetId: string;
 	userId: string;
 	data: Awaited<ReturnType<typeof generateCheatsheet>>;
 }) {
-	const db = getDb(d1);
 	const { cheatsheet, sections } = data;
 
 	const cheatsheetDataToInsert: CheatsheetInsert = {
@@ -147,9 +145,8 @@ async function insertGeneratedCheatsheetDataToDb({
 	}
 };
 
-export async function processCheatsheetGeneration(data: { topic: string; cheatsheetId: string; userId: string }, { apiKey, d1 }: { apiKey: string; d1: D1Database }) {
+export async function processCheatsheetGeneration(data: { topic: string; cheatsheetId: string; userId: string }, { apiKey }: { apiKey: string }) {
 	const { topic, cheatsheetId, userId } = data;
-	const db = getDb(d1);
 
 	try {
 		const generatedCheatsheetData = await generateCheatsheet(topic, apiKey);
@@ -159,7 +156,7 @@ export async function processCheatsheetGeneration(data: { topic: string; cheatsh
 			throw createError({ statusCode: 500, message: "No sections generated" });
 		}
 
-		await insertGeneratedCheatsheetDataToDb({ d1, cheatsheetId, userId, data: generatedCheatsheetData });
+		await insertGeneratedCheatsheetDataToDb({ cheatsheetId, userId, data: generatedCheatsheetData });
 	}
 	catch (error) {
 		// Update cheatsheet availability status to failed

@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { defineRelations } from "drizzle-orm";
 import { integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 const availabilityStatusEnum = ["generated", "in_progress", "failed"] as const;
@@ -21,14 +21,14 @@ export const coursesTable = pgTable("courses_table", {
 	id: uuid("id").primaryKey(),
 	topic: text("topic").notNull(),
 	description: text("description").notNull(),
-	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+	userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
 	archivedAt: timestamp("archived_at"),
 	...timestamps,
 });
 
 export const courseChaptersTable = pgTable("course_chapters_table", {
 	id: uuid("id").primaryKey(),
-	courseId: text("course_id").notNull().references(() => coursesTable.id, { onDelete: "cascade" }),
+	courseId: uuid("course_id").notNull().references(() => coursesTable.id, { onDelete: "cascade" }),
 	order: integer("order").notNull(),
 	title: text("title").notNull(),
 	description: text("description").notNull(),
@@ -38,7 +38,7 @@ export const courseChaptersTable = pgTable("course_chapters_table", {
 
 export const courseSubChaptersTable = pgTable("course_sub_chapters_table", {
 	id: uuid("id").primaryKey(),
-	chapterId: text("chapter_id").notNull().references(() => courseChaptersTable.id, { onDelete: "cascade" }),
+	chapterId: uuid("chapter_id").notNull().references(() => courseChaptersTable.id, { onDelete: "cascade" }),
 	title: text("title").notNull(),
 	content: text("content").notNull(),
 	...timestamps,
@@ -46,7 +46,7 @@ export const courseSubChaptersTable = pgTable("course_sub_chapters_table", {
 
 export const courseQuizzesTable = pgTable("course_quizzes_table", {
 	id: uuid("id").primaryKey(),
-	chapterId: text("chapter_id").notNull().references(() => courseChaptersTable.id, { onDelete: "cascade" }),
+	chapterId: uuid("chapter_id").notNull().references(() => courseChaptersTable.id, { onDelete: "cascade" }),
 	question: text("question").notNull(),
 	options: text("options").array().notNull(),
 	answer: text("answer").notNull(),
@@ -58,8 +58,8 @@ export const courseAvailabilityTable = pgTable("course_availability_table", {
 	id: uuid("id").primaryKey(),
 	status: text("status", { enum: availabilityStatusEnum }).notNull(),
 	topic: text("topic").notNull(),
-	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-	courseId: text("course_id").notNull(),
+	userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+	courseId: uuid("course_id").notNull(), // .references(() => coursesTable.id, { onDelete: "cascade" }),
 	...timestamps,
 });
 
@@ -67,13 +67,13 @@ export const cheatsheetsTable = pgTable("cheatsheets_table", {
 	id: uuid("id").primaryKey(),
 	title: text("title").notNull(),
 	description: text("description").notNull(),
-	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+	userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
 	...timestamps,
 });
 
 export const cheatsheetSectionsTable = pgTable("cheatsheet_sections_table", {
 	id: uuid("id").primaryKey(),
-	cheatsheetId: text("cheatsheet_id").notNull().references(() => cheatsheetsTable.id, { onDelete: "cascade" }),
+	cheatsheetId: uuid("cheatsheet_id").notNull().references(() => cheatsheetsTable.id, { onDelete: "cascade" }),
 	title: text("title").notNull(),
 	description: text("description"),
 	order: integer("order").notNull(),
@@ -82,7 +82,7 @@ export const cheatsheetSectionsTable = pgTable("cheatsheet_sections_table", {
 
 export const cheatsheetSectionEntriesTable = pgTable("cheatsheet_section_entries_table", {
 	id: uuid("id").primaryKey(),
-	sectionId: text("section_id").notNull().references(() => cheatsheetSectionsTable.id, { onDelete: "cascade" }),
+	sectionId: uuid("section_id").notNull().references(() => cheatsheetSectionsTable.id, { onDelete: "cascade" }),
 	title: text("title").notNull(),
 	content: text("content").notNull(),
 	order: integer("order").notNull(),
@@ -93,68 +93,95 @@ export const cheatsheetAvailabilityTable = pgTable("cheatsheet_availability_tabl
 	id: uuid("id").primaryKey(),
 	status: text("status", { enum: availabilityStatusEnum }).notNull(),
 	topic: text("topic").notNull(),
-	userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-	cheatsheetId: text("cheatsheet_id").notNull(),
+	userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+	cheatsheetId: uuid("cheatsheet_id").notNull(),
 	...timestamps,
 });
 
-export const usersRelations = relations(usersTable, ({ many }) => ({
-	courses: many(coursesTable),
-	cheatsheets: many(cheatsheetsTable),
-}));
-
-export const coursesRelations = relations(coursesTable, ({ one, many }) => ({
-	user: one(usersTable, {
-		fields: [coursesTable.userId],
-		references: [usersTable.id],
+export const relations = defineRelations(
+	{
+		usersTable,
+		coursesTable,
+		courseChaptersTable,
+		courseSubChaptersTable,
+		courseQuizzesTable,
+		courseAvailabilityTable,
+		cheatsheetsTable,
+		cheatsheetSectionsTable,
+		cheatsheetSectionEntriesTable,
+		cheatsheetAvailabilityTable,
+	},
+	r => ({
+		usersTable: {
+			courses: r.many.coursesTable({
+				from: r.usersTable.id,
+				to: r.coursesTable.userId,
+			}),
+			cheatsheets: r.many.cheatsheetsTable({
+				from: r.usersTable.id,
+				to: r.cheatsheetsTable.userId,
+			}),
+		},
+		coursesTable: {
+			user: r.one.usersTable({
+				from: r.coursesTable.userId,
+				to: r.usersTable.id,
+			}),
+			chapters: r.many.courseChaptersTable({
+				from: r.coursesTable.id,
+				to: r.courseChaptersTable.courseId,
+			}),
+		},
+		courseChaptersTable: {
+			course: r.one.coursesTable({
+				from: r.courseChaptersTable.courseId,
+				to: r.coursesTable.id,
+			}),
+			subChapters: r.many.courseSubChaptersTable({
+				from: r.courseChaptersTable.id,
+				to: r.courseSubChaptersTable.chapterId,
+			}),
+		},
+		courseSubChaptersTable: {
+			chapter: r.one.courseChaptersTable({
+				from: r.courseSubChaptersTable.chapterId,
+				to: r.courseChaptersTable.id,
+			}),
+		},
+		courseAvailabilityTable: {
+			user: r.one.usersTable({
+				from: r.courseAvailabilityTable.userId,
+				to: r.usersTable.id,
+			}),
+		},
+		cheatsheetsTable: {
+			user: r.one.usersTable({
+				from: r.cheatsheetsTable.userId,
+				to: r.usersTable.id,
+			}),
+			sections: r.many.cheatsheetSectionsTable({
+				from: r.cheatsheetsTable.id,
+				to: r.cheatsheetSectionsTable.cheatsheetId,
+			}),
+		},
+		cheatsheetSectionsTable: {
+			cheatsheet: r.one.cheatsheetsTable({
+				from: r.cheatsheetSectionsTable.cheatsheetId,
+				to: r.cheatsheetsTable.id,
+			}),
+			entries: r.many.cheatsheetSectionEntriesTable({
+				from: r.cheatsheetSectionsTable.id,
+				to: r.cheatsheetSectionEntriesTable.sectionId,
+			}),
+		},
+		cheatsheetSectionEntriesTable: {
+			section: r.one.cheatsheetSectionsTable({
+				from: r.cheatsheetSectionEntriesTable.sectionId,
+				to: r.cheatsheetSectionsTable.id,
+			}),
+		},
 	}),
-	chapters: many(courseChaptersTable),
-}));
-
-export const chaptersRelations = relations(courseChaptersTable, ({ one, many }) => ({
-	course: one(coursesTable, {
-		fields: [courseChaptersTable.courseId],
-		references: [coursesTable.id],
-	}),
-	subChapters: many(courseSubChaptersTable),
-}));
-
-export const subChaptersRelations = relations(courseSubChaptersTable, ({ one }) => ({
-	chapter: one(courseChaptersTable, {
-		fields: [courseSubChaptersTable.chapterId],
-		references: [courseChaptersTable.id],
-	}),
-}));
-
-export const courseAvailabilityRelations = relations(courseAvailabilityTable, ({ one }) => ({
-	user: one(usersTable, {
-		fields: [courseAvailabilityTable.userId],
-		references: [usersTable.id],
-	}),
-}));
-
-export const cheatsheetsRelations = relations(cheatsheetsTable, ({ one, many }) => ({
-	user: one(usersTable, {
-		fields: [cheatsheetsTable.userId],
-		references: [usersTable.id],
-	}),
-	sections: many(cheatsheetSectionsTable),
-}));
-
-export const cheatsheetSectionsRelations = relations(cheatsheetSectionsTable, ({ one, many }) => ({
-	cheatsheet: one(cheatsheetsTable, {
-		fields: [cheatsheetSectionsTable.cheatsheetId],
-		references: [cheatsheetsTable.id],
-	}),
-	entries: many(cheatsheetSectionEntriesTable),
-}));
-
-export const cheatsheetSectionEntriesRelations = relations(cheatsheetSectionEntriesTable, ({ one }) => ({
-	section: one(cheatsheetSectionsTable, {
-		fields: [cheatsheetSectionEntriesTable.sectionId],
-		references: [cheatsheetSectionsTable.id],
-	}),
-}));
+);
 
 export type UserInsert = typeof usersTable.$inferInsert;
 export type UserSelect = typeof usersTable.$inferSelect;

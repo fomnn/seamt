@@ -65,12 +65,6 @@ export default defineNuxtConfig({
 		port: 3500,
 	},
 
-	eslint: {
-		config: {
-			standalone: false,
-		},
-	},
-
 	site: {
 		indexable: true,
 		url: "https://seamt.fomnn.org",
