@@ -1,12 +1,10 @@
-import type { ModelMessage } from "ai";
 import type { CourseChapterInsert, CourseInsert, CourseQuizInsert, CourseSubChapterInsert } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import db from "~~/server/db";
 import * as prompts from "~~/server/utils/ai/prompts/course-creation-prompts";
 import * as validations from "~~/server/utils/ai/schemas/course-creation-schemas";
 import { courseAvailabilityTable, courseChaptersTable, courseQuizzesTable, coursesTable, courseSubChaptersTable } from "../../db/schema";
-import { handleGenerationProcessingError } from "./common";
-import { generateAI } from "./core";
+import { generateAI, handleGenerationProcessingError } from "./common";
 
 export interface CreateCourseInput {
 	topic: string;

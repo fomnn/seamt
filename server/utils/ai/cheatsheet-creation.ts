@@ -4,8 +4,7 @@ import db from "~~/server/db";
 import { cheatsheetAvailabilityTable, cheatsheetSectionEntriesTable, cheatsheetSectionsTable, cheatsheetsTable } from "~~/server/db/schema";
 import * as prompts from "~~/server/utils/ai/prompts/cheatsheet-creation-prompts";
 import * as validations from "~~/server/utils/ai/schemas/cheatsheet-creation-schemas";
-import { handleGenerationProcessingError } from "./common";
-import { generateAI } from "./core";
+import { generateAI, handleGenerationProcessingError } from "./common";
 
 export interface CreateCheatsheetInput {
 	topic: string;
