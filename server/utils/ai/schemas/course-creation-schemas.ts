@@ -16,7 +16,7 @@ export const GenerateChapterDescriptionOutputSchema = z.object({
 
 export const GenerateChapterContentsOutputSchema = z.array(z.object({
 	title: z.string().describe("The content section title"),
-	content: z.string().describe("The detailed content explanation"),
+	content: z.string().describe("The detailed content explanation in HTML format. Must be valid HTML using tags like <p>, <ul>, <ol>, <li>, <strong>, <em>, etc. Do NOT use JSON, markdown, or plain text."),
 }));
 
 export const GenerateChapterQuizzesOutputSchema = z.array(z.object({

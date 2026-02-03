@@ -18,7 +18,7 @@ const resourceCreationQueue = new Queue<ResourceCreationJobData>("resource-creat
 });
 
 resourceCreationQueue.process(CONCURRENT_JOBS, async ({ data }) => {
-	console.log("Processing job");
+	logger.start("Processing job");
 	const transformedData: CreateCourseInput = {
 		courseId: data.resourceId,
 		topic: data.topic,
@@ -26,15 +26,15 @@ resourceCreationQueue.process(CONCURRENT_JOBS, async ({ data }) => {
 	};
 
 	await processCourseCreation(transformedData);
-	console.log(data);
+	logger.success("Job processed successfully");
 });
 
 resourceCreationQueue.on("job progress", (jobId, progress) => {
-	console.log(`Job ${jobId} is ${progress}% done`);
+	logger.info(`Job ${jobId} is ${progress}% done`);
 });
 
 resourceCreationQueue.on("job succeeded", (jobId) => {
-	console.log(`Job ${jobId} succeeded`);
+	logger.info(`Job ${jobId} succeeded`);
 });
 
 export async function createResourceCreationJob(data: ResourceCreationJobData) {

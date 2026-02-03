@@ -29,6 +29,7 @@
 		"@vueuse/router": "^14.2.0",
 		"ai": "^6.0.67",
 		"bee-queue": "^2.0.0",
+		"consola": "^3.4.2",
 		"crossws": "^0.4.4",
 		"destr": "^2.0.5",
 		"dotenv": "^17.2.3",

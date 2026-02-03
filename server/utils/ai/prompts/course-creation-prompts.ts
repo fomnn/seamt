@@ -213,6 +213,8 @@ The JSON must follow this exact structure:
 export const generateChapterContentsPrompt = `
 <task>
 The user will provide a chapter topic. Your task is to outline detailed learning sections that teach the chapter step by step, with every section title and HTML content written in Indonesian.
+
+CRITICAL: You must generate NEW content based on the chapter topic provided. DO NOT return any previous data from the conversation context (like chapter lists, descriptions, or other JSON structures). Only return the learning sections for THIS specific chapter.
 </task>
 
 <output_format>

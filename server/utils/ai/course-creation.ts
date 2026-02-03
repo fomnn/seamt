@@ -1,3 +1,4 @@
+import type { ModelMessage } from "ai";
 import type { CourseChapterInsert, CourseInsert, CourseQuizInsert, CourseSubChapterInsert } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import db from "~~/server/db";
@@ -18,12 +19,14 @@ export async function generateCourse(topic: string) {
 		objectSchema: validations.GenerateCourseDescriptionOutputSchema,
 		userMessage: topic,
 		systemMessage: prompts.generateCourseDescriptionPrompt,
+		label: "course description",
 	});
 	const chapterTitlesResult = await generateAI({
 		objectSchema: validations.GenerateChapterListOutputSchema,
 		userMessage: topic,
 		systemMessage: prompts.generateChapterListPrompt,
 		previousMessages: courseDescriptionResult[1],
+		label: "chapter list",
 	});
 
 	// Validate chapter titles
@@ -33,6 +36,8 @@ export async function generateCourse(topic: string) {
 
 	// Generate chapters sequentially to avoid rate limiting
 	const chapters = [];
+	let previousMessages = chapterTitlesResult[1];
+
 	for (let i = 0; i < chapterTitlesResult[0].length; i++) {
 		const chapterTitle = chapterTitlesResult[0][i];
 		if (!chapterTitle) {
@@ -44,29 +49,34 @@ export async function generateCourse(topic: string) {
 				objectSchema: validations.GenerateChapterDescriptionOutputSchema,
 				userMessage: chapterTitle.subject,
 				systemMessage: prompts.generateChapterDescriptionPrompt,
-				previousMessages: chapterTitlesResult[1],
+				previousMessages,
+				label: "chapter description",
 			});
 			const subChaptersResult = await generateAI({
 				objectSchema: validations.GenerateChapterContentsOutputSchema,
 				userMessage: chapterTitle.subject,
 				systemMessage: prompts.generateChapterContentsPrompt,
 				previousMessages: chapterDescriptionResult[1],
+				label: "chapter contents",
 			});
-			const quizzes = await generateAI({
+			const quizzesResult = await generateAI({
 				objectSchema: validations.GenerateChapterQuizzesOutputSchema,
 				systemMessage: prompts.generateChapterQuizzesPrompt,
-				userMessage: JSON.stringify(subChaptersResult[0]),
+				userMessage: subChaptersResult[0].map(subChapter => `title: ${subChapter.title}`).join(", "),
 				previousMessages: subChaptersResult[1],
+				label: "chapter quizzes",
 			});
 
-			console.log(`Generated chapter ${i + 1} of ${chapterTitlesResult[0].length}`);
+			previousMessages = quizzesResult[1];
+
+			logger.success(`Generated chapter ${i + 1} of ${chapterTitlesResult[0].length}`);
 
 			chapters.push({
 				order: i + 1,
 				description: chapterDescriptionResult[0].description,
 				title: chapterTitle.subject,
 				subChapters: subChaptersResult[0],
-				quizzes: quizzes[0],
+				quizzes: quizzesResult[0],
 			});
 		}
 		catch (error) {
@@ -190,7 +200,7 @@ export async function processCourseCreation({
 }: CreateCourseInput) {
 	try {
 		const generatedCourseData = await generateCourse(topic);
-		console.log(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`);
+		logger.success(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`);
 
 		// Validate that we have chapters
 		if (!generatedCourseData.chapters || generatedCourseData.chapters.length === 0) {
@@ -199,7 +209,7 @@ export async function processCourseCreation({
 
 		await insertGeneratedCourseDataToDb({ courseId, userId, data: generatedCourseData });
 
-		console.log(`Generated course with id ${courseId} and topic ${topic}`);
+		logger.success(`Generated course with id ${courseId} and topic ${topic}`);
 	}
 	catch (error) {
 		// Update course availability status to failed
@@ -209,7 +219,7 @@ export async function processCourseCreation({
 			}).where(
 				eq(courseAvailabilityTable.courseId, courseId),
 			);
-			console.log(`Updated course ${courseId} status to failed`);
+			logger.error(`Updated course ${courseId} status to failed`);
 		}
 		catch (updateError) {
 			console.error("Failed to update course availability status", updateError);

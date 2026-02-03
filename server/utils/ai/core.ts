@@ -10,11 +10,13 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
 	userMessage,
 	systemMessage,
 	previousMessages,
+	label,
 }: {
 	objectSchema: T;
 	userMessage: string;
 	systemMessage: string;
 	previousMessages?: ModelMessage[];
+	label?: string;
 }) {
 	const messages: ModelMessage[] = [
 		...(previousMessages ?? []),
@@ -37,13 +39,17 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
 	const { output } = await generateText({
 		model: deepseek("deepseek-chat"),
 		temperature: 0.7,
-		maxOutputTokens: 1500,
+		maxOutputTokens: 8000,
 		messages,
 		output: outputSchema,
 
 	});
 
 	const validatedOutput = objectSchema.parse(output);
+
+	if (label) {
+		logger.success(`Generated ${label} for ${userMessage}`);
+	}
 
 	return [validatedOutput, messages] as [z.infer<typeof objectSchema>, ModelMessage[]];
 }

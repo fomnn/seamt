@@ -50,6 +50,9 @@ importers:
       bee-queue:
         specifier: ^2.0.0
         version: 2.0.0
+      consola:
+        specifier: ^3.4.2
+        version: 3.4.2
       crossws:
         specifier: ^0.4.4
         version: 0.4.4(srvx@0.10.1)
