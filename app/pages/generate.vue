@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { z } from "zod";
+import type { GenerationBodySchema } from "~~/shared/validations/course-creation";
 
 const { loggedIn } = useUserSession();
 const toast = useToast();

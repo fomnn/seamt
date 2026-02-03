@@ -1,16 +1,18 @@
 import type { EventHandlerRequest, H3Event } from "h3";
 import z from "zod";
+import db from "~~/server/db";
 
 const DetailCheatsheetParamsSchema = z.object({
 	cheatsheetId: z.string(),
 });
 
 export default defineCachedEventHandler(async (event) => {
-	const db = getDb(event);
 	const { cheatsheetId } = await getValidatedRouterParams(event, DetailCheatsheetParamsSchema.parse);
 
 	const cheatsheet = await db.query.cheatsheetsTable.findFirst({
-		where: (cheatsheetsTable, { eq }) => eq(cheatsheetsTable.id, cheatsheetId),
+		where: {
+			id: cheatsheetId,
+		},
 		with: {
 			sections: {
 				with: {

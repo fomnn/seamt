@@ -2,6 +2,7 @@
 import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
 import type { LocationQueryValue } from "vue-router";
 import type z from "zod";
+import { LoginBodySchema } from "~~/shared/validations/auth";
 
 type Schema = z.output<typeof LoginBodySchema>;
 

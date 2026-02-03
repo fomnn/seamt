@@ -10,10 +10,11 @@ const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId 
 const items = computed(() => chapters.value?.map(chapter => ({
 	title: chapter.title,
 	description: chapter.description,
-	icon: "solar:book-2-line-duotone",
+	// icon: "solar:book-2-line-duotone",
 	ui: {
-		description: "line-clamp-1 text-xs",
+		description: "line-clamp-1 text-sm",
 	},
+	to: `/courses/${route.params.courseId}/chapters/${chapter.id}`,
 } satisfies StepperItem)) ?? []);
 
 const courseTitle = course.value?.topic;
@@ -41,11 +42,19 @@ useSeoMeta({
 			headline="Course Overview"
 			:title="courseTitle"
 		/>
-		<UStepper
+		<!-- <UStepper
 			class="w-full"
 			:items="items"
 			orientation="vertical"
-		/>
+		/> -->
+		<UPageGrid>
+			<UPageCard
+				v-for="(card, index) in items"
+				:key="index"
+				v-bind="card"
+				spotlight
+			/>
+		</UPageGrid>
 	</UContainer>
 </template>
 

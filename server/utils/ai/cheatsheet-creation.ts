@@ -1,61 +1,58 @@
 import type { CheatsheetInsert, CheatsheetSectionEntryInsert, CheatsheetSectionInsert } from "~~/server/db/schema";
-import type { QueueMessage } from "~~/server/types/queue";
 import { eq } from "drizzle-orm";
 import db from "~~/server/db";
 import { cheatsheetAvailabilityTable, cheatsheetSectionEntriesTable, cheatsheetSectionsTable, cheatsheetsTable } from "~~/server/db/schema";
-import * as prompts from "~~/server/utils/ai/prompts/cheatsheet-generation-prompts";
-import * as validations from "~~/server/utils/ai/schemas/cheatsheet-generation";
+import * as prompts from "~~/server/utils/ai/prompts/cheatsheet-creation-prompts";
+import * as validations from "~~/server/utils/ai/schemas/cheatsheet-creation-schemas";
 import { handleGenerationProcessingError } from "./common";
+import { generateAI } from "./core";
 
-// The courseId needed to track the cheatsheet generation
-export async function addTopicToGenerateCheatsheetQueue(topic: string, cheatsheetId: string, userId: string) {
-	const event = useEvent();
-
-	const message: QueueMessage = {
-		type: "generate_cheatsheet",
-		topic,
-		userId,
-		cheatsheetId,
-	};
-	await event.context.cloudflare.env.QUEUE.send(message, { contentType: "json" });
+export interface CreateCheatsheetInput {
+	topic: string;
+	cheatsheetId: string;
+	userId: string;
 }
 
-export async function generateCheatsheet(topic: string, apiKey: string) {
-	const { title: generatedTitle, description: generatedDescription } = await generateAI({
-		apiKey,
+export async function generateCheatsheet(topic: string) {
+	const generatedTitleResult = await generateAI({
 		objectSchema: validations.GenerateCheatsheetDescriptionOutputSchema,
-		systemMessage: prompts.generateCheatsheetDescriptionPrompt,
 		userMessage: topic,
+		systemMessage: prompts.generateCheatsheetDescriptionPrompt,
 	});
 
-	const generatedSections = await generateAI({
-		apiKey,
+	const generatedSectionsResult = await generateAI({
 		objectSchema: validations.GenerateCheatsheetSectionsOutputSchema,
+		userMessage: topic,
 		systemMessage: prompts.generateCheatsheetSectionsPrompt,
-		userMessage: generatedTitle,
+		previousMessages: generatedTitleResult[1],
 	});
+
+	// Validate sections
+	if (!generatedSectionsResult[0] || generatedSectionsResult[0].length === 0) {
+		throw createError({ statusCode: 400, message: "Failed to generate sections list" });
+	}
 
 	const sections = [];
-	for (let i = 0; i < generatedSections.length; i++) {
-		const section = generatedSections[i];
+	for (let i = 0; i < generatedSectionsResult[0].length; i++) {
+		const section = generatedSectionsResult[0][i];
 
 		if (!section) {
 			console.error(`section ${i + 1} is missing`);
 			continue;
 		}
 
-		const generatedSectionEntries = await generateAI({
-			apiKey,
+		const generatedSectionEntriesResult = await generateAI({
 			objectSchema: validations.GenerateCheatsheetSectionEntriesOutputSchema,
 			systemMessage: prompts.generateCheatsheetSectionEntriesPrompt,
-			userMessage: `title: ${section.title}, description: ${section.description}`,
+			userMessage: `Title: ${section.title}, Description: ${section.description}`,
+			previousMessages: generatedSectionsResult[1],
 		});
 
 		sections.push({
 			order: i + 1,
 			title: section.title,
 			description: section.description,
-			entries: generatedSectionEntries.map((entry, index) => ({
+			entries: generatedSectionEntriesResult[0].map((entry, index) => ({
 				order: index + 1,
 				title: entry.title,
 				content: entry.content,
@@ -65,8 +62,8 @@ export async function generateCheatsheet(topic: string, apiKey: string) {
 
 	return {
 		cheatsheet: {
-			title: generatedTitle,
-			description: generatedDescription,
+			title: generatedTitleResult[0].title,
+			description: generatedTitleResult[0].description,
 		},
 		sections,
 	};
@@ -128,13 +125,13 @@ async function insertGeneratedCheatsheetDataToDb({
 				content: entry.content,
 			});
 		}
-
-		await db.update(cheatsheetAvailabilityTable).set({
-			status: "generated",
-		}).where(
-			eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId),
-		);
 	}
+
+	await db.update(cheatsheetAvailabilityTable).set({
+		status: "generated",
+	}).where(
+		eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId),
+	);
 
 	await db.insert(cheatsheetsTable).values(cheatsheetDataToInsert);
 	for (const sectionData of sectionsDataToInsert) {
@@ -145,11 +142,13 @@ async function insertGeneratedCheatsheetDataToDb({
 	}
 };
 
-export async function processCheatsheetGeneration(data: { topic: string; cheatsheetId: string; userId: string }, { apiKey }: { apiKey: string }) {
-	const { topic, cheatsheetId, userId } = data;
-
+export async function processCheatsheetCreation({
+	topic,
+	cheatsheetId,
+	userId,
+}: CreateCheatsheetInput) {
 	try {
-		const generatedCheatsheetData = await generateCheatsheet(topic, apiKey);
+		const generatedCheatsheetData = await generateCheatsheet(topic);
 		console.log(`Generated ${generatedCheatsheetData.sections.length} sections with entries`);
 
 		if (!generatedCheatsheetData.sections || generatedCheatsheetData.sections.length === 0) {

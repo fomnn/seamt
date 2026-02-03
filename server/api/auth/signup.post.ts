@@ -1,15 +1,17 @@
+import { randomUUID } from "node:crypto";
 import { DrizzleQueryError } from "drizzle-orm";
+import db from "~~/server/db";
 import { usersTable } from "~~/server/db/schema";
 import { SignupBodySchema } from "~~/shared/validations/auth";
 
 export default defineEventHandler(async (event) => {
 	const { email, password, name } = await readValidatedBody(event, SignupBodySchema.parse);
 
-	const db = getDb(event);
-
 	try {
 		const emailExists = await db.query.usersTable.findFirst({
-			where: (usersTable, { eq }) => eq(usersTable.email, email),
+			where: {
+				email,
+			},
 		});
 
 		if (emailExists) {
@@ -22,6 +24,7 @@ export default defineEventHandler(async (event) => {
 		const hashedPassword = await hashPassword(password);
 
 		const [user] = await db.insert(usersTable).values({
+			id: randomUUID(),
 			email,
 			name,
 			password: hashedPassword,

@@ -1,11 +1,11 @@
 import z from "zod/v4";
+import db from "~~/server/db";
 
 const getCoursesQuerySchema = z.object({
 	mine: z.enum(["true", "false"]).optional().default("false"),
 });
 
 export default defineEventHandler(async (event) => {
-	const db = getDb(event);
 	const { mine } = await getValidatedQuery(event, getCoursesQuerySchema.parse);
 
 	const session = await getUserSession(event);
@@ -22,7 +22,11 @@ export default defineEventHandler(async (event) => {
 		with: {
 			chapters: true,
 		},
-		where: (coursesTable, { eq }) => mine === "true" && session.user ? eq(coursesTable.userId, session.user.id) : undefined,
+		where: mine === "true" && session.user
+			? {
+					userId: session.user.id,
+				}
+			: undefined,
 	});
 
 	return courses;

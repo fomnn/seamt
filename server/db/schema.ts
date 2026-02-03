@@ -9,7 +9,7 @@ export const timestamps = {
 };
 
 export const usersTable = pgTable("users_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	name: text("name").notNull(),
 	email: text("email").notNull().unique(),
 	password: text("password").notNull(),
@@ -18,7 +18,7 @@ export const usersTable = pgTable("users_table", {
 });
 
 export const coursesTable = pgTable("courses_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	topic: text("topic").notNull(),
 	description: text("description").notNull(),
 	userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
@@ -27,7 +27,7 @@ export const coursesTable = pgTable("courses_table", {
 });
 
 export const courseChaptersTable = pgTable("course_chapters_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	courseId: uuid("course_id").notNull().references(() => coursesTable.id, { onDelete: "cascade" }),
 	order: integer("order").notNull(),
 	title: text("title").notNull(),
@@ -37,7 +37,7 @@ export const courseChaptersTable = pgTable("course_chapters_table", {
 });
 
 export const courseSubChaptersTable = pgTable("course_sub_chapters_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	chapterId: uuid("chapter_id").notNull().references(() => courseChaptersTable.id, { onDelete: "cascade" }),
 	title: text("title").notNull(),
 	content: text("content").notNull(),
@@ -45,7 +45,7 @@ export const courseSubChaptersTable = pgTable("course_sub_chapters_table", {
 });
 
 export const courseQuizzesTable = pgTable("course_quizzes_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	chapterId: uuid("chapter_id").notNull().references(() => courseChaptersTable.id, { onDelete: "cascade" }),
 	question: text("question").notNull(),
 	options: text("options").array().notNull(),
@@ -55,7 +55,7 @@ export const courseQuizzesTable = pgTable("course_quizzes_table", {
 });
 
 export const courseAvailabilityTable = pgTable("course_availability_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	status: text("status", { enum: availabilityStatusEnum }).notNull(),
 	topic: text("topic").notNull(),
 	userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
@@ -64,7 +64,7 @@ export const courseAvailabilityTable = pgTable("course_availability_table", {
 });
 
 export const cheatsheetsTable = pgTable("cheatsheets_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	title: text("title").notNull(),
 	description: text("description").notNull(),
 	userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
@@ -72,7 +72,7 @@ export const cheatsheetsTable = pgTable("cheatsheets_table", {
 });
 
 export const cheatsheetSectionsTable = pgTable("cheatsheet_sections_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	cheatsheetId: uuid("cheatsheet_id").notNull().references(() => cheatsheetsTable.id, { onDelete: "cascade" }),
 	title: text("title").notNull(),
 	description: text("description"),
@@ -81,7 +81,7 @@ export const cheatsheetSectionsTable = pgTable("cheatsheet_sections_table", {
 });
 
 export const cheatsheetSectionEntriesTable = pgTable("cheatsheet_section_entries_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	sectionId: uuid("section_id").notNull().references(() => cheatsheetSectionsTable.id, { onDelete: "cascade" }),
 	title: text("title").notNull(),
 	content: text("content").notNull(),
@@ -90,7 +90,7 @@ export const cheatsheetSectionEntriesTable = pgTable("cheatsheet_section_entries
 });
 
 export const cheatsheetAvailabilityTable = pgTable("cheatsheet_availability_table", {
-	id: uuid("id").primaryKey(),
+	id: uuid("id").primaryKey().defaultRandom(),
 	status: text("status", { enum: availabilityStatusEnum }).notNull(),
 	topic: text("topic").notNull(),
 	userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),

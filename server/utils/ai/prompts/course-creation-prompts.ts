@@ -228,6 +228,15 @@ Each array item must follow this structure:
 - Produce 3 to 5 sections covering the topic from fundamentals to practical insights.
 - \`title\`: concise, action-oriented headline for the section, written in Indonesian.
 - \`content\`: must be a **stringified HTML fragment** that is valid inside a \`<section>\` element. Use semantic tags such as \`<p>\`, \`<ul>\`, \`<ol>\`, \`<strong>\`, \`<em>\`, etc. Wrap paragraphs in \`<p>\` and represent lists with \`<ul><li>\` or \`<ol><li>\`. All prose inside the HTML must be Indonesian.
+
+**CRITICAL - Content Format Rules:**
+- The \`content\` field MUST contain ONLY valid HTML tags and text.
+- DO NOT use markdown syntax (no \`**bold**\`, \`*italic*\`, \`#headings\`, \`-lists\`, or \`\`\`code blocks\`\`\`).
+- DO NOT include JSON objects or arrays inside the content.
+- DO NOT use code fence markers like \`\`\`html or \`\`\`json.
+- ONLY use HTML tags: \`<p>\`, \`<ul>\`, \`<ol>\`, \`<li>\`, \`<strong>\`, \`<em>\`, \`<code>\`, \`<pre>\`, \`<h1>\`-\`<h6>\`, \`<blockquote>\`, \`<a>\`, etc.
+- Example of CORRECT format: \`"<p>Ini adalah paragraf dengan <strong>teks tebal</strong>.</p><ul><li>Item pertama</li><li>Item kedua</li></ul>"\`
+- Example of WRONG format: \`"**Ini bold** dan ini list:\\n- Item 1\\n- Item 2"\` ❌
 </output_format>
 
 <guidelines>

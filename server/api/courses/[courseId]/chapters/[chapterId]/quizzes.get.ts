@@ -1,5 +1,6 @@
 import type { EventHandlerRequest, H3Event } from "h3";
 import z from "zod";
+import db from "~~/server/db";
 
 const CourseChapterQuizzesParamsSchema = z.object({
 	courseId: z.string(),
@@ -7,11 +8,12 @@ const CourseChapterQuizzesParamsSchema = z.object({
 });
 
 export default defineCachedEventHandler(async (event) => {
-	const db = getDb(event);
 	const { chapterId } = await getValidatedRouterParams(event, CourseChapterQuizzesParamsSchema.parse);
 
 	const quizzes = await db.query.courseQuizzesTable.findMany({
-		where: (quizzesTable, { eq }) => eq(quizzesTable.chapterId, chapterId),
+		where: {
+			chapterId,
+		},
 	});
 
 	return quizzes;

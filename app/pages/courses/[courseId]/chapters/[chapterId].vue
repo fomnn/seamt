@@ -63,7 +63,7 @@ useSeoMeta({
 							</div>
 							<div class="mt-2 h-2 w-full rounded-full bg-white/10">
 								<div
-									class="h-2 rounded-full bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400"
+									class="h-2 rounded-full bg-linear-to-r from-indigo-400 via-sky-400 to-emerald-400"
 									:style="{ width: `${progressPercent}%` }"
 								/>
 							</div>
@@ -118,7 +118,7 @@ useSeoMeta({
 				</header>
 
 				<section class="space-y-8">
-					<article
+					<!-- <article
 						v-for="subChapter in subChapters"
 						:key="subChapter.id"
 						class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur"
@@ -127,43 +127,12 @@ useSeoMeta({
 							{{ subChapter.title }}
 						</h2>
 						<div id="content-container" v-html="subChapter.content" />
-						<!-- <div class="mt-4 space-y-4 text-sm text-slate-300">
-							<p v-for="paragraph in section.paragraphs" :key="paragraph">
-								{{ paragraph }}
-							</p>
-							<ul v-if="section.bullets" class="space-y-2">
-								<li
-									v-for="point in section.bullets"
-									:key="point"
-									class="flex items-start gap-2"
-								>
-									<span class="mt-1 h-1.5 w-1.5 rounded-full bg-indigo-300" />
-									<span>{{ point }}</span>
-								</li>
-							</ul>
-							<div v-if="section.highlight" class="rounded-2xl border border-indigo-400/40 bg-indigo-500/10 p-4 text-xs text-indigo-100">
-								{{ section.highlight }}
-							</div>
-						</div> -->
-					</article>
-
-					<!-- <article v-if="chapter?.example" class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
-						<h2 class="text-xl font-semibold text-white">
-							Contoh Kasus
-						</h2>
-						<p class="mt-4 text-sm text-slate-300">
-							{{ currentChapter?.example }}
-						</p>
 					</article> -->
-
-					<!-- <article v-if="currentChapter?.summary" class="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900 via-indigo-900/30 to-slate-950 p-8 shadow-2xl">
-						<h2 class="text-xl font-semibold text-white">
-							Ringkasan Bab
-						</h2>
-						<p class="mt-4 text-sm text-slate-200">
-							{{ currentChapter?.summary }}
-						</p>
-					</article> -->
+					<CourseSubchapterCard
+						v-for="subChapter in subChapters"
+						:key="subChapter.id"
+						v-bind="subChapter"
+					/>
 				</section>
 
 				<section class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
@@ -272,51 +241,3 @@ useSeoMeta({
 		</div>
 	</div>
 </template>
-
-<style lang="scss">
-#content-container {
-	h1 {
-		font-size: 1.5rem;
-		line-height: 1.2;
-		font-weight: 700;
-		margin-bottom: 1rem;
-	}
-
- h2 {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    font-weight: 600;
-    margin-bottom: 0.75rem;
-  }
-
-  h3 {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-  }
-
-  h4 {
-    font-size: 1rem;
-    line-height: 1.5rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-  }
-
-  p {
-    margin-bottom: 0.75rem;
-    line-height: 1.625;
-  }
-
-  ul,
-  ol {
-    margin-bottom: 0.75rem;
-    padding-left: 1.25rem;
-    list-style-type: disc;
-  }
-
-  li {
-    margin-bottom: 0.25rem;
-  }
-}
-</style>

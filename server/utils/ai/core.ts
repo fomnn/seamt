@@ -1,31 +1,49 @@
-import type { z } from "zod";
+import type { ModelMessage } from "ai";
 import { createDeepSeek } from "@ai-sdk/deepseek";
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
+import { z } from "zod";
 
-export async function generateAI<T extends z.ZodObject | z.ZodArray>({ objectSchema, userMessage, systemMessage, apiKey }: {
+const deepseek = createDeepSeek({ apiKey: process.env.DEEPSEEK_API_KEY });
+
+export async function generateAI<T extends z.ZodObject | z.ZodArray>({
+	objectSchema,
+	userMessage,
+	systemMessage,
+	previousMessages,
+}: {
 	objectSchema: T;
 	userMessage: string;
 	systemMessage: string;
-	apiKey: string;
+	previousMessages?: ModelMessage[];
 }) {
-	const deepseek = createDeepSeek({ apiKey });
+	const messages: ModelMessage[] = [
+		...(previousMessages ?? []),
+		{
+			role: "system",
+			content: systemMessage,
+		},
+		{
+			role: "user",
+			content: userMessage,
+		},
+	];
 
-	const { object } = await generateObject({
+	const outputSchema = objectSchema instanceof z.ZodObject
+		? Output.object({ schema: objectSchema })
+		: objectSchema instanceof z.ZodArray
+			? Output.array({ element: objectSchema.unwrap() })
+			: undefined;
+
+	const { output } = await generateText({
 		model: deepseek("deepseek-chat"),
 		temperature: 0.7,
 		maxOutputTokens: 1500,
-		schema: objectSchema,
-		messages: [
-			{
-				role: "system",
-				content: systemMessage,
-			},
-			{
-				role: "user",
-				content: userMessage,
-			},
-		],
+		messages,
+		output: outputSchema,
+
 	});
 
-	return object;
+	const validatedOutput = objectSchema.parse(output);
+
+	return [validatedOutput, messages] as [z.infer<typeof objectSchema>, ModelMessage[]];
 }

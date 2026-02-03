@@ -1,81 +1,72 @@
 import type { CourseChapterInsert, CourseInsert, CourseQuizInsert, CourseSubChapterInsert } from "../../db/schema";
-import type { QueueMessage } from "../../types/queue";
-import * as prompts from "@@/server/utils/ai/prompts/course-generation-prompts";
 import { eq } from "drizzle-orm";
 import db from "~~/server/db";
-import * as validations from "~~/server/utils/ai/schemas/course-generation";
+import * as prompts from "~~/server/utils/ai/prompts/course-creation-prompts";
+import * as validations from "~~/server/utils/ai/schemas/course-creation-schemas";
 import { courseAvailabilityTable, courseChaptersTable, courseQuizzesTable, coursesTable, courseSubChaptersTable } from "../../db/schema";
 import { handleGenerationProcessingError } from "./common";
 import { generateAI } from "./core";
 
-// The courseId needed to track the course generation
-export async function addTopicToGenerateCourseQueue(topic: string, courseId: string, userId: string) {
-	const event = useEvent();
-
-	const message: QueueMessage = {
-		type: "generate_course",
-		topic,
-		courseId,
-		userId,
-	};
-	await event.context.cloudflare.env.QUEUE.send(message, { contentType: "json" });
+export interface CreateCourseInput {
+	topic: string;
+	courseId: string;
+	userId: string;
 }
 
-export async function generateCourse(topic: string, apiKey: string) {
-	const { description } = await generateAI({
+export async function generateCourse(topic: string) {
+	const courseDescriptionResult = await generateAI({
 		objectSchema: validations.GenerateCourseDescriptionOutputSchema,
 		userMessage: topic,
 		systemMessage: prompts.generateCourseDescriptionPrompt,
-		apiKey,
 	});
-	const chapterTitles = await generateAI({
-		apiKey,
+	const chapterTitlesResult = await generateAI({
 		objectSchema: validations.GenerateChapterListOutputSchema,
 		userMessage: topic,
 		systemMessage: prompts.generateChapterListPrompt,
+		previousMessages: courseDescriptionResult[1],
 	});
 
 	// Validate chapter titles
-	if (!chapterTitles || chapterTitles.length === 0) {
+	if (!chapterTitlesResult[0] || chapterTitlesResult[0].length === 0) {
 		throw createError({ statusCode: 400, message: "Failed to generate chapter list" });
 	}
 
 	// Generate chapters sequentially to avoid rate limiting
 	const chapters = [];
-	for (let i = 0; i < chapterTitles.length; i++) {
-		const chapterTitle = chapterTitles[i];
+	for (let i = 0; i < chapterTitlesResult[0].length; i++) {
+		const chapterTitle = chapterTitlesResult[0][i];
 		if (!chapterTitle) {
 			console.error(`Chapter title ${i + 1} is missing`);
 			continue;
 		}
 		try {
-			const { description, title } = await generateAI({
-				apiKey,
+			const chapterDescriptionResult = await generateAI({
 				objectSchema: validations.GenerateChapterDescriptionOutputSchema,
 				userMessage: chapterTitle.subject,
 				systemMessage: prompts.generateChapterDescriptionPrompt,
+				previousMessages: chapterTitlesResult[1],
 			});
-			const subChapters = await generateAI({
-				apiKey,
+			const subChaptersResult = await generateAI({
 				objectSchema: validations.GenerateChapterContentsOutputSchema,
 				userMessage: chapterTitle.subject,
 				systemMessage: prompts.generateChapterContentsPrompt,
+				previousMessages: chapterDescriptionResult[1],
 			});
 			const quizzes = await generateAI({
-				apiKey,
 				objectSchema: validations.GenerateChapterQuizzesOutputSchema,
 				systemMessage: prompts.generateChapterQuizzesPrompt,
-				userMessage: JSON.stringify(subChapters),
+				userMessage: JSON.stringify(subChaptersResult[0]),
+				previousMessages: subChaptersResult[1],
 			});
 
-			console.log(`Generated chapter ${i + 1} of ${chapterTitles.length}`);
+			console.log(`Generated chapter ${i + 1} of ${chapterTitlesResult[0].length}`);
 
 			chapters.push({
 				order: i + 1,
-				description,
-				title,
-				subChapters,
-				quizzes,
+				description: chapterDescriptionResult[0].description,
+				title: chapterTitle.subject,
+				subChapters: subChaptersResult[0],
+				quizzes: quizzes[0],
 			});
 		}
 		catch (error) {
@@ -87,7 +78,7 @@ export async function generateCourse(topic: string, apiKey: string) {
 	return {
 		course: {
 			topic,
-			description,
+			description: courseDescriptionResult[0].description,
 		},
 		chapters,
 	};
@@ -143,7 +134,6 @@ async function insertGeneratedCourseDataToDb({
 			}
 
 			subChaptersDataToInsert.push({
-				id: crypto.randomUUID(),
 				chapterId,
 				title: subChapter.title,
 				content: subChapter.content,
@@ -163,7 +153,6 @@ async function insertGeneratedCourseDataToDb({
 			}
 
 			quizzesDataToInsert.push({
-				id: crypto.randomUUID(),
 				chapterId,
 				question: quiz.question,
 				options: quiz.options,
@@ -194,11 +183,13 @@ async function insertGeneratedCourseDataToDb({
 	);
 }
 
-export async function processCourseGeneration(data: { topic: string; courseId: string; userId: string }, { apiKey }: { apiKey: string }) {
-	const { topic, courseId, userId } = data;
-
+export async function processCourseCreation({
+	topic,
+	courseId,
+	userId,
+}: CreateCourseInput) {
 	try {
-		const generatedCourseData = await generateCourse(topic, apiKey);
+		const generatedCourseData = await generateCourse(topic);
 		console.log(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`);
 
 		// Validate that we have chapters

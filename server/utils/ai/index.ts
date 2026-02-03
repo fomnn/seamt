@@ -1,2 +1,2 @@
-export * from "./cheatsheet-generation";
-export * from "./course-generation";
+export * from "./cheatsheet-creation";
+export * from "./course-creation";

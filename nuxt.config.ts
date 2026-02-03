@@ -55,6 +55,9 @@ export default defineNuxtConfig({
 	},
 
 	css: ["~/assets/main.css"],
+	colorMode: {
+		preference: "dark",
+	},
 
 	typescript: {
 		strict: true,
@@ -62,7 +65,7 @@ export default defineNuxtConfig({
 	},
 
 	devServer: {
-		port: 3500,
+		port: 3100,
 	},
 
 	site: {

@@ -97,10 +97,10 @@ Each array item must follow this structure:
     "content": "string (markdown formatted)"
 }
 
-Requirements:
-- 3-7 entries per section
-- Each entry must have a short, clear title (2-6 words)
-- Content should be a concise explanation (1-2 paragraphs)
+CRITICAL REQUIREMENTS for the "content" field:
+- MUST be a single string value containing Markdown formatted text
+- MUST NOT be a JSON object, array, or any nested structure
+- MUST NOT contain field names like "order", "subject", "description" as keys
 - Use proper Markdown formatting for different content types:
   - **Code**: Use triple backticks for code blocks with language specification
   - **Math**: Use LaTeX syntax with double dollar signs for display math ($$...$$) or single dollar signs for inline math ($...$)
@@ -110,8 +110,13 @@ Requirements:
     - Lists: Use - or * for unordered lists, numbers for ordered lists
     - Headers: Use #, ##, ###, etc.
   - **Special Characters**: Escape as needed for JSON
+- Content should be a concise explanation (1-2 paragraphs)
 - Include relevant examples, formulas, or syntax where applicable
 - Use proper spacing between elements for better readability
+
+Other requirements:
+- 3-7 entries per section
+- Each entry must have a short, clear title (2-6 words)
 - Entirely in Indonesian
 - Be precise with technical terms and formulas
 </output_format>

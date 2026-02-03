@@ -1,14 +1,15 @@
 import { DrizzleQueryError } from "drizzle-orm";
+import db from "~~/server/db";
 import { LoginBodySchema } from "~~/shared/validations/auth";
 
 export default defineEventHandler(async (event) => {
 	const { email, password } = await readValidatedBody(event, LoginBodySchema.parse);
 
-	const db = getDb(event);
-
 	try {
 		const user = await db.query.usersTable.findFirst({
-			where: (usersTable, { eq }) => eq(usersTable.email, email),
+			where: {
+				email,
+			},
 		});
 
 		if (!user) {
@@ -34,8 +35,6 @@ export default defineEventHandler(async (event) => {
 				name: user.name,
 			},
 		});
-
-		await event.context.cloudflare.env.QUEUE.send("login success");
 
 		return user;
 	}

@@ -1,16 +1,18 @@
 import type { EventHandlerRequest, H3Event } from "h3";
 import z from "zod";
+import db from "~~/server/db";
 
 const DetailCourseParamsSchema = z.object({
 	courseId: z.string(),
 });
 
 export default defineCachedEventHandler(async (event) => {
-	const db = getDb(event);
 	const { courseId } = await getValidatedRouterParams(event, DetailCourseParamsSchema.parse);
 
 	const course = await db.query.coursesTable.findFirst({
-		where: (coursesTable, { eq }) => eq(coursesTable.id, courseId),
+		where: {
+			id: courseId,
+		},
 	});
 
 	if (!course) {

@@ -1,0 +1,42 @@
+import type { CreateCourseInput } from "../utils/ai";
+import Queue from "bee-queue";
+import { CONCURRENT_JOBS } from "../constants/queue";
+import { processCourseCreation } from "../utils/ai";
+
+interface ResourceCreationJobData {
+	type: "course" | "cheatsheet";
+	topic: string;
+	userId: string;
+	resourceId: string;
+}
+
+const resourceCreationQueue = new Queue<ResourceCreationJobData>("resource-creation", {
+	redis: {
+		host: "127.0.0.1",
+		port: 6380,
+	},
+});
+
+resourceCreationQueue.process(CONCURRENT_JOBS, async ({ data }) => {
+	console.log("Processing job");
+	const transformedData: CreateCourseInput = {
+		courseId: data.resourceId,
+		topic: data.topic,
+		userId: data.userId,
+	};
+
+	await processCourseCreation(transformedData);
+	console.log(data);
+});
+
+resourceCreationQueue.on("job progress", (jobId, progress) => {
+	console.log(`Job ${jobId} is ${progress}% done`);
+});
+
+resourceCreationQueue.on("job succeeded", (jobId) => {
+	console.log(`Job ${jobId} succeeded`);
+});
+
+export async function createResourceCreationJob(data: ResourceCreationJobData) {
+	await resourceCreationQueue.createJob(data).save();
+}
