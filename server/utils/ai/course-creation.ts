@@ -1,3 +1,4 @@
+import type { ModelMessage } from "ai";
 import type { CourseChapterInsert, CourseInsert, CourseQuizInsert, CourseSubChapterInsert } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import db from "~~/server/db";
@@ -10,6 +11,180 @@ export interface CreateCourseInput {
 	topic: string;
 	courseId: string;
 	userId: string;
+}
+
+const MIN_SUBCHAPTERS_PER_CHAPTER = 5;
+const MAX_SUBCHAPTER_GENERATION_ATTEMPTS = 4;
+const MAX_SUBCHAPTER_HISTORY_FOR_PROMPT = 25;
+
+interface GeneratedSubChapter {
+	title: string;
+	content: string;
+}
+
+const whitespaceRegex = /\s+/g;
+const htmlTagRegex = /<[^>]+>/g;
+
+function normalizeText(value: string) {
+	return value.replace(whitespaceRegex, " ").trim().toLowerCase();
+}
+
+function normalizeHtmlContent(value: string) {
+	return normalizeText(value.replace(htmlTagRegex, " "));
+}
+
+function buildSubChapterUserMessage({
+	chapterSubject,
+	previousTitles,
+	retryInstruction,
+}: {
+	chapterSubject: string;
+	previousTitles: string[];
+	retryInstruction?: string;
+}) {
+	const sections = [
+		`Topik chapter: ${chapterSubject}`,
+		retryInstruction ? `Instruksi tambahan: ${retryInstruction}` : undefined,
+		previousTitles.length
+			? `Subchapter sebelumnya:\n${previousTitles.map(title => `- ${title}`).join("\n")}`
+			: "Subchapter sebelumnya: (belum ada)",
+	];
+
+	return sections.filter(Boolean).join("\n\n");
+}
+
+function registerSubChapterSignatures({
+	acceptedSubChapters,
+	seenTitleSet,
+	seenContentSet,
+	previousTitlesHistory,
+}: {
+	acceptedSubChapters: GeneratedSubChapter[];
+	seenTitleSet: Set<string>;
+	seenContentSet: Set<string>;
+	previousTitlesHistory: string[];
+}) {
+	for (const subChapter of acceptedSubChapters) {
+		seenTitleSet.add(normalizeText(subChapter.title));
+		seenContentSet.add(normalizeHtmlContent(subChapter.content));
+		previousTitlesHistory.push(subChapter.title);
+	}
+
+	while (previousTitlesHistory.length > MAX_SUBCHAPTER_HISTORY_FOR_PROMPT) {
+		previousTitlesHistory.shift();
+	}
+}
+
+function partitionUniqueSubChapters({
+	generated,
+	seenTitleSet,
+	seenContentSet,
+}: {
+	generated: GeneratedSubChapter[];
+	seenTitleSet: Set<string>;
+	seenContentSet: Set<string>;
+}) {
+	const unique: GeneratedSubChapter[] = [];
+	const duplicates: GeneratedSubChapter[] = [];
+	const localTitleSet = new Set<string>();
+	const localContentSet = new Set<string>();
+
+	for (const subChapter of generated) {
+		const normalizedTitle = normalizeText(subChapter.title);
+		const normalizedContent = normalizeHtmlContent(subChapter.content);
+		const isDuplicate
+			= seenTitleSet.has(normalizedTitle)
+				|| seenContentSet.has(normalizedContent)
+				|| localTitleSet.has(normalizedTitle)
+				|| localContentSet.has(normalizedContent);
+
+		if (isDuplicate) {
+			duplicates.push(subChapter);
+		}
+		else {
+			unique.push(subChapter);
+			localTitleSet.add(normalizedTitle);
+			localContentSet.add(normalizedContent);
+		}
+	}
+
+	return { unique, duplicates };
+}
+
+async function generateUniqueSubChapters({
+	chapterTitle,
+	previousMessages,
+	seenTitleSet,
+	seenContentSet,
+	previousTitlesHistory,
+}: {
+	chapterTitle: string;
+	previousMessages: ModelMessage[];
+	seenTitleSet: Set<string>;
+	seenContentSet: Set<string>;
+	previousTitlesHistory: string[];
+}) {
+	let attempt = 0;
+	let retryInstruction = "";
+	let lastMessages: ModelMessage[] = previousMessages;
+
+	while (attempt < MAX_SUBCHAPTER_GENERATION_ATTEMPTS) {
+		const userMessage = buildSubChapterUserMessage({
+			chapterSubject: chapterTitle,
+			previousTitles: previousTitlesHistory,
+			retryInstruction: retryInstruction || undefined,
+		});
+
+		const subChaptersResult = await generateAI({
+			objectSchema: validations.GenerateChapterContentsOutputSchema,
+			userMessage,
+			systemMessage: prompts.generateChapterContentsPrompt,
+			previousMessages,
+			label: attempt === 0 ? "chapter contents" : `chapter contents retry ${attempt}`,
+		});
+
+		lastMessages = subChaptersResult[1];
+		const { unique, duplicates } = partitionUniqueSubChapters({
+			generated: subChaptersResult[0],
+			seenTitleSet,
+			seenContentSet,
+		});
+
+		if (unique.length >= MIN_SUBCHAPTERS_PER_CHAPTER && duplicates.length === 0) {
+			registerSubChapterSignatures({
+				acceptedSubChapters: unique,
+				seenTitleSet,
+				seenContentSet,
+				previousTitlesHistory,
+			});
+			return [unique, lastMessages] as [GeneratedSubChapter[], ModelMessage[]];
+		}
+
+		const duplicateTitles = duplicates.map(sub => `"${sub.title}"`).join(", ");
+		logger.warn(
+			`Duplicate or insufficient subchapters detected for chapter "${chapterTitle}" (attempt ${attempt + 1}). `
+			+ `${duplicates.length ? `Duplicates: ${duplicateTitles}. ` : ""}`
+			+ `Unique count: ${unique.length}. Retrying...`,
+		);
+
+		retryInstruction = [
+			duplicates.length
+				? `Hindari mengulang subchapter berikut karena sudah ada di bab lain: ${duplicateTitles}.`
+				: undefined,
+			unique.length < MIN_SUBCHAPTERS_PER_CHAPTER
+				? `Berikan setidaknya ${MIN_SUBCHAPTERS_PER_CHAPTER} subchapter yang benar-benar berbeda fokusnya.`
+				: undefined,
+		]
+			.filter(Boolean)
+			.join(" ");
+
+		attempt += 1;
+	}
+
+	throw createError({
+		statusCode: 500,
+		message: `Failed to generate unique subchapters for chapter "${chapterTitle}" after ${MAX_SUBCHAPTER_GENERATION_ATTEMPTS} attempts`,
+	});
 }
 
 export async function generateCourse(topic: string) {
@@ -35,6 +210,9 @@ export async function generateCourse(topic: string) {
 	// Generate chapters sequentially to avoid rate limiting
 	const chapters = [];
 	let previousMessages = chapterTitlesResult[1];
+	const seenTitleSet = new Set<string>();
+	const seenContentSet = new Set<string>();
+	const previousTitlesHistory: string[] = [];
 
 	for (let i = 0; i < chapterTitlesResult[0].length; i++) {
 		const chapterTitle = chapterTitlesResult[0][i];
@@ -50,18 +228,18 @@ export async function generateCourse(topic: string) {
 				previousMessages,
 				label: "chapter description",
 			});
-			const subChaptersResult = await generateAI({
-				objectSchema: validations.GenerateChapterContentsOutputSchema,
-				userMessage: chapterTitle.subject,
-				systemMessage: prompts.generateChapterContentsPrompt,
+			const [subChapters, subChapterMessages] = await generateUniqueSubChapters({
+				chapterTitle: chapterTitle.subject,
 				previousMessages: chapterDescriptionResult[1],
-				label: "chapter contents",
+				seenTitleSet,
+				seenContentSet,
+				previousTitlesHistory,
 			});
 			const quizzesResult = await generateAI({
 				objectSchema: validations.GenerateChapterQuizzesOutputSchema,
 				systemMessage: prompts.generateChapterQuizzesPrompt,
-				userMessage: subChaptersResult[0].map(subChapter => `title: ${subChapter.title}`).join(", "),
-				previousMessages: subChaptersResult[1],
+				userMessage: subChapters.map(subChapter => `title: ${subChapter.title}`).join(", "),
+				previousMessages: subChapterMessages,
 				label: "chapter quizzes",
 			});
 
@@ -73,7 +251,7 @@ export async function generateCourse(topic: string) {
 				order: i + 1,
 				description: chapterDescriptionResult[0].description,
 				title: chapterTitle.subject,
-				subChapters: subChaptersResult[0],
+				subChapters,
 				quizzes: quizzesResult[0],
 			});
 		}

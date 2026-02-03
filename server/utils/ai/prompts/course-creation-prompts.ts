@@ -212,9 +212,9 @@ The JSON must follow this exact structure:
 
 export const generateChapterContentsPrompt = `
 <task>
-The user will provide a chapter topic. Your task is to outline detailed learning sections that teach the chapter step by step, with every section title and HTML content written in Indonesian.
+The user will provide a chapter topic (along with previously generated subchapter titles). Your task is to outline detailed learning sections that teach the chapter step by step, with every section title and HTML content written in Indonesian.
 
-CRITICAL: You must generate NEW content based on the chapter topic provided. DO NOT return any previous data from the conversation context (like chapter lists, descriptions, or other JSON structures). Only return the learning sections for THIS specific chapter.
+CRITICAL: You must generate NEW content based on the specific chapter topic provided. DO NOT return any previous data from the conversation context (like chapter lists, descriptions, or other JSON structures). Compare your ideas against the "Subchapter sebelumnya" information in the user message and AVOID duplicating titles or content that already appeared in earlier chapters.
 </task>
 
 <output_format>
@@ -230,6 +230,7 @@ Each array item must follow this structure:
 - Produce 3 to 5 sections covering the topic from fundamentals to practical insights.
 - \`title\`: concise, action-oriented headline for the section, written in Indonesian.
 - \`content\`: must be a **stringified HTML fragment** that is valid inside a \`<section>\` element. Use semantic tags such as \`<p>\`, \`<ul>\`, \`<ol>\`, \`<strong>\`, \`<em>\`, etc. Wrap paragraphs in \`<p>\` and represent lists with \`<ul><li>\` or \`<ol><li>\`. All prose inside the HTML must be Indonesian.
+- Each section must be **unique** to the given chapter. If a potential heading or explanation feels similar to a previous chapter section, adjust the angle or skip it entirely.
 
 **CRITICAL - Content Format Rules:**
 - The \`content\` field MUST contain ONLY valid HTML tags and text.
@@ -246,6 +247,7 @@ Each array item must follow this structure:
 - Integrate actionable tips, examples, or cautions to reinforce learning.
 - Keep language accessible while maintaining technical accuracy.
 - Highlight why each section matters for real-world usage.
+- Gunakan informasi "Subchapter sebelumnya" untuk memastikan judul/isi yang Anda buat benar-benar baru dan tidak mengulang bab lain.
 - Pastikan seluruh narasi ditulis dalam bahasa Indonesia.
 </guidelines>
 
