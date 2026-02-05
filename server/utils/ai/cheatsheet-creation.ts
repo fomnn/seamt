@@ -6,6 +6,8 @@ import * as prompts from "~~/server/utils/ai/prompts/cheatsheet-creation-prompts
 import * as validations from "~~/server/utils/ai/schemas/cheatsheet-creation-schemas";
 import { generateAI, handleGenerationProcessingError } from "./common";
 
+globalThis.AI_SDK_LOG_WARNINGS = false;
+
 export interface CreateCheatsheetInput {
 	topic: string;
 	cheatsheetId: string;

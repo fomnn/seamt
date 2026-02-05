@@ -5,24 +5,6 @@ const { content, title } = defineProps<{
 	chapterId: string;
 	content: string;
 }>();
-
-function test() {
-	console.log("===============================");
-	console.log(`title: ${title}`);
-	try {
-		JSON.parse(content);
-		console.log("valid json✅:");
-	}
-	catch {
-		console.log("invalid json❌:");
-	}
-	console.log(content);
-	console.log("===============================");
-}
-
-onMounted(() => {
-	test();
-});
 </script>
 
 <template>
@@ -78,6 +60,77 @@ onMounted(() => {
 
   li {
     margin-bottom: 0.25rem;
+  }
+
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1.25rem;
+    border-left: 3px solid rgba(255, 255, 255, 0.4);
+    background-color: rgba(255, 255, 255, 0.05);
+    font-style: italic;
+  }
+
+  pre {
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: rgba(28, 38, 61, 0.85);
+    color: #f8fafc;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    overflow-x: auto;
+
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.95em;
+      background: rgba(28, 38, 61, 0.85);
+    }
+  }
+
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.35rem;
+    background: rgba(28, 40, 92, 0.7);
+    color: #f8fafc;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+
+    th,
+    td {
+      padding: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      text-align: left;
+    }
+
+    thead {
+      background: rgba(255, 255, 255, 0.08);
+      font-weight: 600;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+  }
+
+  figure {
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.04);
+
+    figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.75);
+    }
   }
 }
 </style>

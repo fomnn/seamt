@@ -1,21 +1,20 @@
 import type { ModelMessage } from "ai";
 import type { CourseChapterInsert, CourseInsert, CourseQuizInsert, CourseSubChapterInsert } from "../../db/schema";
 import { eq } from "drizzle-orm";
+import { MAX_SUBCHAPTER_GENERATION_ATTEMPTS, MAX_SUBCHAPTER_HISTORY_FOR_PROMPT, MIN_SUBCHAPTERS_PER_CHAPTER } from "~~/server/constants/resource-creation";
 import db from "~~/server/db";
 import * as prompts from "~~/server/utils/ai/prompts/course-creation-prompts";
 import * as validations from "~~/server/utils/ai/schemas/course-creation-schemas";
 import { courseAvailabilityTable, courseChaptersTable, courseQuizzesTable, coursesTable, courseSubChaptersTable } from "../../db/schema";
 import { generateAI, handleGenerationProcessingError } from "./common";
 
+globalThis.AI_SDK_LOG_WARNINGS = false;
+
 export interface CreateCourseInput {
 	topic: string;
 	courseId: string;
 	userId: string;
 }
-
-const MIN_SUBCHAPTERS_PER_CHAPTER = 5;
-const MAX_SUBCHAPTER_GENERATION_ATTEMPTS = 4;
-const MAX_SUBCHAPTER_HISTORY_FOR_PROMPT = 25;
 
 interface GeneratedSubChapter {
 	title: string;
