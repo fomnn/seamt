@@ -1,79 +1,79 @@
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
-	compatibilityDate: "2025-10-20",
-	devtools: { enabled: true },
+  compatibilityDate: "2025-10-20",
+  devtools: { enabled: true },
 
-	modules: [
-		"@nuxt/eslint",
-		"@nuxt/fonts",
-		"@nuxt/icon",
-		"@nuxt/image",
-		"@nuxt/ui",
-		"nuxt-auth-utils",
-		"@vueuse/nuxt",
-		"@nuxtjs/sitemap",
-		"@nuxtjs/robots",
-	],
+  modules: [
+    "@nuxt/eslint",
+    "@nuxt/fonts",
+    "@nuxt/icon",
+    "@nuxt/image",
+    "@nuxt/ui",
+    "nuxt-auth-utils",
+    "@vueuse/nuxt",
+    "@nuxtjs/sitemap",
+    "@nuxtjs/robots",
+  ],
 
-	vite: {
-		plugins: [
-			tailwindcss(),
-		],
-	},
+  vite: {
+    plugins: [
+      tailwindcss(),
+    ],
+  },
 
-	app: {
-		head: {
-			htmlAttrs: {
-				lang: "id",
-			},
-			link: [
-				{
-					rel: "icon",
-					type: "image/png",
-					href: "/logo.png",
-				},
-			],
-		},
-	},
+  app: {
+    head: {
+      htmlAttrs: {
+        lang: "id",
+      },
+      link: [
+        {
+          rel: "icon",
+          type: "image/png",
+          href: "/logo.png",
+        },
+      ],
+    },
+  },
 
-	nitro: {
-		experimental: {
-			websocket: true,
-		},
-		preset: "node_server",
-		imports: {
-			dirs: [
-				"~/utils/*/index.ts",
-			],
-		},
-	},
+  nitro: {
+    experimental: {
+      websocket: true,
+    },
+    preset: "node_server",
+    imports: {
+      dirs: [
+        "~/utils/*/index.ts",
+      ],
+    },
+  },
 
-	experimental: {
-		typedPages: true,
-		asyncContext: true,
-	},
+  experimental: {
+    typedPages: true,
+    asyncContext: true,
+  },
 
-	css: ["~/assets/main.css"],
-	colorMode: {
-		preference: "dark",
-	},
+  css: ["~/assets/main.css"],
+  colorMode: {
+    preference: "dark",
+  },
 
-	typescript: {
-		strict: true,
-		typeCheck: true,
-	},
+  typescript: {
+    strict: true,
+    typeCheck: true,
+  },
 
-	devServer: {
-		port: 3100,
-	},
+  devServer: {
+    port: 3100,
+  },
 
-	site: {
-		indexable: true,
-		url: "https://seamt.fomnn.org",
-		name: "AI-Powered Course Generator - Create AI Courses Instantly",
-	},
-	robots: {
-		blockNonSeoBots: true,
-	},
+  site: {
+    indexable: true,
+    url: "https://seamt.fomnn.org",
+    name: "AI-Powered Course Generator - Create AI Courses Instantly",
+  },
+  robots: {
+    blockNonSeoBots: true,
+  },
 });

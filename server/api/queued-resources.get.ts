@@ -1,48 +1,48 @@
 import db from "../db";
 
 export default defineEventHandler(async (event) => {
-	const session = await requireUserSession(event);
+  const session = await requireUserSession(event);
 
-	const coursesAvailability = await db.query.courseAvailabilityTable.findMany({
-		where: {
-			OR: [
-				{
-					status: "in_progress",
-				},
-				{
-					status: "generated",
-					createdAt: {
-						gte: new Date(Date.now() - 1000 * 60 * 60 * 24),
-					},
-				},
-			],
-			userId: session.user.id,
-		},
-	});
+  const coursesAvailability = await db.query.courseAvailabilityTable.findMany({
+    where: {
+      OR: [
+        {
+          status: "in_progress",
+        },
+        {
+          status: "generated",
+          createdAt: {
+            gte: new Date(Date.now() - 1000 * 60 * 60 * 24),
+          },
+        },
+      ],
+      userId: session.user.id,
+    },
+  });
 
-	const cheatsheetsAvailability = await db.query.cheatsheetAvailabilityTable.findMany({
-		where: {
-			OR: [
-				{
-					status: "in_progress",
-				},
-				{
-					status: "generated",
-					createdAt: {
-						gte: new Date(Date.now() - 1000 * 60 * 60 * 24),
-					},
-				},
-			],
-			userId: session.user.id,
-		},
-	});
+  const cheatsheetsAvailability = await db.query.cheatsheetAvailabilityTable.findMany({
+    where: {
+      OR: [
+        {
+          status: "in_progress",
+        },
+        {
+          status: "generated",
+          createdAt: {
+            gte: new Date(Date.now() - 1000 * 60 * 60 * 24),
+          },
+        },
+      ],
+      userId: session.user.id,
+    },
+  });
 
-	const resourcesAvailability = [...coursesAvailability, ...cheatsheetsAvailability].sort((a, b) => {
-		if (!a.createdAt || !b.createdAt) {
-			return 0;
-		}
-		return b.createdAt.getTime() - a.createdAt.getTime();
-	});
+  const resourcesAvailability = [...coursesAvailability, ...cheatsheetsAvailability].sort((a, b) => {
+    if (!a.createdAt || !b.createdAt) {
+      return 0;
+    }
+    return b.createdAt.getTime() - a.createdAt.getTime();
+  });
 
-	return resourcesAvailability;
+  return resourcesAvailability;
 });

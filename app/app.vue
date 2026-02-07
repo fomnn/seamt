@@ -1,10 +1,10 @@
 <template>
-	<div>
-		<NuxtLoadingIndicator />
-		<UApp>
-			<NuxtLayout>
-				<NuxtPage />
-			</NuxtLayout>
-		</UApp>
-	</div>
+  <div>
+    <NuxtLoadingIndicator />
+    <UApp>
+      <NuxtLayout>
+        <NuxtPage />
+      </NuxtLayout>
+    </UApp>
+  </div>
 </template>

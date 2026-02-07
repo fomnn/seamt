@@ -4,39 +4,39 @@ import { CONCURRENT_JOBS } from "../constants/queue";
 import { processCourseCreation } from "../utils/ai";
 
 interface ResourceCreationJobData {
-	type: "course" | "cheatsheet";
-	topic: string;
-	userId: string;
-	resourceId: string;
+  type: "course" | "cheatsheet";
+  topic: string;
+  userId: string;
+  resourceId: string;
 }
 
 const resourceCreationQueue = new Queue<ResourceCreationJobData>("resource-creation", {
-	redis: {
-		host: "127.0.0.1",
-		port: 6380,
-	},
+  redis: {
+    host: "127.0.0.1",
+    port: 6380,
+  },
 });
 
 resourceCreationQueue.process(CONCURRENT_JOBS, async ({ data }) => {
-	logger.start("Processing job");
-	const transformedData: CreateCourseInput = {
-		courseId: data.resourceId,
-		topic: data.topic,
-		userId: data.userId,
-	};
+  logger.start("Processing job");
+  const transformedData: CreateCourseInput = {
+    courseId: data.resourceId,
+    topic: data.topic,
+    userId: data.userId,
+  };
 
-	await processCourseCreation(transformedData);
-	logger.success("Job processed successfully");
+  await processCourseCreation(transformedData);
+  logger.success("Job processed successfully");
 });
 
 resourceCreationQueue.on("job progress", (jobId, progress) => {
-	logger.info(`Job ${jobId} is ${progress}% done`);
+  logger.info(`Job ${jobId} is ${progress}% done`);
 });
 
 resourceCreationQueue.on("job succeeded", (jobId) => {
-	logger.info(`Job ${jobId} succeeded`);
+  logger.info(`Job ${jobId} succeeded`);
 });
 
 export async function createResourceCreationJob(data: ResourceCreationJobData) {
-	await resourceCreationQueue.createJob(data).save();
+  await resourceCreationQueue.createJob(data).save();
 }

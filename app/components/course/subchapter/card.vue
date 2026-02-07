@@ -1,19 +1,19 @@
 <script lang="ts" setup>
 const { content, title } = defineProps<{
-	id: string;
-	title: string;
-	chapterId: string;
-	content: string;
+  id: string;
+  title: string;
+  chapterId: string;
+  content: string;
 }>();
 </script>
 
 <template>
-	<article class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
-		<h2 class="text-xl font-semibold text-white mb-4">
-			{{ title }}
-		</h2>
-		<div id="content-container" v-html="content" />
-	</article>
+  <article class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
+    <h2 class="text-xl font-semibold text-white mb-4">
+      {{ title }}
+    </h2>
+    <div id="content-container" v-html="content" />
+  </article>
 </template>
 
 <style lang="scss">

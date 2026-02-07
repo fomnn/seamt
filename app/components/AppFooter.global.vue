@@ -3,40 +3,40 @@ import type { NavigationMenuItem } from "@nuxt/ui";
 
 const route = useRoute();
 const items = computed<NavigationMenuItem[]>(() => [
-	{
-		label: "Home",
-		to: "/",
-		active: route.name === "index",
-	},
-	{
-		label: "Courses",
-		to: "/resources/public",
-		active: route.name === "resources-public",
-	},
-	{
-		label: "Create",
-		to: "/generate",
-		active: route.name === "generate",
-	},
-	// {
-	// 	label: "About",
-	// 	to: "/about",
-	// 	active: route.name === "about",
-	// },
+  {
+    label: "Home",
+    to: "/",
+    active: route.name === "index",
+  },
+  {
+    label: "Courses",
+    to: "/resources/public",
+    active: route.name === "resources-public",
+  },
+  {
+    label: "Create",
+    to: "/generate",
+    active: route.name === "generate",
+  },
+  // {
+  // 	label: "About",
+  // 	to: "/about",
+  // 	active: route.name === "about",
+  // },
 ]);
 </script>
 
 <template>
-	<UFooter>
-		<template #left>
-			<p class="text-muted text-sm">
-				Copyright © {{ new Date().getFullYear() }}
-			</p>
-		</template>
+  <UFooter>
+    <template #left>
+      <p class="text-muted text-sm">
+        Copyright © {{ new Date().getFullYear() }}
+      </p>
+    </template>
 
-		<UNavigationMenu :items="items" variant="link" />
+    <UNavigationMenu :items="items" variant="link" />
 
-		<!-- <template #right>
+    <!-- <template #right>
 			<UButton
 				aria-label="Discord"
 				color="neutral"
@@ -62,5 +62,5 @@ const items = computed<NavigationMenuItem[]>(() => [
 				variant="ghost"
 			/>
 		</template> -->
-	</UFooter>
+  </UFooter>
 </template>

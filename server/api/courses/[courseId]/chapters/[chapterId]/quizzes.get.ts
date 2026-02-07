@@ -3,26 +3,26 @@ import z from "zod";
 import db from "~~/server/db";
 
 const CourseChapterQuizzesParamsSchema = z.object({
-	courseId: z.string(),
-	chapterId: z.string(),
+  courseId: z.string(),
+  chapterId: z.string(),
 });
 
 export default defineCachedEventHandler(async (event) => {
-	const { chapterId } = await getValidatedRouterParams(event, CourseChapterQuizzesParamsSchema.parse);
+  const { chapterId } = await getValidatedRouterParams(event, CourseChapterQuizzesParamsSchema.parse);
 
-	const quizzes = await db.query.courseQuizzesTable.findMany({
-		where: {
-			chapterId,
-		},
-	});
+  const quizzes = await db.query.courseQuizzesTable.findMany({
+    where: {
+      chapterId,
+    },
+  });
 
-	return quizzes;
+  return quizzes;
 }, {
-	name: "courseChapterQuizzes",
-	getKey: (event: H3Event<EventHandlerRequest>) => {
-		const chapterId = getRouterParam(event, "chapterId")!;
-		return chapterId;
-	},
-	maxAge: 60 * 60 * 24 * 30, // 30 days
-	swr: false,
+  name: "courseChapterQuizzes",
+  getKey: (event: H3Event<EventHandlerRequest>) => {
+    const chapterId = getRouterParam(event, "chapterId")!;
+    return chapterId;
+  },
+  maxAge: 60 * 60 * 24 * 30, // 30 days
+  swr: false,
 });
