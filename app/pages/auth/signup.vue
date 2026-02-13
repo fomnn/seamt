@@ -13,6 +13,7 @@ const fields: AuthFormField[] = [
     label: "Name",
     placeholder: "Enter your name",
     required: true,
+    defaultValue: "asep",
   },
   {
     name: "email",
@@ -20,6 +21,7 @@ const fields: AuthFormField[] = [
     label: "Email",
     placeholder: "Enter your email",
     required: true,
+    defaultValue: "asep@example.com",
   },
   {
     name: "password",
@@ -27,11 +29,13 @@ const fields: AuthFormField[] = [
     type: "password",
     placeholder: "Enter your password",
     required: true,
+    defaultValue: "qwert123",
   },
   {
     name: "agree",
     label: "I agree to the terms and conditions",
     type: "checkbox",
+    defaultValue: true,
   },
 ];
 

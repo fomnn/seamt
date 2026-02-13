@@ -10,10 +10,12 @@ interface ResourceCreationJobData {
   resourceId: string;
 }
 
+const runtimeConfig = useRuntimeConfig();
+
 const resourceCreationQueue = new Queue<ResourceCreationJobData>("resource-creation", {
   redis: {
-    host: "127.0.0.1",
-    port: 6380,
+    host: runtimeConfig.redisHost,
+    port: runtimeConfig.redisPort,
   },
 });
 

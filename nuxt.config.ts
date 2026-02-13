@@ -16,12 +16,12 @@ export default defineNuxtConfig({
     "@nuxtjs/robots",
   ],
 
-  vite: {
-    plugins: [
-      tailwindcss(),
-    ],
+  runtimeConfig: {
+    databaseUrl: "",
+    deepseekApiKey: "",
+    redisHost: "127.0.0.1",
+    redisPort: 6380,
   },
-
   app: {
     head: {
       htmlAttrs: {
@@ -35,6 +35,12 @@ export default defineNuxtConfig({
         },
       ],
     },
+  },
+
+  vite: {
+    plugins: [
+      tailwindcss(),
+    ],
   },
 
   nitro: {

@@ -21,7 +21,7 @@ const fields: AuthFormField[] = [
     type: "password",
     placeholder: "Enter your password",
     required: true,
-    defaultValue: "asepasep",
+    defaultValue: "qwert123",
   },
 ];
 

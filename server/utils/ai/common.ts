@@ -4,7 +4,9 @@ import { AISDKError, generateText, Output } from "ai";
 import { DrizzleError, DrizzleQueryError } from "drizzle-orm";
 import { z } from "zod";
 
-const deepseek = createDeepSeek({ apiKey: process.env.DEEPSEEK_API_KEY });
+const runtimeConfig = useRuntimeConfig();
+
+const deepseek = createDeepSeek({ apiKey: runtimeConfig.deepseekApiKey });
 
 export async function generateAI<T extends z.ZodObject | z.ZodArray>({
   objectSchema,
