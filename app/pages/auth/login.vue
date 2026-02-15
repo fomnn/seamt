@@ -25,7 +25,7 @@ const fields: AuthFormField[] = [
   },
 ]
 
-const { fetch: fetchUserSession } = useUserSession()
+const { fetch: fetchUserSession, loggedIn, user } = useUserSession()
 const route = useRoute()
 const toast = useToast()
 
@@ -42,6 +42,8 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
     })
     isLoading.value = false
     await fetchUserSession()
+    console.log("is login success: ", loggedIn.value)
+    console.log("user: ", user.value)
     toast.add({
       title: "Berhasil Login",
       color: "success",
