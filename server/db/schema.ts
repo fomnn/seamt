@@ -38,7 +38,8 @@ export const courseChaptersTable = pgTable("course_chapters_table", {
   order: integer("order").notNull(),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  estimatedTimeReading: integer("estimated_time_reading"), // in minutes
+  // in minutes
+  estimatedTimeReading: integer("estimated_time_reading"),
   ...timestamps,
 })
 
@@ -71,7 +72,7 @@ export const courseAvailabilityTable = pgTable("course_availability_table", {
   userId: uuid("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
-  courseId: uuid("course_id").notNull(), // .references(() => coursesTable.id, { onDelete: "cascade" }),
+  courseId: uuid("course_id").notNull(),
   ...timestamps,
 })
 
@@ -131,6 +132,7 @@ export const relations = defineRelations(
     cheatsheetSectionEntriesTable,
     cheatsheetAvailabilityTable,
   },
+  // oxlint-disable-next-line max-lines-per-function
   (r) => ({
     usersTable: {
       courses: r.many.coursesTable({

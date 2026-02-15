@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
     },
   })
 
-  const resourcesAvailability = [...coursesAvailability, ...cheatsheetsAvailability].sort(
+  const resourcesAvailability = [...coursesAvailability, ...cheatsheetsAvailability].toSorted(
     (a, b) => {
       if (!a.createdAt || !b.createdAt) {
         return 0

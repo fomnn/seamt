@@ -105,8 +105,8 @@ CRITICAL REQUIREMENTS for the "content" field:
   - **Code**: Use triple backticks for code blocks with language specification
   - **Math**: Use LaTeX syntax with double dollar signs for display math ($$...$$) or single dollar signs for inline math ($...$)
   - **Text Formatting**:
-    - *Italic*: \*text\* or _text_
-    - **Bold**: \*\*text\*\* or __text__
+    - *Italic*: *text* or _text_
+    - **Bold**: **text** or __text__
     - Lists: Use - or * for unordered lists, numbers for ordered lists
     - Headers: Use #, ##, ###, etc.
   - **Special Characters**: Escape as needed for JSON
