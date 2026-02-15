@@ -21,6 +21,20 @@ services:
       queue:
         condition: service_started
 
+  caddy:
+    image: caddy:latest
+    container_name: seamt_proxy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
   db:
     image: postgres:16-alpine
     container_name: seamt_postgres
@@ -51,3 +65,5 @@ services:
 volumes:
   seamt_db_data:
   seamt_redis_data:
+  caddy_data:
+  caddy_config:
