@@ -1,31 +1,31 @@
-import { DrizzleQueryError } from "drizzle-orm";
-import db from "~~/server/db";
-import { LoginBodySchema } from "~~/shared/validations/auth";
+import { DrizzleQueryError } from "drizzle-orm"
+import db from "~~/server/db"
+import { LoginBodySchema } from "~~/shared/validations/auth"
 
 export default defineEventHandler(async (event) => {
-  const { email, password } = await readValidatedBody(event, LoginBodySchema.parse);
+  const { email, password } = await readValidatedBody(event, LoginBodySchema.parse)
 
   try {
     const user = await db.query.usersTable.findFirst({
       where: {
         email,
       },
-    });
+    })
 
     if (!user) {
       throw createError({
         statusCode: 400,
         statusMessage: "Invalid credentials",
-      });
+      })
     }
 
-    const isPasswordValid = await verifyPassword(user.password, password);
+    const isPasswordValid = await verifyPassword(user.password, password)
 
     if (!isPasswordValid) {
       throw createError({
         statusCode: 400,
         statusMessage: "Invalid credentials",
-      });
+      })
     }
 
     await setUserSession(event, {
@@ -34,17 +34,16 @@ export default defineEventHandler(async (event) => {
         email: user.email,
         name: user.name,
       },
-    });
+    })
 
-    return user;
-  }
-  catch (error) {
+    return user
+  } catch (error) {
     if (error instanceof DrizzleQueryError) {
       throw createError({
         statusCode: 500,
         statusMessage: error.message,
-      });
+      })
     }
-    throw error;
+    throw error
   }
-});
+})

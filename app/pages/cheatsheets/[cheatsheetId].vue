@@ -1,15 +1,11 @@
 <script lang="ts" setup>
-const route = useRoute("cheatsheets-cheatsheetId");
-const { data } = await useFetch(`/api/cheatsheets/${route.params.cheatsheetId}`);
+const route = useRoute("cheatsheets-cheatsheetId")
+const { data } = await useFetch(`/api/cheatsheets/${route.params.cheatsheetId}`)
 </script>
 
 <template>
   <UContainer>
-    <UPageHeader
-      :description="data?.description"
-      headline="Cheatsheet"
-      :title="data?.title"
-    />
+    <UPageHeader :description="data?.description" headline="Cheatsheet" :title="data?.title" />
     <UPageColumns class="mt-10">
       <div
         v-for="section in data?.sections"
@@ -26,10 +22,7 @@ const { data } = await useFetch(`/api/cheatsheets/${route.params.cheatsheetId}`)
         </div>
         <USeparator />
         <div class="space-y-4">
-          <div
-            v-for="entry in section.entries"
-            :key="entry.id"
-          >
+          <div v-for="entry in section.entries" :key="entry.id">
             <h3 class="text-sm font-semibold mb-2.5">
               {{ entry.title }}
             </h3>

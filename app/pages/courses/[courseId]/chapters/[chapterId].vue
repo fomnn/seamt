@@ -1,18 +1,24 @@
 <script lang="ts" setup>
-const route = useRoute("courses-courseId-chapters-chapterId");
+const route = useRoute("courses-courseId-chapters-chapterId")
 
-const { data: chapter } = await useFetch(`/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`);
-const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters`);
-const { data: subChapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/subchapters`);
+const { data: chapter } = await useFetch(
+  `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`,
+)
+const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters`)
+const { data: subChapters } = await useFetch(
+  `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/subchapters`,
+)
 
-const totalChapters = chapters.value?.length;
-const currentChapterOrder = chapter.value?.order;
-const previousChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder - 2]?.id : undefined;
-const nextChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder]?.id : undefined;
+const totalChapters = chapters.value?.length
+const currentChapterOrder = chapter.value?.order
+const previousChapterId = currentChapterOrder
+  ? chapters.value?.[currentChapterOrder - 2]?.id
+  : undefined
+const nextChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder]?.id : undefined
 
 definePageMeta({
   layout: "detail-course",
-});
+})
 
 useSeoMeta({
   title: `${chapter?.value?.title ?? "Chapter"} | Seamt`,
@@ -22,7 +28,7 @@ useSeoMeta({
   ogTitle: "Seamt - AI-powered Learning Platform",
   ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
   ogImage: "https://seamt.fomnn.org/illustration.png",
-});
+})
 </script>
 
 <template>
@@ -53,8 +59,13 @@ useSeoMeta({
 
         <CourseSubchapterQuiz />
 
-        <footer class="flex w-full flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <div v-if="currentChapterOrder && totalChapters" class="flex w-full justify-between items-center gap-3 text-xs text-slate-300">
+        <footer
+          class="flex w-full flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div
+            v-if="currentChapterOrder && totalChapters"
+            class="flex w-full justify-between items-center gap-3 text-xs text-slate-300"
+          >
             <NuxtLink
               v-if="currentChapterOrder > 1"
               class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"

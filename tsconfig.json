@@ -18,9 +18,5 @@
   ],
   // https://nuxt.com/docs/guide/concepts/typescript
   "files": [],
-  "exclude": [
-    "node_modules",
-    "dist",
-    ".output"
-  ]
+  "exclude": ["node_modules", "dist", ".output"]
 }

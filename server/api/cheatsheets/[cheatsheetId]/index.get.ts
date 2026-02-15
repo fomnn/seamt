@@ -1,38 +1,45 @@
-import type { EventHandlerRequest, H3Event } from "h3";
-import z from "zod";
-import db from "~~/server/db";
+import type { EventHandlerRequest, H3Event } from "h3"
+
+import z from "zod"
+import db from "~~/server/db"
 
 const DetailCheatsheetParamsSchema = z.object({
   cheatsheetId: z.string(),
-});
+})
 
-export default defineCachedEventHandler(async (event) => {
-  const { cheatsheetId } = await getValidatedRouterParams(event, DetailCheatsheetParamsSchema.parse);
+export default defineCachedEventHandler(
+  async (event) => {
+    const { cheatsheetId } = await getValidatedRouterParams(
+      event,
+      DetailCheatsheetParamsSchema.parse,
+    )
 
-  const cheatsheet = await db.query.cheatsheetsTable.findFirst({
-    where: {
-      id: cheatsheetId,
-    },
-    with: {
-      sections: {
-        with: {
-          entries: true,
+    const cheatsheet = await db.query.cheatsheetsTable.findFirst({
+      where: {
+        id: cheatsheetId,
+      },
+      with: {
+        sections: {
+          with: {
+            entries: true,
+          },
         },
       },
-    },
-  });
+    })
 
-  if (!cheatsheet) {
-    throw createError({ statusCode: 404, statusMessage: "Cheatsheet not found" });
-  }
+    if (!cheatsheet) {
+      throw createError({ statusCode: 404, statusMessage: "Cheatsheet not found" })
+    }
 
-  return cheatsheet;
-}, {
-  name: "cheatsheet",
-  getKey: (event: H3Event<EventHandlerRequest>) => {
-    const cheatsheetId = getRouterParam(event, "cheatsheetId")!;
-    return cheatsheetId;
+    return cheatsheet
   },
-  maxAge: 60 * 60 * 24 * 30, // 30 days
-  swr: false,
-});
+  {
+    name: "cheatsheet",
+    getKey: (event: H3Event<EventHandlerRequest>) => {
+      const cheatsheetId = getRouterParam(event, "cheatsheetId")!
+      return cheatsheetId
+    },
+    maxAge: 60 * 60 * 24 * 30, // 30 days
+    swr: false,
+  },
+)

@@ -1,42 +1,45 @@
 <script lang="ts" setup>
-import type { z } from "zod";
-import type { GenerationBodySchema } from "~~/shared/validations/course-creation";
+import type { z } from "zod"
+import type { GenerationBodySchema } from "~~/shared/validations/course-creation"
 
-const { loggedIn } = useUserSession();
-const toast = useToast();
-const formGenerateRef = useTemplateRef("formGenerateRef");
+const { loggedIn } = useUserSession()
+const toast = useToast()
+const formGenerateRef = useTemplateRef("formGenerateRef")
 
-const topic = ref("ts generics");
+const topic = ref("ts generics")
 
-const isLoading = ref(false);
-let generationType: GenerationType;
+const isLoading = ref(false)
+let generationType: GenerationType
 
 function submitGenerateCourseButtonClicked(type: GenerationType) {
-  generationType = type;
-  formGenerateRef.value?.submit();
+  generationType = type
+  formGenerateRef.value?.submit()
 }
 
 async function generateCourse() {
-  isLoading.value = true;
+  isLoading.value = true
 
   const body: z.infer<typeof GenerationBodySchema> = {
     topic: topic.value,
     type: generationType,
-  };
+  }
 
   await $fetch("/api/generate", {
     method: "POST",
     body,
     onResponse: () => {
-      isLoading.value = false;
+      isLoading.value = false
     },
-  });
+  })
 
   toast.add({
     title: generationType === "course" ? "Generating course" : "Generating cheatsheet",
-    description: generationType === "course" ? "Please wait while we generate your course" : "Please wait while we generate your cheatsheet",
+    description:
+      generationType === "course"
+        ? "Please wait while we generate your course"
+        : "Please wait while we generate your cheatsheet",
     color: "info",
-  });
+  })
 }
 
 useSeoMeta({
@@ -47,7 +50,7 @@ useSeoMeta({
   ogTitle: "Seamt - AI-powered Learning Platform",
   ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
   ogImage: "https://seamt.fomnn.org/illustration.png",
-});
+})
 </script>
 
 <template>
@@ -81,15 +84,10 @@ useSeoMeta({
     />
     <UCard>
       <template #header>
-        <h1 class="text-xl">
-          Generate Course or Cheatsheet
-        </h1>
+        <h1 class="text-xl">Generate Course or Cheatsheet</h1>
       </template>
       <UForm ref="formGenerateRef" @submit.prevent="generateCourse">
-        <UFormField
-          description="Write the topic of the course"
-          label="Topic"
-        >
+        <UFormField description="Write the topic of the course" label="Topic">
           <UInput
             id="topic"
             v-model="topic"

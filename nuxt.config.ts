@@ -1,4 +1,4 @@
-import tailwindcss from "@tailwindcss/vite";
+import tailwindcss from "@tailwindcss/vite"
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-10-20",
@@ -37,9 +37,7 @@ export default defineNuxtConfig({
   },
 
   vite: {
-    plugins: [
-      tailwindcss(),
-    ],
+    plugins: [tailwindcss()],
   },
 
   nitro: {
@@ -48,9 +46,7 @@ export default defineNuxtConfig({
     },
     preset: "node_server",
     imports: {
-      dirs: [
-        "~/utils/*/index.ts",
-      ],
+      dirs: ["~/utils/*/index.ts"],
     },
   },
 
@@ -81,4 +77,4 @@ export default defineNuxtConfig({
   robots: {
     blockNonSeoBots: true,
   },
-});
+})

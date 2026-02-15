@@ -1,6 +1,4 @@
-<script lang="ts" setup>
-
-</script>
+<script lang="ts" setup></script>
 
 <template>
   <div class="bg-slate-950 text-slate-100 overflow-x-hidden h-dvh">

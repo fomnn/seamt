@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { NavigationMenuItem } from "@nuxt/ui";
+import type { NavigationMenuItem } from "@nuxt/ui"
 
-const { loggedIn, clear } = useUserSession();
-const route = useRoute();
+const { loggedIn, clear } = useUserSession()
+const route = useRoute()
 
-const isOpenMenu = ref(false);
+const isOpenMenu = ref(false)
 
 const items = computed<NavigationMenuItem[]>(() => [
   {
@@ -27,11 +27,11 @@ const items = computed<NavigationMenuItem[]>(() => [
   // 	to: "/about",
   // 	active: route.name === "about",
   // },
-]);
+])
 
 async function logout() {
-  await clear();
-  await navigateTo("/auth/login");
+  await clear()
+  await navigateTo("/auth/login")
 }
 </script>
 
@@ -40,49 +40,24 @@ async function logout() {
     <UNavigationMenu :items="items" />
 
     <template #body>
-      <UNavigationMenu
-        class="-mx-2.5"
-        :items="items"
-        orientation="vertical"
-      />
+      <UNavigationMenu class="-mx-2.5" :items="items" orientation="vertical" />
     </template>
 
     <template #right>
       <template v-if="!loggedIn">
-        <UButton
-          to="/auth/login"
-          variant="link"
-        >
-          Masuk
-        </UButton>
-        <UButton to="/auth/signup">
-          Daftar
-        </UButton>
+        <UButton to="/auth/login" variant="link"> Masuk </UButton>
+        <UButton to="/auth/signup"> Daftar </UButton>
       </template>
       <template v-else>
         <UPopover v-model:open="isOpenMenu">
-          <UButton
-            variant="ghost"
-          >
+          <UButton variant="ghost">
             <Icon class="text-2xl" name="lucide:circle-user" />
           </UButton>
           <template #content>
             <div class="p-4 flex flex-col gap-1 min-w-42" @click="isOpenMenu = false">
-              <UButton
-                to="/resources/mine"
-                variant="ghost"
-              >
-                Your Courses or Cheatsheets
-              </UButton>
-              <UButton
-                to="/resources/queued"
-                variant="ghost"
-              >
-                Queued Resources
-              </UButton>
-              <UButton variant="ghost" @click="logout">
-                Logout
-              </UButton>
+              <UButton to="/resources/mine" variant="ghost"> Your Courses or Cheatsheets </UButton>
+              <UButton to="/resources/queued" variant="ghost"> Queued Resources </UButton>
+              <UButton variant="ghost" @click="logout"> Logout </UButton>
             </div>
           </template>
         </UPopover>

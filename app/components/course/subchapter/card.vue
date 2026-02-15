@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 const { content, title } = defineProps<{
-  id: string;
-  title: string;
-  chapterId: string;
-  content: string;
-}>();
+  id: string
+  title: string
+  chapterId: string
+  content: string
+}>()
 </script>
 
 <template>
@@ -18,14 +18,14 @@ const { content, title } = defineProps<{
 
 <style lang="scss">
 #content-container {
-	h1 {
-		font-size: 1.5rem;
-		line-height: 1.2;
-		font-weight: 700;
-		margin-bottom: 1rem;
-	}
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
 
- h2 {
+  h2 {
     font-size: 1.25rem;
     line-height: 1.75rem;
     font-weight: 600;
@@ -81,14 +81,14 @@ const { content, title } = defineProps<{
     overflow-x: auto;
 
     code {
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
       font-size: 0.95em;
       background: rgba(28, 38, 61, 0.85);
     }
   }
 
   code {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: "JetBrains Mono", "Fira Code", monospace;
     padding: 0.1rem 0.35rem;
     border-radius: 0.35rem;
     background: rgba(28, 40, 92, 0.7);

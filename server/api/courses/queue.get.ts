@@ -1,10 +1,9 @@
-import db from "~~/server/db";
+import db from "~~/server/db"
 
 export default defineEventHandler(async (event) => {
-  const session = await requireUserSession(event);
+  const session = await requireUserSession(event)
 
   const coursesAvailability = await db.query.courseAvailabilityTable.findMany({
-
     where: {
       userId: session.user.id,
       OR: [
@@ -19,7 +18,7 @@ export default defineEventHandler(async (event) => {
         },
       ],
     },
-  });
+  })
 
-  return coursesAvailability;
-});
+  return coursesAvailability
+})

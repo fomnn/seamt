@@ -1,15 +1,17 @@
 <script lang="ts" setup>
-import type { NotAnEmptyString } from "~/types/NotAnEmptyString";
+import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 
-const route = useRoute("courses-courseId-chapters-chapterId");
+const route = useRoute("courses-courseId-chapters-chapterId")
 
-const { data: course } = await useFetch(`/api/courses/${route.params.courseId as NotAnEmptyString}`);
-const { data: chapter } = await useFetch(`/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`);
-const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters`);
+const { data: course } = await useFetch(`/api/courses/${route.params.courseId as NotAnEmptyString}`)
+const { data: chapter } = await useFetch(
+  `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`,
+)
+const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters`)
 
-const totalChapters = chapters.value?.length;
-const currentChapterOrder = chapter.value?.order;
-const progressPercent = computed(() => 55);
+const totalChapters = chapters.value?.length
+const currentChapterOrder = chapter.value?.order
+const progressPercent = computed(() => 55)
 </script>
 
 <template>
@@ -44,20 +46,21 @@ const progressPercent = computed(() => 55);
           Navigasi bab
         </p>
         <ul class="flex flex-col gap-2">
-          <li
-            v-for="(chapterData, index) in chapters"
-            :key="chapterData.id"
-          >
+          <li v-for="(chapterData, index) in chapters" :key="chapterData.id">
             <NuxtLink
               class="flex w-full items-center justify-between rounded-2xl border border-white/10 px-4 py-3 text-left text-xs font-semibold transition hover:border-white/20 hover:bg-white/10"
               :class="{
-                'border-white/40 bg-white/20 text-white': (index + 1) === currentChapterOrder,
+                'border-white/40 bg-white/20 text-white': index + 1 === currentChapterOrder,
               }"
               :to="`/courses/${route.params.courseId}/chapters/${chapterData.id}`"
             >
               <span class="flex flex-col gap-1">
                 <span>Bab {{ chapterData.order }}</span>
-                <span class="text-[10px] font-normal text-slate-300" :class="{ 'text-white/90': index === currentChapterOrder }">{{ chapterData.title }}</span>
+                <span
+                  class="text-[10px] font-normal text-slate-300"
+                  :class="{ 'text-white/90': index === currentChapterOrder }"
+                  >{{ chapterData.title }}</span
+                >
               </span>
               <!-- <span v-if="chapter.status === 'completed'">✔️</span>
 									<span v-else-if="chapter.status === 'in-progress'">🟡</span>

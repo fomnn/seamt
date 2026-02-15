@@ -27,7 +27,7 @@ Requirements:
 }
 </your_output>
 </example>
-`;
+`
 
 export const generateCheatsheetSectionsPrompt = `
 <task>
@@ -81,7 +81,7 @@ Requirements:
 ]
 </your_output>
 </example>
-`;
+`
 
 export const generateCheatsheetSectionEntriesPrompt = `
 <task>
@@ -170,4 +170,4 @@ Other requirements:
 </your_output>
 </example>
 </examples>
-`;
+`

@@ -1,26 +1,30 @@
 <script lang="ts" setup>
-import type { PageCardProps } from "@nuxt/ui";
+import type { PageCardProps } from "@nuxt/ui"
 
-type ResourceType = "courses" | "cheatsheets";
+type ResourceType = "courses" | "cheatsheets"
 
-const resourceType = useRouteQuery<ResourceType>("type", "courses");
+const resourceType = useRouteQuery<ResourceType>("type", "courses")
 
-const { data: courses } = await useFetch("/api/courses");
+const { data: courses } = await useFetch("/api/courses")
 const { data: cheatsheets } = await useFetch("/api/cheatsheets", {
   lazy: true,
-});
+})
 
-const coursesGrids = computed(() => courses.value?.map<PageCardProps>(course => ({
-  title: course.topic,
-  description: course.description,
-  to: `/courses/${course.id}/overview`,
-})));
+const coursesGrids = computed(() =>
+  courses.value?.map<PageCardProps>((course) => ({
+    title: course.topic,
+    description: course.description,
+    to: `/courses/${course.id}/overview`,
+  })),
+)
 
-const cheatsheetsGrids = computed(() => cheatsheets.value?.map<PageCardProps>(cheatsheet => ({
-  title: cheatsheet.title,
-  description: cheatsheet.description,
-  to: `/cheatsheets/${cheatsheet.id}`,
-})));
+const cheatsheetsGrids = computed(() =>
+  cheatsheets.value?.map<PageCardProps>((cheatsheet) => ({
+    title: cheatsheet.title,
+    description: cheatsheet.description,
+    to: `/cheatsheets/${cheatsheet.id}`,
+  })),
+)
 
 useSeoMeta({
   title: "Public Resources | Seamt",
@@ -30,7 +34,7 @@ useSeoMeta({
   ogTitle: "Seamt - AI-powered Learning Platform",
   ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
   ogImage: "https://seamt.fomnn.org/illustration.png",
-});
+})
 </script>
 
 <template>
@@ -53,7 +57,7 @@ useSeoMeta({
           class="hidden"
           type="radio"
           value="courses"
-        >
+        />
         Course
       </UButton>
       <UButton
@@ -67,7 +71,7 @@ useSeoMeta({
           class="hidden"
           type="radio"
           value="cheatsheets"
-        >
+        />
         Cheatsheet
       </UButton>
     </div>
@@ -120,10 +124,7 @@ useSeoMeta({
     </template>
 
     <section class="flex flex-col items-center gap-4 text-center">
-      <UButton
-        to="/auth/signup"
-        variant="outline"
-      >
+      <UButton to="/auth/signup" variant="outline">
         Butuh akun? Daftar gratis
         <span aria-hidden="true">→</span>
       </UButton>

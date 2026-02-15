@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import type { ButtonProps, PageCardProps } from "@nuxt/ui";
+import type { ButtonProps, PageCardProps } from "@nuxt/ui"
 
 const features: PageCardProps[] = [
   {
     title: "AI-Crafted Lessons",
-    description: "Materi dikurasi otomatis dan diperbarui dengan insight terbaru dari model AI kami.",
+    description:
+      "Materi dikurasi otomatis dan diperbarui dengan insight terbaru dari model AI kami.",
   },
   {
     title: "Interactive Practice",
@@ -14,7 +15,7 @@ const features: PageCardProps[] = [
     title: "Progress Tracking",
     description: "Pantau perjalanan belajar kamu dengan visualisasi capaian yang intuitif.",
   },
-];
+]
 
 const heroLinks: ButtonProps[] = [
   {
@@ -28,7 +29,7 @@ const heroLinks: ButtonProps[] = [
     variant: "subtle",
     trailingIcon: "i-lucide-arrow-right",
   },
-];
+]
 
 const ctaLinks: ButtonProps[] = [
   {
@@ -42,7 +43,7 @@ const ctaLinks: ButtonProps[] = [
     variant: "subtle",
     trailingIcon: "i-lucide-arrow-right",
   },
-];
+]
 
 useSeoMeta({
   title: "Seamt - AI-powered Learning Platform",
@@ -52,7 +53,7 @@ useSeoMeta({
   ogTitle: "Seamt - AI-powered Learning Platform",
   ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
   ogImage: "https://seamt.fomnn.org/illustration.png",
-});
+})
 </script>
 
 <template>
@@ -73,11 +74,7 @@ useSeoMeta({
           </p>
         </div>
         <UPageGrid>
-          <UPageCard
-            v-for="(feature, index) in features"
-            :key="index"
-            v-bind="feature"
-          />
+          <UPageCard v-for="(feature, index) in features" :key="index" v-bind="feature" />
         </UPageGrid>
       </section>
       <UPageCTA

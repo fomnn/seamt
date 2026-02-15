@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 const { position = "center" } = defineProps<{
-  position?: "left" | "center" | "right";
-}>();
+  position?: "left" | "center" | "right"
+}>()
 </script>
 
 <template>

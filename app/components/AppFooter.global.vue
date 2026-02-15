@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { NavigationMenuItem } from "@nuxt/ui";
+import type { NavigationMenuItem } from "@nuxt/ui"
 
-const route = useRoute();
+const route = useRoute()
 const items = computed<NavigationMenuItem[]>(() => [
   {
     label: "Home",
@@ -23,15 +23,13 @@ const items = computed<NavigationMenuItem[]>(() => [
   // 	to: "/about",
   // 	active: route.name === "about",
   // },
-]);
+])
 </script>
 
 <template>
   <UFooter>
     <template #left>
-      <p class="text-muted text-sm">
-        Copyright © {{ new Date().getFullYear() }}
-      </p>
+      <p class="text-muted text-sm">Copyright © {{ new Date().getFullYear() }}</p>
     </template>
 
     <UNavigationMenu :items="items" variant="link" />

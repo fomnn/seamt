@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
-import type { LocationQueryValue } from "vue-router";
-import type z from "zod";
-import { LoginBodySchema } from "~~/shared/validations/auth";
+import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui"
+import type { LocationQueryValue } from "vue-router"
+import type z from "zod"
+import { LoginBodySchema } from "~~/shared/validations/auth"
 
-type Schema = z.output<typeof LoginBodySchema>;
+type Schema = z.output<typeof LoginBodySchema>
 
 const fields: AuthFormField[] = [
   {
@@ -23,52 +23,51 @@ const fields: AuthFormField[] = [
     required: true,
     defaultValue: "qwert123",
   },
-];
+]
 
-const { fetch: fetchUserSession } = useUserSession();
-const route = useRoute();
-const toast = useToast();
+const { fetch: fetchUserSession } = useUserSession()
+const route = useRoute()
+const toast = useToast()
 
-const isLoading = ref(false);
-const redirectQuery = route.query.redirect as LocationQueryValue | undefined;
+const isLoading = ref(false)
+const redirectQuery = route.query.redirect as LocationQueryValue | undefined
 
 async function onSubmit({ data }: FormSubmitEvent<Schema>) {
-  isLoading.value = true;
+  isLoading.value = true
 
   try {
     await $fetch("/api/auth/login", {
       method: "POST",
       body: data,
-    });
-    isLoading.value = false;
-    await fetchUserSession();
+    })
+    isLoading.value = false
+    await fetchUserSession()
     toast.add({
       title: "Berhasil Login",
       color: "success",
-    });
-    await navigateTo(redirectQuery ?? "/resources/public");
-  }
-  catch (error) {
-    console.error(error);
+    })
+    await navigateTo(redirectQuery ?? "/resources/public")
+  } catch (error) {
+    console.error(error)
     toast.add({
       title: "Gagal Login",
       color: "warning",
-    });
-  }
-  finally {
-    isLoading.value = false;
+    })
+  } finally {
+    isLoading.value = false
   }
 }
 
 useSeoMeta({
   title: "Login | Seamt",
-  description: "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres.",
+  description:
+    "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres.",
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
   ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
   ogImage: "https://seamt.fomnn.org/illustration.png",
-});
+})
 </script>
 
 <template>

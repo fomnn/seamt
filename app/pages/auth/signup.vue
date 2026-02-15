@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
-import type z from "zod";
-import { ref } from "vue";
-import { SignupBodySchema } from "~~/shared/validations/auth";
+import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui"
+import type z from "zod"
+import { ref } from "vue"
+import { SignupBodySchema } from "~~/shared/validations/auth"
 
-type Schema = z.output<typeof SignupBodySchema>;
+type Schema = z.output<typeof SignupBodySchema>
 
 const fields: AuthFormField[] = [
   {
@@ -37,50 +37,49 @@ const fields: AuthFormField[] = [
     type: "checkbox",
     defaultValue: true,
   },
-];
+]
 
-const toast = useToast();
+const toast = useToast()
 
-const { fetch: fetchUserSession } = useUserSession();
-const isLoading = ref(false);
+const { fetch: fetchUserSession } = useUserSession()
+const isLoading = ref(false)
 
 async function onSubmit({ data }: FormSubmitEvent<Schema>) {
-  isLoading.value = true;
+  isLoading.value = true
 
   try {
     await $fetch("/api/auth/signup", {
       method: "POST",
       body: data,
-    });
+    })
 
-    await fetchUserSession();
+    await fetchUserSession()
     toast.add({
       title: "Berhasil mendaftar",
       color: "success",
-    });
-    await navigateTo("/resources/public");
-  }
-  catch (error) {
-    console.error(error);
+    })
+    await navigateTo("/resources/public")
+  } catch (error) {
+    console.error(error)
     toast.add({
       title: "Gagal mendaftar",
       color: "warning",
-    });
-  }
-  finally {
-    isLoading.value = false;
+    })
+  } finally {
+    isLoading.value = false
   }
 }
 
 useSeoMeta({
   title: "Signup | Seamt",
-  description: "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI.",
+  description:
+    "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI.",
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
   ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
   ogImage: "https://seamt.fomnn.org/illustration.png",
-});
+})
 </script>
 
 <template>

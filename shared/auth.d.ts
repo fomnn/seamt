@@ -1,16 +1,16 @@
 declare module "#auth-utils" {
   interface User {
-    id: string;
-    email: string;
-    name: string;
+    id: string
+    email: string
+    name: string
   }
 
   interface UserSession {
-    user: User;
+    user: User
   }
 
   // interface SecureSessionData {
   // }
 }
 
-export {};
+export {}

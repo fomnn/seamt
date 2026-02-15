@@ -1,6 +1,6 @@
 export default defineNuxtRouteMiddleware(async (to) => {
-  const { loggedIn, fetch } = useUserSession();
-  await fetch();
+  const { loggedIn, fetch } = useUserSession()
+  await fetch()
 
   if (!loggedIn.value) {
     return navigateTo({
@@ -8,6 +8,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
       query: {
         redirect: to.fullPath,
       },
-    });
+    })
   }
-});
+})

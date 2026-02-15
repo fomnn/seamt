@@ -1,1 +1,1 @@
-export type GenerationType = "course" | "cheatsheet";
+export type GenerationType = "course" | "cheatsheet"

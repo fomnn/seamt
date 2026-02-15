@@ -1,12 +1,13 @@
-import type { ModelMessage } from "ai";
-import { createDeepSeek } from "@ai-sdk/deepseek";
-import { AISDKError, generateText, Output } from "ai";
-import { DrizzleError, DrizzleQueryError } from "drizzle-orm";
-import { z } from "zod";
+import type { ModelMessage } from "ai"
 
-const runtimeConfig = useRuntimeConfig();
+import { createDeepSeek } from "@ai-sdk/deepseek"
+import { AISDKError, generateText, Output } from "ai"
+import { DrizzleError, DrizzleQueryError } from "drizzle-orm"
+import { z } from "zod"
 
-const deepseek = createDeepSeek({ apiKey: runtimeConfig.deepseekApiKey });
+const runtimeConfig = useRuntimeConfig()
+
+const deepseek = createDeepSeek({ apiKey: runtimeConfig.deepseekApiKey })
 
 export async function generateAI<T extends z.ZodObject | z.ZodArray>({
   objectSchema,
@@ -15,11 +16,11 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
   previousMessages,
   label,
 }: {
-  objectSchema: T;
-  userMessage: string;
-  systemMessage: string;
-  previousMessages?: ModelMessage[];
-  label?: string;
+  objectSchema: T
+  userMessage: string
+  systemMessage: string
+  previousMessages?: ModelMessage[]
+  label?: string
 }) {
   const messages: ModelMessage[] = [
     ...(previousMessages ?? []),
@@ -31,13 +32,14 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
       role: "user",
       content: userMessage,
     },
-  ];
+  ]
 
-  const outputSchema = objectSchema instanceof z.ZodObject
-    ? Output.object({ schema: objectSchema })
-    : objectSchema instanceof z.ZodArray
-      ? Output.array({ element: objectSchema.unwrap() })
-      : undefined;
+  const outputSchema =
+    objectSchema instanceof z.ZodObject
+      ? Output.object({ schema: objectSchema })
+      : objectSchema instanceof z.ZodArray
+        ? Output.array({ element: objectSchema.unwrap() })
+        : undefined
 
   const { output } = await generateText({
     model: deepseek("deepseek-chat"),
@@ -45,16 +47,15 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
     maxOutputTokens: 8000,
     messages,
     output: outputSchema,
+  })
 
-  });
-
-  const validatedOutput = objectSchema.parse(output);
+  const validatedOutput = objectSchema.parse(output)
 
   if (label) {
-    logger.success(`Generated ${label} for ${userMessage}`);
+    logger.success(`Generated ${label} for ${userMessage}`)
   }
 
-  return [validatedOutput, messages] as [z.infer<typeof objectSchema>, ModelMessage[]];
+  return [validatedOutput, messages] as [z.infer<typeof objectSchema>, ModelMessage[]]
 }
 
 export function handleGenerationProcessingError(error: unknown) {
@@ -65,10 +66,9 @@ export function handleGenerationProcessingError(error: unknown) {
       name: error.name,
       stack: error.stack,
       cause: error.cause,
-    });
-    throw error;
-  }
-  else if (error instanceof DrizzleQueryError) {
+    })
+    throw error
+  } else if (error instanceof DrizzleQueryError) {
     console.log("Drizzle Query Error", {
       message: error.message,
       name: error.name,
@@ -76,17 +76,15 @@ export function handleGenerationProcessingError(error: unknown) {
       query: error.query,
       params: error.params,
       cause: error.cause,
-    });
-  }
-  else if (error instanceof DrizzleError) {
+    })
+  } else if (error instanceof DrizzleError) {
     console.log("Drizzle Error", {
       message: error.message,
       name: error.name,
       stack: error.stack,
-    });
-  }
-  else {
-    console.error("Unknown error", error);
-    throw error;
+    })
+  } else {
+    console.error("Unknown error", error)
+    throw error
   }
 }

@@ -33,7 +33,7 @@ The JSON must follow this exact structure:
 }
   </your_output>
 </example>
-`;
+`
 
 export const generateChapterQuizzesPrompt = `
 <task>
@@ -107,7 +107,7 @@ Each array item must follow this structure:
 ]
   </your_output>
 </example>
-`;
+`
 
 export const generateChapterListPrompt = `
 <task>
@@ -170,7 +170,7 @@ Each array item must follow this exact structure:
 ]
   </your_output>
 </example>
-`;
+`
 
 export const generateChapterDescriptionPrompt = `
 <task>
@@ -208,7 +208,7 @@ The JSON must follow this exact structure:
 }
   </your_output>
 </example>
-`;
+`
 
 export const generateChapterContentsPrompt = `
 <task>
@@ -280,4 +280,4 @@ Each array item must follow this structure:
 ]
   </your_output>
 </example>
-`;
+`

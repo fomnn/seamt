@@ -1,47 +1,46 @@
 <script lang="ts" setup>
-const route = useRoute("courses-courseId-chapters-chapterId");
+const route = useRoute("courses-courseId-chapters-chapterId")
 
-const { data: quizzes } = await useFetch(`/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quizzes`);
+const { data: quizzes } = await useFetch(
+  `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quizzes`,
+)
 
-const showQuiz = ref(false);
-const showResult = ref(false);
+const showQuiz = ref(false)
+const showResult = ref(false)
 
 const userAnswers = ref<Map<string, string>>(
-  new Map<string, string>(quizzes.value?.map(quiz => [quiz.id, ""]) || []),
-);
+  new Map<string, string>(quizzes.value?.map((quiz) => [quiz.id, ""]) || []),
+)
 
-const quizCompleted = computed(() => userAnswers.value.values().toArray().filter(answer => answer !== "").length === quizzes.value?.length);
+const quizCompleted = computed(
+  () =>
+    userAnswers.value
+      .values()
+      .toArray()
+      .filter((answer) => answer !== "").length === quizzes.value?.length,
+)
 
-const correctAnswersCount = computed(() => quizzes.value?.filter(quiz => quiz.answer === userAnswers.value.get(quiz.id)).length || 0);
+const correctAnswersCount = computed(
+  () => quizzes.value?.filter((quiz) => quiz.answer === userAnswers.value.get(quiz.id)).length || 0,
+)
 </script>
 
 <template>
   <section class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 class="text-xl font-semibold text-white">
-          Quiz
-        </h2>
+        <h2 class="text-xl font-semibold text-white">Quiz</h2>
         <p class="text-xs text-slate-300">
           Kerjakan soal setelah membaca materi untuk memperkuat pemahaman.
         </p>
       </div>
     </header>
 
-    <UButton
-      v-if="!showQuiz"
-      class="mt-4"
-      variant="soft"
-      @click="showQuiz = true"
-    >
+    <UButton v-if="!showQuiz" class="mt-4" variant="soft" @click="showQuiz = true">
       Lihat Quiz
     </UButton>
 
-    <form
-      v-if="showQuiz"
-      class="mt-6 space-y-6"
-      @submit.prevent="showResult = true"
-    >
+    <form v-if="showQuiz" class="mt-6 space-y-6" @submit.prevent="showResult = true">
       <div
         v-for="(question, index) in quizzes"
         :key="question.id"
@@ -61,8 +60,12 @@ const correctAnswersCount = computed(() => quizzes.value?.filter(quiz => quiz.an
             :class="{
               'border hover:border-white/20 hover:bg-white/10 border-white/10': !showResult,
               'border border-white/10': showResult,
-              'border border-emerald-300/20 bg-emerald-500/10': showResult && option === question.answer,
-              'border border-red-300/20 bg-red-500/10': showResult && userAnswers.get(question.id) !== question.answer && option === userAnswers.get(question.id),
+              'border border-emerald-300/20 bg-emerald-500/10':
+                showResult && option === question.answer,
+              'border border-red-300/20 bg-red-500/10':
+                showResult &&
+                userAnswers.get(question.id) !== question.answer &&
+                option === userAnswers.get(question.id),
             }"
           >
             <input
@@ -73,7 +76,7 @@ const correctAnswersCount = computed(() => quizzes.value?.filter(quiz => quiz.an
               type="radio"
               :value="option"
               @change="userAnswers.set(question.id, option)"
-            >
+            />
             <span>{{ option }}</span>
           </label>
         </div>
@@ -98,13 +101,7 @@ const correctAnswersCount = computed(() => quizzes.value?.filter(quiz => quiz.an
           Lihat hasil
         </UButton>
 
-        <UButton
-          class="mt-4"
-          variant="soft"
-          @click="showQuiz = false"
-        >
-          Tutup Quiz
-        </UButton>
+        <UButton class="mt-4" variant="soft" @click="showQuiz = false"> Tutup Quiz </UButton>
       </div>
     </form>
   </section>

@@ -1,1 +1,1 @@
-export const CONCURRENT_JOBS = 4;
+export const CONCURRENT_JOBS = 4
