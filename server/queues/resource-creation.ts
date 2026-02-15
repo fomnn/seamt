@@ -65,6 +65,13 @@ function ensureResourceCreationQueue() {
     logger.info("Resource creation worker is ready")
   })
 
+  process.on("SIGTERM", async () => {
+    if (!resourceCreationWorker) return
+
+    await resourceCreationWorker.close()
+    logger.info("Resource creation worker is closed")
+  })
+
   return resourceCreationQueue
 }
 
