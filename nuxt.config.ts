@@ -20,6 +20,12 @@ export default defineNuxtConfig({
     deepseekApiKey: "",
     redisHost: "127.0.0.1",
     redisPort: 6380,
+    session: {
+      password: "",
+      cookie: {
+        secure: false,
+      },
+    },
   },
   app: {
     head: {
