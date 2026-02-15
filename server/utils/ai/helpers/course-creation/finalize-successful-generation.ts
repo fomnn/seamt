@@ -1,8 +1,10 @@
-import { ModelMessage } from "ai"
+import type { ModelMessage } from "ai"
+
 import { MAX_SUBCHAPTER_HISTORY_FOR_PROMPT } from "~~/server/constants/resource-creation"
 
+import type { GeneratedSubChapter } from "../../types"
+
 import { normalizeHtmlContent, normalizeText } from ".."
-import { GeneratedSubChapter } from "../../types"
 
 function registerSubChapterSignatures({
   acceptedSubChapters,

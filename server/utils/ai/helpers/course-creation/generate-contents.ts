@@ -1,6 +1,6 @@
-import { ModelMessage } from "ai"
+import type { ModelMessage } from "ai"
 
-import { GeneratedSubChapter } from "../../types"
+import type { GeneratedSubChapter } from "../../types"
 
 export async function generateChapterQuizzes({
   subChapters,

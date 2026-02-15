@@ -1,13 +1,16 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": null,
+  "plugins": ["import", "typescript", "promise"],
   "categories": {
     "correctness": "deny",
     "suspicious": "deny",
     "perf": "warn",
     "pedantic": "warn"
   },
-  "rules": {},
+  "rules": {
+    "max-lines-per-function": ["error", 80],
+    "max-lines": ["error", 600]
+  },
   "settings": {
     "jsdoc": {
       "ignorePrivate": false,

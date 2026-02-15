@@ -1,6 +1,6 @@
 import { MIN_SUBCHAPTERS_PER_CHAPTER } from "~~/server/constants/resource-creation"
 
-import { GeneratedSubChapter } from "../../types"
+import type { GeneratedSubChapter } from "../../types"
 
 function buildRetryInstruction({
   duplicatesLength,

@@ -5,20 +5,22 @@ import { MAX_SUBCHAPTER_GENERATION_ATTEMPTS } from "~~/server/constants/resource
 import db from "~~/server/db"
 import * as prompts from "~~/server/utils/ai/prompts/course-creation-prompts"
 
+import type { SubChapterAttemptParams, SubChapterAttemptResult } from "./types"
+
 import { courseAvailabilityTable } from "../../db/schema"
-import { buildSubChapterUserMessage, handleGenerationProcessingError } from "./common"
-import { finalizeSuccessfulGeneration } from "./helpers/course-creation/finalize-successful-generation"
+import { handleGenerationProcessingError } from "./common"
 import {
+  isGenerationSucceeded,
+  buildSubChapterUserMessage,
+  finalizeSuccessfulGeneration,
   generateChapterDescription,
   generateChapterQuizzes,
   generateCourseMetadata,
   generateSubChapter,
-} from "./helpers/course-creation/generate-contents"
-import { isGenerationSucceeded } from "./helpers/course-creation/generation-success-check"
-import { handleGenerationFailure } from "./helpers/course-creation/handle-generation-failure"
-import { insertGeneratedCourseDataToDb } from "./helpers/course-creation/insert-generated-course-data-to-db"
-import { partitionUniqueSubChapters } from "./helpers/course-creation/partition-unique-subchapters"
-import { SubChapterAttemptParams, SubChapterAttemptResult } from "./types"
+  handleGenerationFailure,
+  insertGeneratedCourseDataToDb,
+  partitionUniqueSubChapters,
+} from "./helpers/course-creation"
 
 globalThis.AI_SDK_LOG_WARNINGS = false
 

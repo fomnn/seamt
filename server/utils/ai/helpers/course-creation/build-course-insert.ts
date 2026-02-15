@@ -1,4 +1,4 @@
-import { CourseInsert } from "~~/server/db/schema"
+import type { CourseInsert } from "~~/server/db/schema"
 
 export function buildCourseInsert({
   courseId,

@@ -1,5 +1,6 @@
+import type { GeneratedSubChapter } from "../../types"
+
 import { normalizeHtmlContent, normalizeText } from ".."
-import { GeneratedSubChapter } from "../../types"
 
 export function partitionUniqueSubChapters({
   generated,

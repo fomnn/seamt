@@ -1,6 +1,6 @@
 import type { EventHandlerRequest, H3Event } from "h3"
 
-import z from "zod"
+import { z } from "zod"
 import db from "~~/server/db"
 
 const CourseChapterParamsSchema = z.object({
@@ -30,7 +30,8 @@ export default defineCachedEventHandler(
       const chapterId = getRouterParam(event, "chapterId")!
       return chapterId
     },
-    maxAge: 60 * 60 * 24 * 30, // 30 days
+    // 30 days
+    maxAge: 60 * 60 * 24 * 30,
     swr: false,
   },
 )

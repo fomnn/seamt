@@ -1,7 +1,4 @@
-import Queue from "bee-queue"
-import Redis from "ioredis"
-
-import type { CreateCourseInput } from "../utils/ai"
+import { Queue, Worker } from "bullmq"
 
 import { CONCURRENT_JOBS } from "../constants/queue"
 import { processCourseCreation } from "../utils/ai"
@@ -14,8 +11,9 @@ interface ResourceCreationJobData {
 }
 
 let resourceCreationQueue: Queue<ResourceCreationJobData> | null = null
+let resourceCreationWorker: Worker<ResourceCreationJobData> | null = null
 
-function getResourceCreationQueue() {
+function ensureResourceCreationQueue() {
   if (resourceCreationQueue) return resourceCreationQueue
 
   const runtimeConfig = useRuntimeConfig()
@@ -25,56 +23,61 @@ function getResourceCreationQueue() {
     port: Number(runtimeConfig.redisPort) || 6379,
   }
 
-  const redisClient = new Redis(redisConfig)
-
   resourceCreationQueue = new Queue<ResourceCreationJobData>("resource-creation", {
-    redis: redisClient,
-    isWorker: true,
-    removeOnSuccess: true,
+    connection: redisConfig,
+    defaultJobOptions: {
+      removeOnComplete: true,
+    },
   })
 
-  resourceCreationQueue.process(CONCURRENT_JOBS, async ({ data }) => {
-    logger.start("Processing job")
-    const transformedData: CreateCourseInput = {
-      courseId: data.resourceId,
-      topic: data.topic,
-      userId: data.userId,
-    }
+  resourceCreationWorker = new Worker<ResourceCreationJobData>(
+    "resource-creation",
+    async ({ data }) => {
+      logger.start("Processing job")
+      const transformedData: CreateCourseInput = {
+        courseId: data.resourceId,
+        topic: data.topic,
+        userId: data.userId,
+      }
 
-    await processCourseCreation(transformedData)
-    logger.success("Job processed successfully")
-  })
-  resourceCreationQueue.on("job progress", (jobId, progress) => {
-    logger.info(`Job ${jobId} is ${progress}% done`)
+      await processCourseCreation(transformedData)
+      logger.success("Job processed successfully")
+    },
+    {
+      connection: redisConfig,
+      concurrency: CONCURRENT_JOBS,
+    },
+  )
+
+  resourceCreationWorker.on("progress", (job, progress) => {
+    logger.info(`Job ${job.id} is ${progress}% done`)
   })
 
-  resourceCreationQueue.on("job succeeded", (jobId) => {
-    logger.info(`Job ${jobId} succeeded`)
+  resourceCreationWorker.on("completed", (job) => {
+    logger.info(`Job ${job.id} succeeded`)
   })
 
-  resourceCreationQueue.on("error", (jobId) => {
-    logger.info(`Job ${jobId} is failed`)
+  resourceCreationWorker.on("failed", (job, err) => {
+    logger.error(`Job ${job?.id ?? "unknown"} failed`, err)
   })
 
-  resourceCreationQueue.on("ready", () => {
-    logger.info(`Job is ready`)
+  resourceCreationWorker.on("ready", () => {
+    logger.info("Resource creation worker is ready")
   })
 
   return resourceCreationQueue
 }
 
 export async function createResourceCreationJob(data: ResourceCreationJobData) {
-  const queue = getResourceCreationQueue()
-
-  if (!queue.ready) {
-    await new Promise((resolve) => queue.once("ready", resolve))
-  }
+  const queue = ensureResourceCreationQueue()
 
   try {
-    return await queue.createJob(data).save()
+    return await queue.add(data.type, data)
   } catch {
     logger.error("❌ Save job failed, retrying once...")
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    return await queue.createJob(data).save()
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 1000)
+    })
+    return await queue.add(data.type, data)
   }
 }

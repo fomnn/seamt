@@ -1,6 +1,11 @@
-import { CourseChapterInsert, CourseQuizInsert, CourseSubChapterInsert } from "~~/server/db/schema"
+import type {
+  CourseChapterInsert,
+  CourseQuizInsert,
+  CourseSubChapterInsert,
+} from "~~/server/db/schema"
 
-import { GeneratedChapter } from "../../course-creation"
+import type { GeneratedChapter } from "../../course-creation"
+
 import { collectQuizInserts } from "./collect-quiz-inserts"
 
 function collectSubChapterInserts({

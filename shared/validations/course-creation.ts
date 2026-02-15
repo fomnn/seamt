@@ -1,4 +1,4 @@
-import z from "zod"
+import { z } from "zod"
 
 export const GenerationBodySchema = z.object({
   topic: z.string().min(3).max(100),

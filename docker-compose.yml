@@ -11,10 +11,9 @@ services:
       - HOST=0.0.0.0
       - PORT=3000
       - NUXT_DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
-      - NUXT_QUEUE_URL=redis://queue:6379
       - NODE_ENV=development
-      - NUXT_REDIS_HOST=queue
-      - NUXT_REDIS_PORT=6379
+      - NUXT_REDIS_HOST=${NUXT_REDIS_HOST}
+      - NUXT_REDIS_PORT=${NUXT_REDIS_PORT}
       - NUXT_SESSION_PASSWORD=${NUXT_SESSION_PASSWORD}
       - NUXT_DEEPSEEK_API_KEY=${NUXT_DEEPSEEK_API_KEY}
     depends_on:
@@ -45,7 +44,7 @@ services:
     image: redis:7-alpine
     container_name: seamt_redis
     ports:
-      - "6380:6379"
+      - "${NUXT_REDIS_PORT}:6379"
     restart: always
     volumes:
       - seamt_redis_data:/data

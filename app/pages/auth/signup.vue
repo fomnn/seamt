@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui"
-import type z from "zod"
+import type { z } from "zod"
 import { ref } from "vue"
 import { SignupBodySchema } from "~~/shared/validations/auth"
 

@@ -1,3 +1,3 @@
-export async function getUser() {
+export function getUser() {
   return useEvent().context.user
 }
