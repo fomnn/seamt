@@ -6,7 +6,7 @@ const { loggedIn } = useUserSession();
 const toast = useToast();
 const formGenerateRef = useTemplateRef("formGenerateRef");
 
-const topic = ref("");
+const topic = ref("ts generics");
 
 const isLoading = ref(false);
 let generationType: GenerationType;

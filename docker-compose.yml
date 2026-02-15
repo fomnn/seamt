@@ -1,4 +1,28 @@
 services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: seamt_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3000
+      - NUXT_DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+      - NUXT_QUEUE_URL=redis://queue:6379
+      - NODE_ENV=development
+      - NUXT_REDIS_HOST=queue
+      - NUXT_REDIS_PORT=6379
+      - NUXT_SESSION_PASSWORD=${NUXT_SESSION_PASSWORD}
+      - NUXT_DEEPSEEK_API_KEY=${NUXT_DEEPSEEK_API_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+      queue:
+        condition: service_started
+
   db:
     image: postgres:16-alpine
     container_name: seamt_postgres
@@ -10,17 +34,22 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - postgres_storage:/var/lib/postgresql/data
+      - seamt_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   queue:
-    image: redis:8-alpine
+    image: redis:7-alpine
     container_name: seamt_redis
     ports:
       - "6380:6379"
     restart: always
     volumes:
-      - redis_storage:/data
+      - seamt_redis_data:/data
 
 volumes:
-  postgres_storage:
-  redis_storage:
+  seamt_db_data:
+  seamt_redis_data:

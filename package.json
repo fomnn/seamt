@@ -9,14 +9,16 @@
     "generate": "nuxt generate",
     "preview": "pnpm run build",
     "postinstall": "nuxt prepare",
-    "lint": "eslint . --fix",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^2.0.17",
-    "@nuxt/eslint": "1.13.0",
     "@nuxt/fonts": "0.13.0",
     "@nuxt/icon": "2.2.1",
     "@nuxt/image": "2.0.0",
@@ -34,6 +36,7 @@
     "destr": "^2.0.5",
     "dotenv": "^17.2.3",
     "drizzle-orm": "1.0.0-beta.12-a5629fb",
+    "ioredis": "^5.9.3",
     "mdbox": "^0.1.1",
     "nuxt": "^4.3.0",
     "nuxt-auth-utils": "0.5.28",
@@ -43,16 +46,16 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^7.2.0",
     "@iconify-json/lucide": "^1.2.87",
     "@types/node": "^25.2.0",
     "baseline-browser-mapping": "^2.9.19",
     "drizzle-kit": "1.0.0-beta.12-a5629fb",
-    "eslint": "^9.39.2",
     "sass-embedded": "^1.97.3",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
     "vite-plugin-checker": "^0.12.0",
-    "vue-tsc": "^3.2.4"
+    "vue-tsc": "^3.2.4",
+    "oxfmt": "^0.32.0",
+    "oxlint": "^1.47.0"
   }
 }
