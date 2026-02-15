@@ -3,7 +3,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator"
 import db from "../db"
 
 export default defineNitroPlugin(async () => {
-  // Hanya jalankan migrasi saat startup di Production
+  // Only run migrations in production
   if (process.env.NODE_ENV === "production") {
     try {
       console.log("⏳ Running database migrations...")
