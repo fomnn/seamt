@@ -58,31 +58,35 @@ useSeoMeta({
 
 <template>
   <div>
-    <UContainer class="space-y-16">
-      <UPageHero
-        description="Create courses and cheatsheets with AI-powered generator."
-        :links="heroLinks"
-        title="AI-powered courses and cheatsheets generator for everyone"
-      />
-      <section class="space-y-12">
-        <div class="flex flex-col gap-3 text-center">
-          <h2 class="text-3xl font-semibold text-white sm:text-4xl">
-            Fitur yang bikin kamu fokus belajar
-          </h2>
-          <p class="text-sm text-slate-400 sm:text-base">
-            Dirancang untuk kolaborasi lintas disiplin dengan alur kerja yang mulus.
-          </p>
-        </div>
-        <UPageGrid>
-          <UPageCard v-for="(feature, index) in features" :key="index" v-bind="feature" />
-        </UPageGrid>
-      </section>
-      <UPageCTA
-        description="Kolaborasikan mentor, kurasi perjalanan belajar personal, dan otomatisasi evaluasi tanpa ribet."
-        :links="ctaLinks"
-        title="Bangun pengalaman belajar yang bikin orang terus kembali"
-        variant="subtle"
-      />
-    </UContainer>
+    <div class="">
+      <div class="h-dvh overflow-hidden bg-[#A08B bg-default"></div>
+
+      <UContainer class="space-y-16">
+        <!-- <UPageHero
+          description="Create courses and cheatsheets with AI-powered generator."
+          :links="heroLinks"
+          title="AI-powered courses and cheatsheets generator for everyone"
+        /> -->
+        <section class="space-y-12">
+          <div class="flex flex-col gap-3 text-center">
+            <h2 class="text-3xl font-semibold text-white sm:text-4xl">
+              Fitur yang bikin kamu fokus belajar
+            </h2>
+            <p class="text-sm text-slate-400 sm:text-base">
+              Dirancang untuk kolaborasi lintas disiplin dengan alur kerja yang mulus.
+            </p>
+          </div>
+          <UPageGrid>
+            <UPageCard v-for="(feature, index) in features" :key="index" v-bind="feature" />
+          </UPageGrid>
+        </section>
+        <UPageCTA
+          description="Kolaborasikan mentor, kurasi perjalanan belajar personal, dan otomatisasi evaluasi tanpa ribet."
+          :links="ctaLinks"
+          title="Bangun pengalaman belajar yang bikin orang terus kembali"
+          variant="subtle"
+        />
+      </UContainer>
+    </div>
   </div>
 </template>
