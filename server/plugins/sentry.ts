@@ -4,6 +4,8 @@ Sentry.init({
   dsn: process.env.SENTRY_DSN,
 })
 
-export default defineNitroPlugin(() => {
-  console.log("Sentry plugin loaded")
+export default defineNitroPlugin((nitroApp) => {
+  nitroApp.hooks.hook("error", (error) => {
+    Sentry.captureException(error)
+  })
 })
