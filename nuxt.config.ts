@@ -15,6 +15,7 @@ export default defineNuxtConfig({
     "@nuxtjs/robots",
   ],
 
+
   runtimeConfig: {
     databaseUrl: "",
     deepseekApiKey: "",
@@ -27,6 +28,7 @@ export default defineNuxtConfig({
       },
     },
   },
+
   app: {
     head: {
       htmlAttrs: {

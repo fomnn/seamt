@@ -57,7 +57,7 @@ services:
     image: redis:7-alpine
     container_name: seamt_redis
     ports:
-      - "${NUXT_REDIS_PORT:-6379}:6379"
+      - "6380:6379"
     restart: always
     volumes:
       - seamt_redis_data:/data
