@@ -10,7 +10,7 @@ services:
       - HOST=0.0.0.0
       - PORT=3000
       - NUXT_DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
-      - NODE_ENV=development
+      - NODE_ENV=production
       - NUXT_REDIS_HOST=queue
       - NUXT_REDIS_PORT=6379
       - NUXT_SESSION_PASSWORD=${NUXT_SESSION_PASSWORD}
@@ -43,6 +43,7 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=postgres
+      - POSTGRES_HOST_AUTH_METHOD=trust
     ports:
       - "5433:5432"
     volumes:
