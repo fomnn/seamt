@@ -2,6 +2,5 @@
 @import "@nuxt/ui";
 
 body {
-  background-color: #020618;
-  color: #f1f5f9;
+  background-color: var(--background-color-default);
 }
