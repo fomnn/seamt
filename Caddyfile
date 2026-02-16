@@ -1,3 +1,11 @@
 seamt.fomnn.org {
     reverse_proxy app:3000
+
+    # Optimize security
+    header {
+        # Prevent clickjacking
+        X-Frame-Options "DENY"
+        # Prevent XSS
+        X-XSS-Protection "1; mode=block"
+    }
 }
