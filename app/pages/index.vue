@@ -11,10 +11,10 @@ const features: PageCardProps[] = [
     title: "Interactive Practice",
     description: "Latih pemahaman dengan kuis adaptif dan feedback instan yang ramah pemula.",
   },
-  {
-    title: "Progress Tracking",
-    description: "Pantau perjalanan belajar kamu dengan visualisasi capaian yang intuitif.",
-  },
+  // {
+  //   title: "Progress Tracking",
+  //   description: "Pantau perjalanan belajar kamu dengan visualisasi capaian yang intuitif.",
+  // },
 ]
 
 const heroLinks: ButtonProps[] = [
