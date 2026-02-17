@@ -1,3 +1,78 @@
+<script setup lang="ts">
+import { animate, createTimeline } from "animejs"
+
+const bgGradientAnimatedValued = {
+  duration: 15000,
+  circlePosition: [
+    {
+      x: 38,
+      y: -40,
+    },
+    {
+      x: 63,
+      y: -20,
+    },
+  ],
+  colors: [
+    {
+      second: "#a28ae6",
+      third: "#f26073",
+    },
+    {
+      second: "#FF9760",
+      third: "#a28ae6",
+    },
+    {
+      second: "#f26073",
+      third: "#FF9760",
+    },
+  ],
+}
+
+const bgGradientValues = ref({
+  circlePosition: {
+    x: bgGradientAnimatedValued.circlePosition[0]!.x,
+    y: bgGradientAnimatedValued.circlePosition[0]!.y,
+  },
+  colors: {
+    second: bgGradientAnimatedValued.colors[0]!.second,
+    third: bgGradientAnimatedValued.colors[0]!.third,
+  },
+})
+
+const bgGradientCss = computed(() => {
+  return `radial-gradient(circle at ${bgGradientValues.value.circlePosition.x}% ${bgGradientValues.value.circlePosition.y}%, var(--background-color-default) 60%, color-mix(in srgb, ${bgGradientValues.value.colors.third}, transparent 80%) 72%, color-mix(in srgb, ${bgGradientValues.value.colors.second}, transparent 40%) 90%)`
+})
+
+onMounted(() => {
+  animate(bgGradientValues.value.circlePosition, {
+    x: bgGradientAnimatedValued.circlePosition[1]!.x,
+    y: bgGradientAnimatedValued.circlePosition[1]!.y,
+    duration: bgGradientAnimatedValued.duration,
+    ease: "linear",
+    loop: true,
+    alternate: true,
+  })
+
+  const t1 = createTimeline({
+    defaults: {
+      ease: "linear",
+      duration: bgGradientAnimatedValued.duration / 3.1,
+    },
+    loop: true,
+    alternate: true,
+  })
+    .add(bgGradientValues.value.colors, {
+      second: bgGradientAnimatedValued.colors[1]!.second,
+      third: bgGradientAnimatedValued.colors[1]!.third,
+    })
+    .add(bgGradientValues.value.colors, {
+      second: bgGradientAnimatedValued.colors[2]!.second,
+      third: bgGradientAnimatedValued.colors[2]!.third,
+    })
+})
+</script>
+
 <template>
   <div class="mx-16 px-px pb-px bg-muted rounded-b-4xl">
     <div
@@ -28,11 +103,6 @@
   height: 100dvh;
   overflow: hidden;
   position: relative;
-  background-image: radial-gradient(
-    circle at 46% -40%,
-    var(--background-color-default) 63%,
-    color-mix(in srgb, var(--color-s-pink), transparent 80%) 72%,
-    color-mix(in srgb, var(--color-s-purple), transparent 40%) 90%
-  );
+  background: v-bind(bgGradientCss);
 }
 </style>
