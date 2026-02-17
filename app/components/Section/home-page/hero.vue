@@ -53,11 +53,9 @@ const bgGradientCss = computed(() => {
   return `radial-gradient(circle at ${bgGradientValues.value.circlePosition.x}% ${bgGradientValues.value.circlePosition.y}%, var(--background-color-default) ${bgGradientValues.value.gradientColorPositions.first}%, color-mix(in srgb, ${bgGradientValues.value.colors.third}, transparent 80%) ${bgGradientValues.value.gradientColorPositions.second}%, color-mix(in srgb, ${bgGradientValues.value.colors.second}, transparent 40%) ${bgGradientValues.value.gradientColorPositions.third}%)`
 })
 
-onMounted(async () => {
-  // const { words } = splitText("h1", {
-  //   words: { wrap: "clip" },
-  // })
+const { y: scrollY } = useWindowScroll()
 
+onMounted(async () => {
   document.querySelector("h1")?.classList.remove("opacity-0")
 
   const split = splitText("h1", {
@@ -71,7 +69,6 @@ onMounted(async () => {
         delay: stagger(125, { start: 1 }),
       }),
     )
-    // console.log(words)
     createTimeline({
       onComplete: resolve,
     })
@@ -136,7 +133,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="mx-16 px-px pb-px bg-muted rounded-b-4xl">
+  <div
+    class="px-px pb-px bg-muted rounded-b-4xl transition-all duration-300"
+    :class="scrollY > 100 ? 'mx-16' : 'mx-0'"
+  >
     <div
       id="hero"
       class="px-[16%] flex flex-col items-center justify-center relative overflow-hidden rounded-b-4xl"

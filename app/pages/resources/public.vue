@@ -5,6 +5,8 @@ type ResourceType = "courses" | "cheatsheets"
 
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
 
+const { loggedIn } = useUserSession()
+
 const { data: courses } = await useFetch("/api/courses")
 const { data: cheatsheets } = await useFetch("/api/cheatsheets", {
   lazy: true,
@@ -124,8 +126,12 @@ useSeoMeta({
     </template>
 
     <section class="flex flex-col items-center gap-4 text-center">
-      <UButton to="/auth/signup" variant="outline">
-        Butuh akun? Daftar gratis
+      <UButton v-if="!loggedIn" to="/auth/signup" variant="outline">
+        Butuh Akun? Daftar gratis
+        <span aria-hidden="true">→</span>
+      </UButton>
+      <UButton v-else to="/generate" variant="outline">
+        Buat Materi Baru
         <span aria-hidden="true">→</span>
       </UButton>
     </section>

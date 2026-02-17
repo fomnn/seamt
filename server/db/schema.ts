@@ -1,9 +1,9 @@
 import { defineRelations } from "drizzle-orm"
-import { integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
+import { boolean, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
 
 const availabilityStatusEnum = ["generated", "in_progress", "failed"] as const
 
-export const timestamps = {
+const timestamps = {
   createdAt: timestamp("created_at").$defaultFn(() => new Date()),
   updatedAt: timestamp("updated_at")
     .$defaultFn(() => new Date())
@@ -23,6 +23,7 @@ export const coursesTable = pgTable("courses_table", {
   id: uuid("id").primaryKey().defaultRandom(),
   topic: text("topic").notNull(),
   description: text("description").notNull(),
+  isPublic: boolean("is_public").notNull().default(false),
   userId: uuid("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
@@ -69,6 +70,7 @@ export const courseAvailabilityTable = pgTable("course_availability_table", {
   id: uuid("id").primaryKey().defaultRandom(),
   status: text("status", { enum: availabilityStatusEnum }).notNull(),
   topic: text("topic").notNull(),
+  isPublic: boolean("is_public").notNull().default(false),
   userId: uuid("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
@@ -112,6 +114,7 @@ export const cheatsheetAvailabilityTable = pgTable("cheatsheet_availability_tabl
   id: uuid("id").primaryKey().defaultRandom(),
   status: text("status", { enum: availabilityStatusEnum }).notNull(),
   topic: text("topic").notNull(),
+  isPublic: boolean("is_public").notNull().default(false),
   userId: uuid("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),

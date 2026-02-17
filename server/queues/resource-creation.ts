@@ -13,6 +13,18 @@ interface ResourceCreationJobData {
 let resourceCreationQueue: Queue<ResourceCreationJobData> | null = null
 let resourceCreationWorker: Worker<ResourceCreationJobData> | null = null
 
+async function processResourceCreation({ data }: { data: ResourceCreationJobData }) {
+  logger.start("Processing job")
+  const transformedData: CreateCourseInput = {
+    courseId: data.resourceId,
+    topic: data.topic,
+    userId: data.userId,
+  }
+
+  await processCourseCreation(transformedData)
+  logger.success("Job processed successfully")
+}
+
 function ensureResourceCreationQueue() {
   if (resourceCreationQueue) return resourceCreationQueue
 
@@ -32,17 +44,7 @@ function ensureResourceCreationQueue() {
 
   resourceCreationWorker = new Worker<ResourceCreationJobData>(
     "resource-creation",
-    async ({ data }) => {
-      logger.start("Processing job")
-      const transformedData: CreateCourseInput = {
-        courseId: data.resourceId,
-        topic: data.topic,
-        userId: data.userId,
-      }
-
-      await processCourseCreation(transformedData)
-      logger.success("Job processed successfully")
-    },
+    processResourceCreation,
     {
       connection: redisConfig,
       concurrency: CONCURRENT_JOBS,

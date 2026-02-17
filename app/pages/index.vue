@@ -24,7 +24,7 @@ const ctaLinks: ButtonProps[] = [
   },
   {
     label: "Jelajahi materi publik",
-    to: "/public-resourses",
+    to: "/resources/public",
     color: "neutral",
     variant: "subtle",
     trailingIcon: "i-lucide-arrow-right",
