@@ -11,26 +11,24 @@ const { data: chapters } = await useFetch(
 
 const items = computed(
   () =>
-    chapters.value?.map(
-      (chapter) =>
-        ({
-          title: chapter.title,
-          description: chapter.description,
-          // icon: "solar:book-2-line-duotone",
-          ui: {
-            description: "line-clamp-1 text-sm",
-          },
-          to: `/courses/${route.params.courseId}/chapters/${chapter.id}`,
-        }) satisfies StepperItem,
-    ) ?? [],
+    chapters.value
+      ?.sort((a, b) => a.order - b.order)
+      .map(
+        (chapter) =>
+          ({
+            title: chapter.title,
+            description: chapter.description,
+            // icon: "solar:book-2-line-duotone",
+            ui: {
+              description: "line-clamp-1 text-sm",
+            },
+            to: `/courses/${route.params.courseId}/chapters/${chapter.id}`,
+          }) satisfies StepperItem,
+      ) ?? [],
 )
 
 const courseTitle = course.value?.topic
 const courseDescription = course.value?.description
-
-definePageMeta({
-  layout: "detail-course",
-})
 
 useSeoMeta({
   title: "Course Overview | Seamt",

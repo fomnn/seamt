@@ -32,67 +32,61 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="">
-    <UContainer class="flex flex-col gap-12 pb-24 lg:flex-row">
-      <CourseSubchapterSidebar />
+  <main class="">
+    <div class="border-b border-muted pb-8">
+      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-300">
+        Bab {{ currentChapterOrder }}
+      </p>
+      <h1 class="mt-3 text-3xl font-semibold text-white sm:text-4xl">
+        {{ chapter?.title }}
+      </h1>
+      <p class="mt-3 text-sm text-slate-300 sm:text-sm">
+        {{ chapter?.description }}
+      </p>
+    </div>
 
-      <main class="flex-1 space-y-12">
-        <header class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
-          <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-300">
-            Bab {{ currentChapterOrder }}
-          </p>
-          <h1 class="mt-3 text-3xl font-semibold text-white sm:text-4xl">
-            {{ chapter?.title }}
-          </h1>
-          <p class="mt-3 text-sm text-slate-300 sm:text-base">
-            {{ chapter?.description }}
-          </p>
-        </header>
+    <section class="">
+      <CourseSubchapterCard
+        v-for="subChapter in subChapters"
+        :key="subChapter.id"
+        v-bind="subChapter"
+      />
+    </section>
 
-        <section class="space-y-8">
-          <CourseSubchapterCard
-            v-for="subChapter in subChapters"
-            :key="subChapter.id"
-            v-bind="subChapter"
-          />
-        </section>
+    <CourseSubchapterQuiz />
 
-        <CourseSubchapterQuiz />
-
-        <footer
-          class="flex w-full flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between"
+    <footer
+      class="flex w-full flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div
+        v-if="currentChapterOrder && totalChapters"
+        class="flex w-full justify-between items-center gap-3 text-xs text-slate-300"
+      >
+        <NuxtLink
+          v-if="currentChapterOrder > 1"
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"
+          prefetch
+          :to="`/courses/${route.params.courseId}/chapters/${previousChapterId}`"
         >
-          <div
-            v-if="currentChapterOrder && totalChapters"
-            class="flex w-full justify-between items-center gap-3 text-xs text-slate-300"
-          >
-            <NuxtLink
-              v-if="currentChapterOrder > 1"
-              class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"
-              prefetch
-              :to="`/courses/${route.params.courseId}/chapters/${previousChapterId}`"
-            >
-              ← Bab sebelumnya
-            </NuxtLink>
-            <div v-else class="" />
-            <NuxtLink
-              class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"
-              :to="`/courses/${route.params.courseId}/overview`"
-            >
-              Daftar semua bab
-            </NuxtLink>
-            <NuxtLink
-              v-if="currentChapterOrder < totalChapters"
-              class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
-              prefetch
-              :to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
-            >
-              Bab berikutnya →
-            </NuxtLink>
-            <div v-else class="" />
-          </div>
-        </footer>
-      </main>
-    </UContainer>
-  </div>
+          ← Bab sebelumnya
+        </NuxtLink>
+        <div v-else class="" />
+        <NuxtLink
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"
+          :to="`/courses/${route.params.courseId}/overview`"
+        >
+          Daftar semua bab
+        </NuxtLink>
+        <NuxtLink
+          v-if="currentChapterOrder < totalChapters"
+          class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
+          prefetch
+          :to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
+        >
+          Bab berikutnya →
+        </NuxtLink>
+        <div v-else class="" />
+      </div>
+    </footer>
+  </main>
 </template>

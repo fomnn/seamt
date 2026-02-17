@@ -15,7 +15,7 @@
         </p>
       </div>
       <div
-        class="bg-linear-to-bl from-pink-300/40 opacity-85 to-muted p-px absolute -bottom-12 w-7/12 rounded-xl overflow-hidden"
+        class="bg-linear-to-bl from-s-pink/80 opacity-85 to-muted p-px absolute -bottom-12 w-7/12 rounded-xl overflow-hidden"
       >
         <img src="/Screenshot_select-area_20260217033504.png" alt="" class="rounded-xl" />
       </div>
@@ -31,8 +31,8 @@
   background-image: radial-gradient(
     circle at 46% -40%,
     var(--background-color-default) 63%,
-    #f2607327 72%,
-    #a28ae680 90%
+    color-mix(in srgb, var(--color-s-pink), transparent 80%) 72%,
+    color-mix(in srgb, var(--color-s-purple), transparent 40%) 90%
   );
 }
 </style>
