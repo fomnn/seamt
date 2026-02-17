@@ -100,7 +100,7 @@ useSeoMeta({
       </UForm>
       <template #footer>
         <div class="flex gap-2 justify-end">
-          <UButton
+          <!-- <UButton
             class="cursor-pointer"
             color="secondary"
             :disabled="!loggedIn || isLoading"
@@ -108,7 +108,7 @@ useSeoMeta({
             @click="submitGenerateCourseButtonClicked('cheatsheet')"
           >
             Generate Cheatsheet
-          </UButton>
+          </UButton> -->
           <UButton
             class="cursor-pointer"
             :disabled="!loggedIn || isLoading"

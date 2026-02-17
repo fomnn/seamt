@@ -19,16 +19,16 @@ const currentChapterOrder = computed(() => chapter.value?.order)
 <template>
   <aside class="lg:w-72 shrink-0 h-full">
     <div class="flex flex-col gap-6 border-r border-muted h-full">
-      <div class="border-b border-muted py-6 px-4">
+      <div class="border-b border-muted py-6 pl-4 pr-4">
         <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-300">
-          Progress kursus - {{ route.params.chapterId }}
+          Progress kursus
         </p>
         <h2 class="mt-3 text-lg font-semibold text-white">
           {{ course?.topic }}
         </h2>
       </div>
 
-      <nav class="px-4">
+      <nav class="pl-4 pr-4">
         <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-slate-300">
           Navigasi bab
         </p>

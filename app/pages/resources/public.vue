@@ -45,7 +45,7 @@ useSeoMeta({
       title="Jelajahi materi gratis yang siap pakai untuk siapa pun."
     />
 
-    <div class="flex items-center gap-2">
+    <!-- <div class="flex items-center gap-2">
       <UButton
         as="label"
         color="secondary"
@@ -74,7 +74,7 @@ useSeoMeta({
         />
         Cheatsheet
       </UButton>
-    </div>
+    </div> -->
 
     <template v-if="resourceType === 'courses'">
       <UPageGrid>
