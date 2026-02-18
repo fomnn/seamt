@@ -1,3 +1,10 @@
+# [99.101.0](https://github.com/fomnn/seamt/compare/v99.100.1...v99.101.0) (2026-02-18)
+
+
+### Features
+
+* test workflow again ([ed7fcb3](https://github.com/fomnn/seamt/commit/ed7fcb3379ea34d509f7c0da51daa6fdb5c20303))
+
 ## [99.100.1](https://github.com/fomnn/seamt/compare/v99.100.0...v99.100.1) (2026-02-18)
 
 
