@@ -11,6 +11,29 @@ export default defineCachedEventHandler(
   async (event) => {
     const { courseId } = await getValidatedRouterParams(event, CourseChaptersParamsSchema.parse)
 
+    const session = await getUserSession(event)
+
+    const course = await db.query.coursesTable.findFirst({
+      columns: {
+        isPublic: true,
+        userId: true,
+      },
+      where: {
+        id: courseId,
+      },
+    })
+
+    if (!course) {
+      throw createError({ statusCode: 404, statusMessage: "Course not found" })
+    }
+
+    if (!course.isPublic && session.user?.id !== course.userId) {
+      throw createError({
+        statusCode: 403,
+        statusMessage: "You are not allowed to access this course",
+      })
+    }
+
     const chapters = await db.query.courseChaptersTable.findMany({
       where: {
         courseId,
