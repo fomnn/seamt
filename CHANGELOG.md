@@ -1,3 +1,10 @@
+# [99.100.0](https://github.com/fomnn/seamt/compare/v99.99.99...v99.100.0) (2026-02-18)
+
+
+### Features
+
+* test ci again ([1db0017](https://github.com/fomnn/seamt/commit/1db0017814e133cc621675f378bcad26aeb101cc))
+
 # [0.3.0](https://github.com/fomnn/seamt/compare/v0.2.1...v0.3.0) (2026-02-18)
 
 
