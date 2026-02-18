@@ -8,6 +8,7 @@
     "generate": "nuxt generate",
     "preview": "pnpm run build",
     "postinstall": "nuxt prepare",
+    "commit": "cz",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
@@ -49,15 +50,28 @@
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.91",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^12.0.6",
+    "@semantic-release/release-notes-generator": "^14.1.0",
     "@types/node": "^25.2.3",
     "baseline-browser-mapping": "^2.9.19",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
     "drizzle-kit": "1.0.0-beta.12-a5629fb",
     "oxfmt": "^0.32.0",
     "oxlint": "^1.48.0",
     "sass-embedded": "^1.97.3",
+    "semantic-release": "^25.0.3",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
     "unplugin-vue-router": "^0.19.2"
+  },
+  "config": {
+    "commitizen": {
+      "path": "./node_modules/cz-conventional-changelog"
+    }
   },
   "packageManager": "pnpm@10.22.0+sha512.bf049efe995b28f527fd2b41ae0474ce29186f7edcb3bf545087bd61fbbebb2bf75362d1307fda09c2d288e1e499787ac12d4fcb617a974718a6051f2eee741c",
   "pnpm": {
