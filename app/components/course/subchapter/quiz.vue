@@ -26,7 +26,7 @@ const correctAnswersCount = computed(
 </script>
 
 <template>
-  <section class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
+  <section class="py-8">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 class="text-xl font-semibold text-white">Quiz</h2>
@@ -40,11 +40,11 @@ const correctAnswersCount = computed(
       Lihat Quiz
     </UButton>
 
-    <form v-if="showQuiz" class="mt-6 space-y-6" @submit.prevent="showResult = true">
+    <form v-if="showQuiz" class="mt-6 space-y-12" @submit.prevent="showResult = true">
       <div
         v-for="(question, index) in quizzes"
         :key="question.id"
-        class="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:border-white/20 hover:bg-white/10"
+        class=""
       >
         <p class="text-xs font-semibold uppercase tracking-[0.25em] text-slate-300">
           Soal {{ index + 1 }}

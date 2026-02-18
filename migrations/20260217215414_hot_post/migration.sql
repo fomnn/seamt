@@ -1,0 +1,2 @@
+ALTER TABLE "cheatsheet_availability_table" ADD COLUMN "is_public" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "course_availability_table" ADD COLUMN "is_public" boolean DEFAULT false NOT NULL;

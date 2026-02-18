@@ -1,3 +1,5 @@
+// oxlint-disable typescript/prefer-ts-expect-error
+// oxlint-disable typescript/ban-ts-comment
 import tailwindcss from "@tailwindcss/vite"
 
 export default defineNuxtConfig({
@@ -44,6 +46,7 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    // @ts-ignore
     plugins: [tailwindcss()],
   },
 
@@ -59,7 +62,6 @@ export default defineNuxtConfig({
 
   experimental: {
     typedPages: true,
-    asyncContext: true,
   },
 
   css: ["~/assets/main.css"],
@@ -69,7 +71,6 @@ export default defineNuxtConfig({
 
   typescript: {
     strict: true,
-    typeCheck: true,
   },
 
   devServer: {

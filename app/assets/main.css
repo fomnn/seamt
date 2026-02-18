@@ -4,3 +4,8 @@
 body {
   background-color: var(--background-color-default);
 }
+
+@theme static {
+  --color-s-purple: #a28ae6;
+  --color-s-pink: #f26073;
+}

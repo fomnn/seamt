@@ -8,7 +8,7 @@ const { content, title } = defineProps<{
 </script>
 
 <template>
-  <article class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
+  <article class="py-8 border-b border-muted">
     <h2 class="text-xl font-semibold text-white mb-4">
       {{ title }}
     </h2>

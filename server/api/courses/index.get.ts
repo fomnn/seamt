@@ -2,7 +2,11 @@ import z from "zod/v4"
 import db from "~~/server/db"
 
 const getCoursesQuerySchema = z.object({
-  mine: z.enum(["true", "false"]).optional().default("false"),
+  mine: z
+    .enum(["true", "false", "1", "0"])
+    .optional()
+    .default("false")
+    .transform((value) => value === "true" || value === "1"),
 })
 
 export default defineEventHandler(async (event) => {
@@ -10,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   const session = await getUserSession(event)
 
-  if (mine === "true" && !session.user) {
+  if (mine && !session.user) {
     throw createError({
       statusCode: 401,
       statusMessage: "Unauthorized",
@@ -22,12 +26,15 @@ export default defineEventHandler(async (event) => {
     with: {
       chapters: true,
     },
-    where:
-      mine === "true" && session.user
+    where: {
+      ...(mine && session.user
         ? {
             userId: session.user.id,
           }
-        : undefined,
+        : {
+            isPublic: true,
+          }),
+    },
   })
 
   return courses

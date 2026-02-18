@@ -23,7 +23,16 @@ export async function insertGeneratedCourseDataToDb({
   const courseDataToInsert = buildCourseInsert({ courseId, userId, course: data.course })
   const chapterEntities = prepareChapterEntities({ chapters: data.chapters, courseId })
 
-  await db.insert(coursesTable).values(courseDataToInsert)
+  const resourceAvailability = await db.query.courseAvailabilityTable.findFirst({
+    where: {
+      courseId,
+    },
+  })
+
+  await db.insert(coursesTable).values({
+    ...courseDataToInsert,
+    isPublic: resourceAvailability?.isPublic ?? false,
+  })
 
   await Promise.all(
     chapterEntities.chapters.map((chapterData) =>

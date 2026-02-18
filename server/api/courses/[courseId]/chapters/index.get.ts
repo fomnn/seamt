@@ -15,6 +15,9 @@ export default defineCachedEventHandler(
       where: {
         courseId,
       },
+      orderBy: {
+        order: "asc",
+      },
     })
 
     return chapters

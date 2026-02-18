@@ -17,20 +17,6 @@ const features: PageCardProps[] = [
   },
 ]
 
-const heroLinks: ButtonProps[] = [
-  {
-    label: "Coba sekarang",
-    to: "/generate",
-  },
-  {
-    label: "Jelajahi materi publik",
-    to: "/public-resourses",
-    color: "neutral",
-    variant: "subtle",
-    trailingIcon: "i-lucide-arrow-right",
-  },
-]
-
 const ctaLinks: ButtonProps[] = [
   {
     label: "Coba sekarang",
@@ -38,7 +24,7 @@ const ctaLinks: ButtonProps[] = [
   },
   {
     label: "Jelajahi materi publik",
-    to: "/public-resourses",
+    to: "/resources/public",
     color: "neutral",
     variant: "subtle",
     trailingIcon: "i-lucide-arrow-right",
@@ -61,11 +47,6 @@ useSeoMeta({
     <div class="">
       <SectionHomePageHero />
       <UContainer class="space-y-16 mt-32">
-        <!-- <UPageHero
-          description="Create courses and cheatsheets with AI-powered generator."
-          :links="heroLinks"
-          title="AI-powered courses and cheatsheets generator for everyone"
-        /> -->
         <section class="space-y-12">
           <div class="flex flex-col gap-3 text-center">
             <h2 class="text-3xl font-semibold sm:text-4xl">Fitur yang bikin kamu fokus belajar</h2>

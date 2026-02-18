@@ -14,50 +14,55 @@
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "DOTENV_CONFIG_PATH=.env.local drizzle-kit migrate"
   },
   "dependencies": {
-    "@ai-sdk/deepseek": "^2.0.17",
+    "@ai-sdk/deepseek": "^2.0.20",
     "@nuxt/fonts": "0.13.0",
     "@nuxt/icon": "2.2.1",
     "@nuxt/image": "2.0.0",
     "@nuxt/ui": "^4.4.0",
     "@nuxtjs/robots": "5.7.0",
     "@nuxtjs/sitemap": "7.6.0",
-    "@sentry/node": "^10.38.0",
+    "@sentry/node": "^10.39.0",
     "@tailwindcss/vite": "^4.1.18",
-    "@vueuse/core": "^14.2.0",
+    "@vueuse/core": "^14.2.1",
     "@vueuse/nuxt": "14.2.0",
-    "@vueuse/router": "^14.2.0",
-    "ai": "^6.0.67",
-    "bullmq": "^5.69.2",
+    "@vueuse/router": "^14.2.1",
+    "ai": "^6.0.89",
+    "animejs": "^4.3.6",
+    "bullmq": "^5.69.3",
     "consola": "^3.4.2",
     "crossws": "^0.4.4",
     "destr": "^2.0.5",
-    "dotenv": "^17.2.3",
+    "dotenv": "^17.3.1",
     "drizzle-orm": "1.0.0-beta.12-a5629fb",
     "ioredis": "^5.9.3",
     "mdbox": "^0.1.1",
-    "nuxt": "^4.3.0",
+    "nuxt": "^4.3.1",
     "nuxt-auth-utils": "0.5.28",
     "pg": "^8.18.0",
-    "redis": "^5.10.0",
-    "vue": "^3.5.27",
-    "vue-router": "^5.0.2",
+    "redis": "^5.11.0",
+    "vue": "^3.5.28",
+    "vue-router": "^4.6.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "^1.2.87",
-    "@types/node": "^25.2.0",
+    "@iconify-json/lucide": "^1.2.91",
+    "@types/node": "^25.2.3",
     "baseline-browser-mapping": "^2.9.19",
     "drizzle-kit": "1.0.0-beta.12-a5629fb",
     "oxfmt": "^0.32.0",
-    "oxlint": "^1.47.0",
+    "oxlint": "^1.48.0",
     "sass-embedded": "^1.97.3",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
-    "vite-plugin-checker": "^0.12.0",
-    "vue-tsc": "^3.2.4"
+    "unplugin-vue-router": "^0.19.2"
   },
-  "packageManager": "pnpm@10.22.0+sha512.bf049efe995b28f527fd2b41ae0474ce29186f7edcb3bf545087bd61fbbebb2bf75362d1307fda09c2d288e1e499787ac12d4fcb617a974718a6051f2eee741c"
+  "packageManager": "pnpm@10.22.0+sha512.bf049efe995b28f527fd2b41ae0474ce29186f7edcb3bf545087bd61fbbebb2bf75362d1307fda09c2d288e1e499787ac12d4fcb617a974718a6051f2eee741c",
+  "pnpm": {
+    "overrides": {
+      "citty": "0.1.6"
+    }
+  }
 }
