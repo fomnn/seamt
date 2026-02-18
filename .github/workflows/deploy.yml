@@ -3,7 +3,9 @@ name: Deploy
 on:
   release:
     types: [published] # trigger when release is published
+
   workflow_dispatch: # manual trigger
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
@@ -52,6 +54,13 @@ jobs:
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Deploy via SSH
