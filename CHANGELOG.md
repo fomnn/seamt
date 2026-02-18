@@ -1,3 +1,10 @@
+# [0.2.0](https://github.com/fomnn/seamt/compare/v0.1.0...v0.2.0) (2026-02-18)
+
+
+### Features
+
+* add error handling with custom error page and API error propagation ([591cedc](https://github.com/fomnn/seamt/commit/591cedc2d986eafc45161f49fcefc4689c52aed2))
+
 # [0.1.0](https://github.com/fomnn/seamt/compare/v0.0.1...v0.1.0) (2026-02-18)
 
 
