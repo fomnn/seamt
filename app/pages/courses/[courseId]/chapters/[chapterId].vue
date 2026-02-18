@@ -1,13 +1,17 @@
 <script lang="ts" setup>
 const route = useRoute("courses-courseId-chapters-chapterId")
 
-const { data: chapter } = await useFetch(
+const { data: chapter, error: chapterError } = await useFetch(
   `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`,
 )
 const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters`)
 const { data: subChapters } = await useFetch(
   `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/subchapters`,
 )
+
+if (chapterError.value) {
+  throw createError(chapterError.value)
+}
 
 const totalChapters = chapters.value?.length
 const currentChapterOrder = chapter.value?.order

@@ -4,10 +4,16 @@ import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 
 const route = useRoute("courses-courseId-overview")
 
-const { data: course } = await useFetch(`/api/courses/${route.params.courseId as NotAnEmptyString}`)
+const { data: course, error: courseError } = await useFetch(
+  `/api/courses/${route.params.courseId as NotAnEmptyString}`,
+)
 const { data: chapters } = await useFetch(
   `/api/courses/${route.params.courseId as NotAnEmptyString}/chapters`,
 )
+
+if (courseError.value) {
+  throw createError(courseError.value)
+}
 
 const items = computed(
   () =>
@@ -45,11 +51,6 @@ useSeoMeta({
 <template>
   <UContainer class="space-y-8">
     <UPageHeader :description="courseDescription" headline="Course Overview" :title="courseTitle" />
-    <!-- <UStepper
-			class="w-full"
-			:items="items"
-			orientation="vertical"
-		/> -->
     <UPageGrid>
       <UPageCard v-for="(card, index) in items" :key="index" v-bind="card" spotlight />
     </UPageGrid>
