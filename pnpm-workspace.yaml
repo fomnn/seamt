@@ -1,7 +1,10 @@
+packages:
+  - "."
+
 onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - '@sentry/cli'
-  - '@tailwindcss/oxide'
+  - "@parcel/watcher"
+  - "@sentry/cli"
+  - "@tailwindcss/oxide"
   - esbuild
   - msgpackr-extract
   - sharp

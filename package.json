@@ -9,6 +9,7 @@
     "preview": "pnpm run build",
     "postinstall": "nuxt prepare",
     "commit": "cz",
+    "test": "echo 'No tests yet'",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
