@@ -1,3 +1,10 @@
+## [99.100.1](https://github.com/fomnn/seamt/compare/v99.100.0...v99.100.1) (2026-02-18)
+
+
+### Bug Fixes
+
+* trigger deploy on release event instead of tag ([bedbae3](https://github.com/fomnn/seamt/commit/bedbae311ed966affe4f71052367b7e140194e3c))
+
 # [99.100.0](https://github.com/fomnn/seamt/compare/v99.99.99...v99.100.0) (2026-02-18)
 
 
