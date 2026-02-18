@@ -1,3 +1,10 @@
+# [0.1.0](https://github.com/fomnn/seamt/compare/v0.0.1...v0.1.0) (2026-02-18)
+
+
+### Features
+
+* init semantic version ([3953d6a](https://github.com/fomnn/seamt/commit/3953d6ad66204bc04b2366ee008e3b957867d985))
+
 # [99.101.0](https://github.com/fomnn/seamt/compare/v99.100.1...v99.101.0) (2026-02-18)
 
 
