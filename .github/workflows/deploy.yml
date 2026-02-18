@@ -1,11 +1,9 @@
 name: Deploy
 
 on:
-  push:
-    tags:
-      - 'v*'  # ONLY trigger when there is a tag like v0.1.0, v0.2.0, v1.0.0
-  workflow_dispatch:  # Manual trigger if needed
-
+  release:
+    types: [published] # trigger when release is published
+  workflow_dispatch: # manual trigger
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
@@ -17,7 +15,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}  # Checkout according to the tag
+          ref: ${{ github.ref }} # Checkout according to the tag
 
       - name: Get version from tag
         id: version
@@ -65,25 +63,25 @@ jobs:
           script: |
             # Login to GHCR
             echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            
+
             # Go to app directory
             cd ~/seamt-app
-            
+
             # Get version from tag
             VERSION="${{ steps.version.outputs.version }}"
-            
+
             echo "🚀 Deploying version: $VERSION"
-            
+
             # Update image tag in docker-compose.yml
             # Assume docker-compose.yml has: image: ghcr.io/fomnn/seamt:latest
             sed -i "s|image: ghcr.io/${{ github.repository }}:latest|image: ghcr.io/${{ github.repository }}:${VERSION}|g" docker-compose.yml
-            
+
             # Pull image
             docker compose pull
-            
+
             # Restart containers
             docker compose down
             docker compose up -d --remove-orphans
-            
+
             # Reset to latest for next deploy (optional)
             sed -i "s|image: ghcr.io/${{ github.repository }}:${VERSION}|image: ghcr.io/${{ github.repository }}:latest|g" docker-compose.yml
