@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "formulahendry.auto-rename-tag",
+    "antfu.goto-alias",
+    "usernamehw.errorlens",
+    "oxc.oxc-vscode",
+    "yoavbls.pretty-ts-errors",
+    "bradlc.vscode-tailwindcss",
+    "vue.volar",
+    "editorconfig.editorconfig",
+    "antfu.smart-clicks"
+  ]
+}
