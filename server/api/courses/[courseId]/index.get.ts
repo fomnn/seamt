@@ -1,16 +1,11 @@
 import type { EventHandlerRequest, H3Event } from "h3"
 
-import { z } from "zod"
-import { CACHE_NAMES } from "~~/server/constants/cache"
-import db from "~~/server/db"
-
-const DetailCourseParamsSchema = z.object({
-  courseId: z.string(),
-})
+import { CACHED_HANDLER_NAMES } from "#server/constants/cache"
+import db from "#server/db"
 
 export default defineCachedEventHandler(
   async (event) => {
-    const { courseId } = await getValidatedRouterParams(event, DetailCourseParamsSchema.parse)
+    const { courseId } = getValidatedRouterParamsByNames(event, "courseId")
 
     const session = await getUserSession(event)
 
@@ -34,7 +29,7 @@ export default defineCachedEventHandler(
     return course
   },
   {
-    name: CACHE_NAMES.COURSE,
+    name: CACHED_HANDLER_NAMES.COURSE,
     getKey: (event: H3Event<EventHandlerRequest>) => {
       const courseId = getRouterParam(event, "courseId")!
       return courseId

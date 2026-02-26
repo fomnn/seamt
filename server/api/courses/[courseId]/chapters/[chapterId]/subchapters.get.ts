@@ -1,7 +1,7 @@
 import type { EventHandlerRequest, H3Event } from "h3"
 
 import { z } from "zod"
-import { CACHE_NAMES } from "~~/server/constants/cache"
+import { CACHED_HANDLER_NAMES } from "~~/server/constants/cache"
 import db from "~~/server/db"
 
 const CourseChapterSubChaptersParamsSchema = z.object({
@@ -25,7 +25,7 @@ export default defineCachedEventHandler(
     return subChapters
   },
   {
-    name: CACHE_NAMES.COURSE_CHAPTER_SUBCHAPTERS,
+    name: CACHED_HANDLER_NAMES.COURSE_CHAPTER_SUBCHAPTERS,
     getKey: (event: H3Event<EventHandlerRequest>) => {
       const chapterId = getRouterParam(event, "chapterId")!
       return chapterId

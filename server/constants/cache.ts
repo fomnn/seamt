@@ -1,4 +1,4 @@
-export enum CACHE_NAMES {
+export enum CACHED_HANDLER_NAMES {
   COURSE = "course",
   COURSE_CHAPTERS = "courseChapters",
   COURSE_CHAPTER = "courseChapter",
