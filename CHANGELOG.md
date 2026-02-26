@@ -1,3 +1,10 @@
+# [0.3.0](https://github.com/fomnn/seamt/compare/v0.2.0...v0.3.0) (2026-02-26)
+
+
+### Features
+
+* simplify deployment workflow by using environment variable for version management ([f5038c0](https://github.com/fomnn/seamt/commit/f5038c01e38dd52db1d2b9f03e356bd9328da12b))
+
 # [0.2.0](https://github.com/fomnn/seamt/compare/v0.1.0...v0.2.0) (2026-02-18)
 
 
