@@ -1,6 +1,5 @@
 {
   "recommendations": [
-    "formulahendry.auto-rename-tag",
     "antfu.goto-alias",
     "usernamehw.errorlens",
     "oxc.oxc-vscode",
@@ -8,6 +7,7 @@
     "bradlc.vscode-tailwindcss",
     "vue.volar",
     "editorconfig.editorconfig",
-    "antfu.smart-clicks"
+    "antfu.smart-clicks",
+    "formulahendry.auto-close-tag"
   ]
 }
