@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/fomnn/seamt:latest
+    image: ghcr.io/fomnn/seamt:${APP_VERSION:-latest}
     container_name: seamt_app
     restart: always
     env_file: .env

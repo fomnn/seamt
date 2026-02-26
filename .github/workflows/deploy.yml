@@ -77,20 +77,13 @@ jobs:
             cd ~/seamt-app
 
             # Get version from tag
-            VERSION="${{ steps.version.outputs.version }}"
+            VERSION="${{ needs.build-and-push.outputs.version }}"
 
             echo "🚀 Deploying version: $VERSION"
 
-            # Update image tag in docker-compose.yml
-            # Assume docker-compose.yml has: image: ghcr.io/fomnn/seamt:latest
-            sed -i "s|image: ghcr.io/${{ github.repository }}:latest|image: ghcr.io/${{ github.repository }}:${VERSION}|g" docker-compose.yml
+            # Pull image with specific version
+            APP_VERSION=$VERSION docker compose pull
 
-            # Pull image
-            docker compose pull
-
-            # Restart containers
+            # Restart containers with specific version
             docker compose down
-            docker compose up -d --remove-orphans
-
-            # Reset to latest for next deploy (optional)
-            sed -i "s|image: ghcr.io/${{ github.repository }}:${VERSION}|image: ghcr.io/${{ github.repository }}:latest|g" docker-compose.yml
+            APP_VERSION=$VERSION docker compose up -d --remove-orphans
