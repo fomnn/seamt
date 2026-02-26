@@ -4,5 +4,5 @@
   "semi": false,
   "insertFinalNewline": true,
   "experimentalSortImports": {},
-  "ignorePatterns": ["api-collection/*", "migrations/*"]
+  "ignorePatterns": ["api-collection/*", "migrations/*", "*.md"]
 }
