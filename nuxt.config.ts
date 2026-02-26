@@ -77,6 +77,16 @@ export default defineNuxtConfig({
     port: 3100,
   },
 
+  components: {
+    dirs: [
+      {
+        path: "~/components/sections",
+        prefix: "S",
+      },
+      "~/components",
+    ],
+  },
+
   site: {
     indexable: true,
     url: "https://seamt.fomnn.org",

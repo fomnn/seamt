@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ButtonProps, PageCardProps } from "@nuxt/ui"
+import type { PageCardProps } from "@nuxt/ui"
 
 const features: PageCardProps[] = [
   {
@@ -17,20 +17,6 @@ const features: PageCardProps[] = [
   },
 ]
 
-const ctaLinks: ButtonProps[] = [
-  {
-    label: "Coba sekarang",
-    to: "/generate",
-  },
-  {
-    label: "Jelajahi materi publik",
-    to: "/resources/public",
-    color: "neutral",
-    variant: "subtle",
-    trailingIcon: "i-lucide-arrow-right",
-  },
-]
-
 useSeoMeta({
   title: "Seamt - AI-powered Learning Platform",
   description: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
@@ -45,7 +31,7 @@ useSeoMeta({
 <template>
   <div>
     <div class="">
-      <SectionHomePageHero />
+      <SHomePageHero />
       <UContainer class="space-y-16 mt-32">
         <section class="space-y-12">
           <div class="flex flex-col gap-3 text-center">
@@ -58,13 +44,10 @@ useSeoMeta({
             <UPageCard v-for="(feature, index) in features" :key="index" v-bind="feature" />
           </UPageGrid>
         </section>
-        <UPageCTA
-          description="Kolaborasikan mentor, kurasi perjalanan belajar personal, dan otomatisasi evaluasi tanpa ribet."
-          :links="ctaLinks"
-          title="Bangun pengalaman belajar yang bikin orang terus kembali"
-          variant="subtle"
-        />
       </UContainer>
+      <div class="px-16">
+        <SHomePageCta />
+      </div>
     </div>
   </div>
 </template>
