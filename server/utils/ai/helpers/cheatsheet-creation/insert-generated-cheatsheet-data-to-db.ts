@@ -1,5 +1,6 @@
+import type { Database } from "~~/server/utils/db"
+
 import { eq } from "drizzle-orm"
-import db from "~~/server/db"
 import {
   cheatsheetAvailabilityTable,
   cheatsheetSectionEntriesTable,
@@ -16,10 +17,12 @@ export async function insertGeneratedCheatsheetDataToDb({
   cheatsheetId,
   userId,
   data,
+  db,
 }: {
   cheatsheetId: string
   userId: string
   data: GeneratedCheatsheet
+  db: Database
 }) {
   const { cheatsheet, sections } = data
 

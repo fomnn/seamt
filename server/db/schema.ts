@@ -1,39 +1,45 @@
 import { defineRelations } from "drizzle-orm"
-import { boolean, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 const availabilityStatusEnum = ["generated", "in_progress", "failed"] as const
 
 const timestamps = {
-  createdAt: timestamp("created_at").$defaultFn(() => new Date()),
-  updatedAt: timestamp("updated_at")
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
     .$defaultFn(() => new Date())
     .$onUpdateFn(() => new Date()),
 }
 
-export const usersTable = pgTable("users_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const usersTable = sqliteTable("users_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
-  archivedAt: timestamp("archived_at"),
+  archivedAt: integer("archived_at", { mode: "timestamp" }),
   ...timestamps,
 })
 
-export const coursesTable = pgTable("courses_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const coursesTable = sqliteTable("courses_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   topic: text("topic").notNull(),
   description: text("description").notNull(),
-  isPublic: boolean("is_public").notNull().default(false),
-  userId: uuid("user_id")
+  isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
+  userId: text("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
-  archivedAt: timestamp("archived_at"),
+  archivedAt: integer("archived_at", { mode: "timestamp" }),
   ...timestamps,
 })
 
-export const courseChaptersTable = pgTable("course_chapters_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  courseId: uuid("course_id")
+export const courseChaptersTable = sqliteTable("course_chapters_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  courseId: text("course_id")
     .notNull()
     .references(() => coursesTable.id, { onDelete: "cascade" }),
   order: integer("order").notNull(),
@@ -44,9 +50,11 @@ export const courseChaptersTable = pgTable("course_chapters_table", {
   ...timestamps,
 })
 
-export const courseSubChaptersTable = pgTable("course_sub_chapters_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  chapterId: uuid("chapter_id")
+export const courseSubChaptersTable = sqliteTable("course_sub_chapters_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  chapterId: text("chapter_id")
     .notNull()
     .references(() => courseChaptersTable.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
@@ -54,43 +62,51 @@ export const courseSubChaptersTable = pgTable("course_sub_chapters_table", {
   ...timestamps,
 })
 
-export const courseQuizzesTable = pgTable("course_quizzes_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  chapterId: uuid("chapter_id")
+export const courseQuizzesTable = sqliteTable("course_quizzes_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  chapterId: text("chapter_id")
     .notNull()
     .references(() => courseChaptersTable.id, { onDelete: "cascade" }),
   question: text("question").notNull(),
-  options: text("options").array().notNull(),
+  options: text("options", { mode: "json" }).$type<string[]>().notNull(),
   answer: text("answer").notNull(),
   explanation: text("explanation").notNull(),
   ...timestamps,
 })
 
-export const courseAvailabilityTable = pgTable("course_availability_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const courseAvailabilityTable = sqliteTable("course_availability_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   status: text("status", { enum: availabilityStatusEnum }).notNull(),
   topic: text("topic").notNull(),
-  isPublic: boolean("is_public").notNull().default(false),
-  userId: uuid("user_id")
+  isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
+  userId: text("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
-  courseId: uuid("course_id").notNull(),
+  courseId: text("course_id").notNull(),
   ...timestamps,
 })
 
-export const cheatsheetsTable = pgTable("cheatsheets_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const cheatsheetsTable = sqliteTable("cheatsheets_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  userId: uuid("user_id")
+  userId: text("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
   ...timestamps,
 })
 
-export const cheatsheetSectionsTable = pgTable("cheatsheet_sections_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  cheatsheetId: uuid("cheatsheet_id")
+export const cheatsheetSectionsTable = sqliteTable("cheatsheet_sections_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  cheatsheetId: text("cheatsheet_id")
     .notNull()
     .references(() => cheatsheetsTable.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
@@ -99,9 +115,11 @@ export const cheatsheetSectionsTable = pgTable("cheatsheet_sections_table", {
   ...timestamps,
 })
 
-export const cheatsheetSectionEntriesTable = pgTable("cheatsheet_section_entries_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  sectionId: uuid("section_id")
+export const cheatsheetSectionEntriesTable = sqliteTable("cheatsheet_section_entries_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  sectionId: text("section_id")
     .notNull()
     .references(() => cheatsheetSectionsTable.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
@@ -110,15 +128,17 @@ export const cheatsheetSectionEntriesTable = pgTable("cheatsheet_section_entries
   ...timestamps,
 })
 
-export const cheatsheetAvailabilityTable = pgTable("cheatsheet_availability_table", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const cheatsheetAvailabilityTable = sqliteTable("cheatsheet_availability_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   status: text("status", { enum: availabilityStatusEnum }).notNull(),
   topic: text("topic").notNull(),
-  isPublic: boolean("is_public").notNull().default(false),
-  userId: uuid("user_id")
+  isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
+  userId: text("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
-  cheatsheetId: uuid("cheatsheet_id").notNull(),
+  cheatsheetId: text("cheatsheet_id").notNull(),
   ...timestamps,
 })
 

@@ -1,5 +1,4 @@
 import z from "zod/v4"
-import db from "~~/server/db"
 
 const getCoursesQuerySchema = z.object({
   mine: z
@@ -9,7 +8,8 @@ const getCoursesQuerySchema = z.object({
     .transform((value) => value === "true" || value === "1"),
 })
 
-export default defineEventHandler(async (event) => {
+export default eventHandler(async (event) => {
+  const db = useDatabase(event.context.cloudflare.env.DB)
   const { mine } = await getValidatedQuery(event, getCoursesQuerySchema.parse)
 
   const session = await getUserSession(event)

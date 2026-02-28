@@ -1,6 +1,7 @@
+import type { Database } from "~~/server/utils/db"
+
 import { eq } from "drizzle-orm"
 import { createError } from "h3"
-import db from "~~/server/db"
 import { cheatsheetAvailabilityTable } from "~~/server/db/schema"
 
 import type { CreateCheatsheetInput, GeneratedCheatsheet } from "./types"
@@ -43,7 +44,8 @@ export async function processCheatsheetCreation({
   topic,
   cheatsheetId,
   userId,
-}: CreateCheatsheetInput) {
+  db,
+}: CreateCheatsheetInput & { db: Database }) {
   try {
     const generatedCheatsheetData = await generateCheatsheet(topic)
     console.log(`Generated ${generatedCheatsheetData.sections.length} sections with entries`)
@@ -52,7 +54,12 @@ export async function processCheatsheetCreation({
       throw createError({ statusCode: 500, message: "No sections generated" })
     }
 
-    await insertGeneratedCheatsheetDataToDb({ cheatsheetId, userId, data: generatedCheatsheetData })
+    await insertGeneratedCheatsheetDataToDb({
+      cheatsheetId,
+      userId,
+      data: generatedCheatsheetData,
+      db,
+    })
     console.log(`Generated cheatsheet with id ${cheatsheetId} and topic ${topic}`)
   } catch (error) {
     try {

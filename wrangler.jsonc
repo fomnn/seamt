@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "seamt",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2025-10-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".output/public",
+    "binding": "ASSETS",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seamt",
+      "database_id": "be4e4526-48d0-449e-a5f5-d47ba660cdf0",
+      "migrations_dir": "./d1-migrations",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV_CACHE",
+      "id": "db59a4bee47b4d939e5f5594817b05b5",
+    },
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "QUEUE_RESOURCE_CREATION",
+        "queue": "1481641de3d249ffbebed72b9130a8a8",
+      },
+    ],
+    "consumers": [
+      {
+        "queue": "1481641de3d249ffbebed72b9130a8a8",
+        "max_batch_size": 10,
+      },
+    ],
+  },
+  "observability": {
+    "logs": {
+      "enabled": false,
+      "invocation_logs": true,
+    },
+  },
+}

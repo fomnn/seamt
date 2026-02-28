@@ -1,46 +1,34 @@
-import { randomUUID } from "node:crypto"
 import { cheatsheetAvailabilityTable, courseAvailabilityTable } from "~~/server/db/schema"
 import { GenerationBodySchema } from "~~/shared/validations/course-creation"
 
-import db from "../db"
-import { createResourceCreationJob } from "../queues/resource-creation"
-
-export default defineEventHandler(async (event) => {
+export default eventHandler(async (event) => {
   const { topic, type } = await readValidatedBody(event, GenerationBodySchema.parse)
   const { user } = await requireUserSession(event)
 
+  const db = useDatabase(event.context.cloudflare.env.DB)
+  const queue = event.context.cloudflare.env.QUEUE_RESOURCE_CREATION
+
   if (type === "course") {
-    const courseId = randomUUID()
-    await createResourceCreationJob({
-      resourceId: courseId,
-      topic,
-      type,
-      userId: user.id,
-    })
-    console.log("send to queue")
+    const courseId = crypto.randomUUID()
     await db.insert(courseAvailabilityTable).values({
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       courseId,
       status: "in_progress",
       topic,
       userId: user.id,
     })
+    event.waitUntil(processCourseCreation({ topic, courseId, userId: user.id, db }))
+    logger.info("Resource creation job sent to queue")
   } else if (type === "cheatsheet") {
-    const cheatsheetId = randomUUID()
-    await createResourceCreationJob({
-      resourceId: cheatsheetId,
-      topic,
-      type,
-      userId: user.id,
-    })
-    console.log("send to queue")
+    const cheatsheetId = crypto.randomUUID()
     await db.insert(cheatsheetAvailabilityTable).values({
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       cheatsheetId,
       status: "in_progress",
       topic,
       userId: user.id,
     })
+    await queue.send({ type, topic, userId: user.id, resourceId: cheatsheetId })
   } else {
     return
   }

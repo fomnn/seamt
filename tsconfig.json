@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "types": ["./worker-configuration.d.ts", "node", "./env.d.ts"]
+    "types": ["node"]
   },
   "references": [
     {
