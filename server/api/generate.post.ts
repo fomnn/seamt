@@ -17,7 +17,9 @@ export default eventHandler(async (event) => {
       topic,
       userId: user.id,
     })
-    event.waitUntil(processCourseCreation({ topic, courseId, userId: user.id, db }))
+    event.context.cloudflare.context.waitUntil(
+      processCourseCreation({ topic, courseId, userId: user.id, db }),
+    )
     logger.info("Resource creation job sent to queue")
   } else if (type === "cheatsheet") {
     const cheatsheetId = crypto.randomUUID()
