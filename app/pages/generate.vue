@@ -7,6 +7,7 @@ const toast = useToast()
 const formGenerateRef = useTemplateRef("formGenerateRef")
 
 const topic = ref("ts generics")
+const visibility = ref<"public" | "private">("public")
 
 const isLoading = ref(false)
 let generationType: GenerationType
@@ -22,6 +23,7 @@ async function generateCourse() {
   const body: z.infer<typeof GenerationBodySchema> = {
     topic: topic.value,
     type: generationType,
+    visibility: visibility.value,
   }
 
   await $fetch("/api/generate", {
@@ -56,8 +58,8 @@ useSeoMeta({
 <template>
   <UContainer class="flex flex-col gap-4">
     <UPageHeader
-      description="Buat materi baru dengan cepat dan mudah."
-      headline="Generate Course or Cheatsheet"
+      description="Enter a topic and AI will handle the rest."
+      headline="Generate Content"
       title="Buat materi baru dengan cepat dan mudah."
     />
     <UAlert
@@ -82,43 +84,57 @@ useSeoMeta({
       title="You're not logged in yet!"
       variant="soft"
     />
-    <UCard>
-      <template #header>
-        <h1 class="text-xl">Generate Course or Cheatsheet</h1>
-      </template>
-      <UForm ref="formGenerateRef" @submit.prevent="generateCourse">
-        <UFormField description="Write the topic of the course" label="Topic">
-          <UInput
-            id="topic"
-            v-model="topic"
-            class="block"
-            :disabled="!loggedIn"
-            name="topic"
-            type="text"
-          />
-        </UFormField>
-      </UForm>
-      <template #footer>
-        <div class="flex gap-2 justify-end">
-          <!-- <UButton
-            class="cursor-pointer"
-            color="secondary"
-            :disabled="!loggedIn || isLoading"
-            type="button"
-            @click="submitGenerateCourseButtonClicked('cheatsheet')"
-          >
-            Generate Cheatsheet
-          </UButton> -->
-          <UButton
-            class="cursor-pointer"
-            :disabled="!loggedIn || isLoading"
-            type="button"
-            @click="submitGenerateCourseButtonClicked('course')"
-          >
-            Generate Course
-          </UButton>
-        </div>
-      </template>
-    </UCard>
+    <UForm ref="formGenerateRef" class="space-y-6" @submit.prevent="generateCourse">
+      <UFormField
+        description="What do you want to learn about? (e.g. 'Advanced Vue Composition API', 'Cooking Pasta')"
+        label="Topic"
+        name="topic"
+        required
+      >
+        <UInput
+          id="topic"
+          v-model="topic"
+          class="w-full"
+          :disabled="!loggedIn"
+          icon="solar:text-field-focus-line-duotone"
+          placeholder="e.g. TypeScript Generics"
+          size="lg"
+          type="text"
+        />
+      </UFormField>
+
+      <UFormField
+        description="Choose who can see this resource after it's generated."
+        label="Visibility"
+        name="visibility"
+      >
+        <VisibilitySelector v-model="visibility" :disabled="!loggedIn" />
+      </UFormField>
+    </UForm>
+    <div class="flex items-center justify-between gap-4">
+      <div class="text-xs text-gray-500 flex items-center gap-1">
+        <UIcon name="solar:info-circle-line-duotone" />
+        <span>Generation usually takes 2-3 minutes.</span>
+      </div>
+      <div class="flex gap-3">
+        <!-- <UButton
+          class="cursor-pointer"
+          color="neutral"
+          :disabled="!loggedIn || isLoading"
+          icon="solar:document-text-line-duotone"
+          label="Generate Cheatsheet"
+          variant="ghost"
+          @click="submitGenerateCourseButtonClicked('cheatsheet')"
+        /> -->
+        <UButton
+          class="cursor-pointer"
+          :disabled="!loggedIn || isLoading"
+          icon="solar:play-stream-line-duotone"
+          label="Generate Course"
+          :loading="isLoading"
+          @click="submitGenerateCourseButtonClicked('course')"
+        />
+      </div>
+    </div>
   </UContainer>
 </template>

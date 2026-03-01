@@ -275,6 +275,7 @@ export async function processCourseCreation({
   topic,
   courseId,
   userId,
+  visibility,
   db,
 }: CreateCourseInput & { db: Database }) {
   try {
@@ -286,7 +287,13 @@ export async function processCourseCreation({
       throw createError({ statusCode: 500, message: "No chapters generated" })
     }
 
-    await insertGeneratedCourseDataToDb({ courseId, userId, data: generatedCourseData, db })
+    await insertGeneratedCourseDataToDb({
+      courseId,
+      userId,
+      data: generatedCourseData,
+      db,
+      visibility,
+    })
 
     logger.success(`Generated course with id ${courseId} and topic ${topic}`)
   } catch (error) {

@@ -96,6 +96,7 @@ export const cheatsheetsTable = sqliteTable("cheatsheets_table", {
     .$defaultFn(() => crypto.randomUUID()),
   title: text("title").notNull(),
   description: text("description").notNull(),
+  isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
   userId: text("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
