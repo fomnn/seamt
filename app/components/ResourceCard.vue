@@ -7,6 +7,7 @@ const {
   isPublic,
   to,
   editable = false,
+  author,
 } = defineProps<{
   courseId: string
   title: string
@@ -15,6 +16,7 @@ const {
   icon?: string
   isPublic?: boolean
   editable?: boolean
+  author?: string
 }>()
 
 const isOpen = ref(false)
@@ -113,7 +115,7 @@ onClickOutside(menuRef, () => {
       </div>
     </div>
 
-    <div class="relative z-10 mt-4">
+    <div class="flex flex-col z-10 mt-4">
       <component
         :is="to ? NuxtLink : 'h3'"
         :to="to"
@@ -124,6 +126,9 @@ onClickOutside(menuRef, () => {
       <p class="mt-2 text-sm text-gray-600 line-clamp-3 dark:text-gray-400">
         {{ description }}
       </p>
+      <div v-if="author" class="text-xs text-gray-500 dark:text-gray-400 mt-3">
+        <Icon name="solar:user-hand-up-linear" /> oleh <span class="font-medium capitalize">{{ author }}</span>
+      </div>
     </div>
   </div>
 </template>

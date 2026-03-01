@@ -17,6 +17,7 @@ const coursesGrids = computed(() =>
     description: course.description,
     courseId: course.id,
     to: `/courses/${course.id}/overview`,
+    author: course.user?.name,
   })),
 )
 
