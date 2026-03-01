@@ -39,7 +39,8 @@
     "crossws": "^0.4.4",
     "destr": "^2.0.5",
     "dotenv": "^17.3.1",
-    "drizzle-orm": "1.0.0-beta.12-a5629fb",
+    "drizzle-orm": "1.0.0-beta.15-9485290",
+    "ioredis": "^5.9.3",
     "mdbox": "^0.1.1",
     "nuxt": "^4.3.1",
     "nuxt-auth-utils": "0.5.28",
@@ -58,7 +59,7 @@
     "baseline-browser-mapping": "^2.9.19",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
-    "drizzle-kit": "1.0.0-beta.12-a5629fb",
+    "drizzle-kit": "1.0.0-beta.15-9485290",
     "oxfmt": "^0.32.0",
     "oxlint": "^1.48.0",
     "sass-embedded": "^1.97.3",
@@ -74,7 +75,7 @@
       "path": "./node_modules/cz-conventional-changelog"
     }
   },
-  "packageManager": "pnpm@10.22.0+sha512.bf049efe995b28f527fd2b41ae0474ce29186f7edcb3bf545087bd61fbbebb2bf75362d1307fda09c2d288e1e499787ac12d4fcb617a974718a6051f2eee741c",
+  "packageManager": "pnpm@10.30.2+sha512.36cdc707e7b7940a988c9c1ecf88d084f8514b5c3f085f53a2e244c2921d3b2545bc20dd4ebe1fc245feec463bb298aecea7a63ed1f7680b877dc6379d8d0cb4",
   "pnpm": {
     "overrides": {
       "citty": "0.1.6"

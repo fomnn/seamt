@@ -7,15 +7,18 @@ const resourceType = useRouteQuery<ResourceType>("type", "courses")
 
 const { loggedIn } = useUserSession()
 
-const { data: courses } = await useFetch("/api/courses")
+const { data: courses } = await useFetch("/api/courses", {
+  key: "courses",
+})
 const { data: cheatsheets } = await useFetch("/api/cheatsheets", {
   lazy: true,
 })
 
 const coursesGrids = computed(() =>
-  courses.value?.map<PageCardProps>((course) => ({
+  courses.value?.map((course) => ({
     title: course.topic,
     description: course.description,
+    courseId: course.id,
     to: `/courses/${course.id}/overview`,
   })),
 )
@@ -80,28 +83,15 @@ useSeoMeta({
 
     <template v-if="resourceType === 'courses'">
       <UPageGrid>
-        <UPageCard
+        <ResourceCard
           v-for="(course, index) in coursesGrids"
           :key="index"
-          icon="solar:book-2-line-duotone"
-          spotlight
-          variant="subtle"
+          icon="i-solar-book-2-line-duotone"
           v-bind="course"
-        >
-          <template #title>
-            <h3 class="text-xl">
-              {{ course.title }}
-            </h3>
-          </template>
-          <template #description>
-            <p class="line-clamp-3">
-              {{ course.description }}
-            </p>
-          </template>
-        </UPageCard>
+        />
       </UPageGrid>
     </template>
-    <template v-else>
+    <!-- <template v-else>
       <UPageGrid>
         <UPageCard
           v-for="(cheatsheet, index) in cheatsheetsGrids"
@@ -123,7 +113,7 @@ useSeoMeta({
           </template>
         </UPageCard>
       </UPageGrid>
-    </template>
+    </template> -->
 
     <section class="flex flex-col items-center gap-4 text-center">
       <UButton v-if="!loggedIn" to="/auth/signup" variant="outline">

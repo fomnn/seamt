@@ -1,12 +1,7 @@
-import { z } from "zod"
 import { cachedCourse } from "~~/server/db/queries/course"
 
-const DetailCourseParamsSchema = z.object({
-  courseId: z.string(),
-})
-
 export default eventHandler(async (event) => {
-  const { courseId } = await getValidatedRouterParams(event, DetailCourseParamsSchema.parse)
+  const { courseId } = getValidatedRouterParamsByNames(event, "courseId")
 
   const session = await getUserSession(event)
   logger.debug("session", session)
