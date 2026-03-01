@@ -41,11 +41,7 @@ const correctAnswersCount = computed(
     </UButton>
 
     <form v-if="showQuiz" class="mt-6 space-y-12" @submit.prevent="showResult = true">
-      <div
-        v-for="(question, index) in quizzes"
-        :key="question.id"
-        class=""
-      >
+      <div v-for="(question, index) in quizzes" :key="question.id" class="">
         <p class="text-xs font-semibold uppercase tracking-[0.25em] text-slate-300">
           Soal {{ index + 1 }}
         </p>

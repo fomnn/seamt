@@ -25,14 +25,13 @@
   "queues": {
     "producers": [
       {
-        "binding": "QUEUE_RESOURCE_CREATION",
-        "queue": "1481641de3d249ffbebed72b9130a8a8",
+        "queue": "seamt-resource-creation-queue",
+        "binding": "RESOURCE_CREATION_QUEUE",
       },
     ],
     "consumers": [
       {
-        "queue": "1481641de3d249ffbebed72b9130a8a8",
-        "max_batch_size": 10,
+        "queue": "seamt-resource-creation-queue",
       },
     ],
   },

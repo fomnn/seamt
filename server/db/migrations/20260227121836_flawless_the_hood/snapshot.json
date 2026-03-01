@@ -2,9 +2,7 @@
   "version": "7",
   "dialect": "sqlite",
   "id": "03bb221f-4d6b-4cd3-a30f-92042da0292a",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "ddl": [
     {
       "name": "cheatsheet_availability_table",
@@ -777,13 +775,9 @@
       "table": "users_table"
     },
     {
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "users_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -792,13 +786,9 @@
       "table": "cheatsheet_availability_table"
     },
     {
-      "columns": [
-        "section_id"
-      ],
+      "columns": ["section_id"],
       "tableTo": "cheatsheet_sections_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -807,13 +797,9 @@
       "table": "cheatsheet_section_entries_table"
     },
     {
-      "columns": [
-        "cheatsheet_id"
-      ],
+      "columns": ["cheatsheet_id"],
       "tableTo": "cheatsheets_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -822,13 +808,9 @@
       "table": "cheatsheet_sections_table"
     },
     {
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "users_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -837,13 +819,9 @@
       "table": "cheatsheets_table"
     },
     {
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "users_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -852,13 +830,9 @@
       "table": "course_availability_table"
     },
     {
-      "columns": [
-        "course_id"
-      ],
+      "columns": ["course_id"],
       "tableTo": "courses_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -867,13 +841,9 @@
       "table": "course_chapters_table"
     },
     {
-      "columns": [
-        "chapter_id"
-      ],
+      "columns": ["chapter_id"],
       "tableTo": "course_chapters_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -882,13 +852,9 @@
       "table": "course_quizzes_table"
     },
     {
-      "columns": [
-        "chapter_id"
-      ],
+      "columns": ["chapter_id"],
       "tableTo": "course_chapters_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -897,13 +863,9 @@
       "table": "course_sub_chapters_table"
     },
     {
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "users_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -912,99 +874,77 @@
       "table": "courses_table"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "cheatsheet_availability_table_pk",
       "table": "cheatsheet_availability_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "cheatsheet_section_entries_table_pk",
       "table": "cheatsheet_section_entries_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "cheatsheet_sections_table_pk",
       "table": "cheatsheet_sections_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "cheatsheets_table_pk",
       "table": "cheatsheets_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "course_availability_table_pk",
       "table": "course_availability_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "course_chapters_table_pk",
       "table": "course_chapters_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "course_quizzes_table_pk",
       "table": "course_quizzes_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "course_sub_chapters_table_pk",
       "table": "course_sub_chapters_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "courses_table_pk",
       "table": "courses_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "users_table_pk",
       "table": "users_table",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "email"
-      ],
+      "columns": ["email"],
       "nameExplicit": false,
       "name": "users_table_email_unique",
       "entityType": "uniques",
