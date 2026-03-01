@@ -1,3 +1,10 @@
+# [0.4.0](https://github.com/fomnn/seamt/compare/v0.3.0...v0.4.0) (2026-03-01)
+
+
+### Features
+
+* add course visibility toggle and deletion functionality with ResourceCard component ([ad344d0](https://github.com/fomnn/seamt/commit/ad344d089c0fc0002a471ff6aed0716202d5ba85))
+
 # [0.3.0](https://github.com/fomnn/seamt/compare/v0.2.0...v0.3.0) (2026-02-26)
 
 
