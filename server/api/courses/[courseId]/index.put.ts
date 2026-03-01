@@ -1,10 +1,10 @@
 import { coursesTable, InsertCourse } from "#server/db/schema"
 import { UpdateCourseSchema } from "#shared/validations/course"
 import { eq } from "drizzle-orm"
-import { CACHED_HANDLER_NAMES } from "~~/server/constants/cache"
-import db from "~~/server/db"
+import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
 
 export default defineEventHandler(async (event) => {
+  const db = useDatabase(event)
   const { courseId } = getValidatedRouterParamsByNames(event, "courseId")
   const { topic, description, isPublic } = await readValidatedBody(event, UpdateCourseSchema.parse)
 
@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
     .where(eq(coursesTable.id, courseId))
     .returning()
 
-  await invalidateCachedHandler(CACHED_HANDLER_NAMES.COURSE, courseId)
+  await invalidateCachedHandler(CACHED_FUNCTION_NAMES.COURSE, courseId)
 
   return updatedCourse
 })

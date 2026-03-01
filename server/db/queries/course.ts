@@ -1,5 +1,7 @@
 import type { H3Event } from "h3"
 
+import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
+
 export const cachedCourse = cachedFunction(
   async (event: H3Event, courseId: string) => {
     const db = useDatabase(event)
@@ -13,7 +15,7 @@ export const cachedCourse = cachedFunction(
     return course
   },
   {
-    name: "course",
+    name: CACHED_FUNCTION_NAMES.COURSE,
     getKey: (_event: H3Event, courseId: string) => courseId,
     maxAge: import.meta.dev ? 1 : 60 * 60 * 24 * 30,
   },

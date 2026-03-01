@@ -1,5 +1,5 @@
-import { H3Event } from "#imports"
 import { drizzle } from "drizzle-orm/d1"
+import { H3Event } from "h3"
 
 import { relations } from "../db/schema"
 

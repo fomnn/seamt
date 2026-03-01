@@ -1,5 +1,7 @@
 import type { H3Event } from "h3"
 
+import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
+
 export const cachedSubChaptersByChapterId = cachedFunction(
   async (event: H3Event, chapterId: string) => {
     const db = useDatabase(event)
@@ -13,7 +15,7 @@ export const cachedSubChaptersByChapterId = cachedFunction(
     return subChapters
   },
   {
-    name: "sub-chapters-by-chapter-id",
+    name: CACHED_FUNCTION_NAMES.COURSE_CHAPTER_SUBCHAPTERS,
     getKey: (_event: H3Event, chapterId: string) => chapterId,
     maxAge: import.meta.dev ? 1 : 60 * 60 * 24 * 30,
   },
