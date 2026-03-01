@@ -25,6 +25,11 @@ export default eventHandler(async (event) => {
   const courses = await db.query.coursesTable.findMany({
     with: {
       chapters: true,
+      user: {
+        columns: {
+          name: true,
+        },
+      },
     },
     where: {
       ...(mine && session.user

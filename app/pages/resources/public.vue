@@ -10,9 +10,6 @@ const { loggedIn } = useUserSession()
 const { data: courses } = await useFetch("/api/courses", {
   key: "courses",
 })
-const { data: cheatsheets } = await useFetch("/api/cheatsheets", {
-  lazy: true,
-})
 
 const coursesGrids = computed(() =>
   courses.value?.map((course) => ({
@@ -20,14 +17,7 @@ const coursesGrids = computed(() =>
     description: course.description,
     courseId: course.id,
     to: `/courses/${course.id}/overview`,
-  })),
-)
-
-const cheatsheetsGrids = computed(() =>
-  cheatsheets.value?.map<PageCardProps>((cheatsheet) => ({
-    title: cheatsheet.title,
-    description: cheatsheet.description,
-    to: `/cheatsheets/${cheatsheet.id}`,
+    author: course.user?.name,
   })),
 )
 
