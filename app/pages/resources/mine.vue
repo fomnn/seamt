@@ -9,24 +9,16 @@ const { data: courses } = await useFetch("/api/courses", {
   query: {
     mine: "1",
   },
-})
-const { data: cheatsheets } = await useFetch("/api/cheatsheets", {
-  lazy: true,
+  key: "my-courses",
 })
 
 const coursesGrids = computed(() =>
-  courses.value?.map<PageCardProps>((course) => ({
+  courses.value?.map((course) => ({
     title: course.topic,
     description: course.description,
     to: `/courses/${course.id}/overview`,
-  })),
-)
-
-const cheatsheetsGrids = computed(() =>
-  cheatsheets.value?.map<PageCardProps>((cheatsheet) => ({
-    title: cheatsheet.title,
-    description: cheatsheet.description,
-    to: `/cheatsheets/${cheatsheet.id}`,
+    isPublic: course.isPublic,
+    courseId: course.id,
   })),
 )
 </script>
@@ -72,50 +64,27 @@ const cheatsheetsGrids = computed(() =>
 
     <template v-if="resourceType === 'courses'">
       <UPageGrid>
-        <UPageCard
+        <ResourceCard
           v-for="(course, index) in coursesGrids"
           :key="index"
-          icon="solar:book-2-line-duotone"
-          spotlight
-          variant="subtle"
+          icon="i-solar-book-2-line-duotone"
           v-bind="course"
-        >
-          <template #title>
-            <h3 class="text-xl">
-              {{ course.title }}
-            </h3>
-          </template>
-          <template #description>
-            <p class="line-clamp-3">
-              {{ course.description }}
-            </p>
-          </template>
-        </UPageCard>
+          editable
+        />
       </UPageGrid>
     </template>
-    <template v-else>
+    <!-- <template v-else>
       <UPageGrid>
-        <UPageCard
+        <ResourceCard
           v-for="(cheatsheet, index) in cheatsheetsGrids"
           :key="index"
-          icon="solar:document-text-line-duotone"
-          spotlight
-          variant="subtle"
+          icon="i-solar-document-text-line-duotone"
           v-bind="cheatsheet"
-        >
-          <template #title>
-            <h3 class="text-xl">
-              {{ cheatsheet.title }}
-            </h3>
-          </template>
-          <template #description>
-            <p class="line-clamp-3">
-              {{ cheatsheet.description }}
-            </p>
-          </template>
-        </UPageCard>
+          @update-visibility="handleUpdateVisibility(cheatsheet)"
+          @delete="handleDelete(cheatsheet)"
+        />
       </UPageGrid>
-    </template>
+    </template> -->
   </UContainer>
 </template>
 
