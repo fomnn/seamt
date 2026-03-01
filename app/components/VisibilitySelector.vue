@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const visibility = defineModel<"public" | "private">("visibility", {
+const visibility = defineModel<"public" | "private">({
   default: "public",
 })
 
