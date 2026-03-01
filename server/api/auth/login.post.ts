@@ -1,8 +1,8 @@
 import { DrizzleQueryError } from "drizzle-orm"
-import db from "~~/server/db"
 import { LoginBodySchema } from "~~/shared/validations/auth"
 
-export default defineEventHandler(async (event) => {
+export default eventHandler(async (event) => {
+  const db = useDatabase(event.context.cloudflare.env.DB)
   const { email, password } = await readValidatedBody(event, LoginBodySchema.parse)
 
   try {
@@ -35,6 +35,9 @@ export default defineEventHandler(async (event) => {
         name: user.name,
       },
     })
+
+    const session = await getUserSession(event)
+    logger.debug("session", session)
 
     return user
   } catch (error) {

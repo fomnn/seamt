@@ -1,59 +1,38 @@
-import type { EventHandlerRequest, H3Event } from "h3"
-
 import { z } from "zod"
-import db from "~~/server/db"
+import { cachedChapter } from "~~/server/db/queries/chapter"
+import { cachedCourse } from "~~/server/db/queries/course"
 
 const CourseChapterParamsSchema = z.object({
   courseId: z.string(),
   chapterId: z.string(),
 })
 
-export default defineCachedEventHandler(
-  async (event) => {
-    const { chapterId } = await getValidatedRouterParams(event, CourseChapterParamsSchema.parse)
+export default eventHandler(async (event) => {
+  const { chapterId } = await getValidatedRouterParams(event, CourseChapterParamsSchema.parse)
 
-    const session = await getUserSession(event)
+  const session = await getUserSession(event)
 
-    const chapter = await db.query.courseChaptersTable.findFirst({
-      where: {
-        id: chapterId,
-      },
+  const chapter = await cachedChapter(event, chapterId)
+
+  if (!chapter) {
+    throw createError({ statusCode: 404, statusMessage: "Chapter not found" })
+  }
+
+  const course = await cachedCourse(event, chapter.courseId)
+
+  if (!course) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: "Course not found",
     })
+  }
 
-    if (!chapter) {
-      throw createError({ statusCode: 404, statusMessage: "Chapter not found" })
-    }
-
-    const course = await db.query.coursesTable.findFirst({
-      where: {
-        id: chapter.courseId,
-      },
+  if (!course.isPublic && session?.user?.id !== course.userId) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: "You are not authorized to access this course",
     })
+  }
 
-    if (!course) {
-      throw createError({
-        statusCode: 404,
-        statusMessage: "Course not found",
-      })
-    }
-
-    if (!course.isPublic && session?.user?.id !== course.userId) {
-      throw createError({
-        statusCode: 403,
-        statusMessage: "You are not authorized to access this course",
-      })
-    }
-
-    return chapter
-  },
-  {
-    name: "courseChapter",
-    getKey: (event: H3Event<EventHandlerRequest>) => {
-      const chapterId = getRouterParam(event, "chapterId")!
-      return chapterId
-    },
-    // 30 days
-    maxAge: 60 * 60 * 24 * 30,
-    swr: false,
-  },
-)
+  return chapter
+})

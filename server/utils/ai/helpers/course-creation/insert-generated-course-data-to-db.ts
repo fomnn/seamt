@@ -1,5 +1,6 @@
+import type { Database } from "~~/server/utils/db"
+
 import { eq } from "drizzle-orm"
-import db from "~~/server/db"
 import {
   courseAvailabilityTable,
   courseChaptersTable,
@@ -15,10 +16,12 @@ export async function insertGeneratedCourseDataToDb({
   courseId,
   userId,
   data,
+  db,
 }: {
   courseId: string
   userId: string
   data: Awaited<ReturnType<typeof generateCourse>>
+  db: Database
 }) {
   const courseDataToInsert = buildCourseInsert({ courseId, userId, course: data.course })
   const chapterEntities = prepareChapterEntities({ chapters: data.chapters, courseId })
