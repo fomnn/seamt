@@ -1,6 +1,7 @@
+import type { Database } from "~~/server/utils/db"
+
 import { eq } from "drizzle-orm"
 import { createError } from "h3"
-import db from "~~/server/db"
 import { cheatsheetAvailabilityTable } from "~~/server/db/schema"
 
 import type { CreateCheatsheetInput, GeneratedCheatsheet } from "./types"
@@ -43,17 +44,23 @@ export async function processCheatsheetCreation({
   topic,
   cheatsheetId,
   userId,
-}: CreateCheatsheetInput) {
+  db,
+}: CreateCheatsheetInput & { db: Database }) {
   try {
     const generatedCheatsheetData = await generateCheatsheet(topic)
-    console.log(`Generated ${generatedCheatsheetData.sections.length} sections with entries`)
+    logger.log(`Generated ${generatedCheatsheetData.sections.length} sections with entries`)
 
     if (!generatedCheatsheetData.sections || generatedCheatsheetData.sections.length === 0) {
       throw createError({ statusCode: 500, message: "No sections generated" })
     }
 
-    await insertGeneratedCheatsheetDataToDb({ cheatsheetId, userId, data: generatedCheatsheetData })
-    console.log(`Generated cheatsheet with id ${cheatsheetId} and topic ${topic}`)
+    await insertGeneratedCheatsheetDataToDb({
+      cheatsheetId,
+      userId,
+      data: generatedCheatsheetData,
+      db,
+    })
+    logger.log(`Generated cheatsheet with id ${cheatsheetId} and topic ${topic}`)
   } catch (error) {
     try {
       await db
@@ -62,7 +69,7 @@ export async function processCheatsheetCreation({
           status: "failed",
         })
         .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId))
-      console.log(`Updated cheatsheet ${cheatsheetId} status to failed`)
+      logger.log(`Updated cheatsheet ${cheatsheetId} status to failed`)
     } catch (updateError) {
       console.error("Failed to update cheatsheet availability status", updateError)
     }

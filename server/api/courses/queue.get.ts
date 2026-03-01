@@ -1,6 +1,5 @@
-import db from "~~/server/db"
-
-export default defineEventHandler(async (event) => {
+export default eventHandler(async (event) => {
+  const db = useDatabase(event.context.cloudflare.env.DB)
   const session = await requireUserSession(event)
 
   const coursesAvailability = await db.query.courseAvailabilityTable.findMany({

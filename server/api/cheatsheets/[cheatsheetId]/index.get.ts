@@ -1,7 +1,6 @@
 import type { EventHandlerRequest, H3Event } from "h3"
 
 import { z } from "zod"
-import db from "~~/server/db"
 
 const DetailCheatsheetParamsSchema = z.object({
   cheatsheetId: z.string(),
@@ -9,6 +8,7 @@ const DetailCheatsheetParamsSchema = z.object({
 
 export default defineCachedEventHandler(
   async (event) => {
+    const db = useDatabase(event.context.cloudflare.env.DB)
     const { cheatsheetId } = await getValidatedRouterParams(
       event,
       DetailCheatsheetParamsSchema.parse,

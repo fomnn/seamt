@@ -1,10 +1,9 @@
 import { DrizzleQueryError } from "drizzle-orm"
-import { randomUUID } from "node:crypto"
-import db from "~~/server/db"
 import { usersTable } from "~~/server/db/schema"
 import { SignupBodySchema } from "~~/shared/validations/auth"
 
-export default defineEventHandler(async (event) => {
+export default eventHandler(async (event) => {
+  const db = useDatabase(event.context.cloudflare.env.DB)
   const { email, password, name } = await readValidatedBody(event, SignupBodySchema.parse)
 
   try {
@@ -26,7 +25,7 @@ export default defineEventHandler(async (event) => {
     const [user] = await db
       .insert(usersTable)
       .values({
-        id: randomUUID(),
+        id: crypto.randomUUID(),
         email,
         name,
         password: hashedPassword,

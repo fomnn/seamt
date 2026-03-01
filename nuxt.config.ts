@@ -3,7 +3,7 @@
 import tailwindcss from "@tailwindcss/vite"
 
 export default defineNuxtConfig({
-  compatibilityDate: "2025-10-20",
+  compatibilityDate: "2026-02-24",
   devtools: { enabled: true },
 
   modules: [
@@ -18,10 +18,7 @@ export default defineNuxtConfig({
   ],
 
   runtimeConfig: {
-    databaseUrl: "",
     deepseekApiKey: "",
-    redisHost: "127.0.0.1",
-    redisPort: 6380,
     session: {
       password: "",
       cookie: {
@@ -51,12 +48,16 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    experimental: {
-      websocket: true,
-    },
-    preset: "node_server",
+    preset: "cloudflare-module",
     imports: {
       dirs: ["~/utils/*/index.ts"],
+    },
+    storage: {
+      cache: { driver: "cloudflare-kv-binding", binding: "KV_CACHE" },
+    },
+    cloudflare: {
+      deployConfig: true,
+      nodeCompat: true,
     },
   },
 

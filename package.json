@@ -1,23 +1,25 @@
 {
   "name": "seamt",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev --dotenv .env.local",
-    "generate": "nuxt generate",
-    "preview": "pnpm run build",
+    "dev": "nuxt dev",
+    "preview": "pnpm run build && wrangler dev",
+    "deploy": "pnpm run build && wrangler deploy",
     "postinstall": "nuxt prepare",
     "commit": "cz",
     "test": "echo 'No tests yet'",
+    "cf-typegen": "wrangler types ./shared/worker-configuration.d.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "DOTENV_CONFIG_PATH=.env.local drizzle-kit migrate"
+    "db:migrate": "tsx .dev-scripts/migrate-db.ts",
+    "db:migrate:remote": "pnpm run db:migrate --remote"
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^2.0.20",
@@ -27,14 +29,12 @@
     "@nuxt/ui": "^4.4.0",
     "@nuxtjs/robots": "5.7.0",
     "@nuxtjs/sitemap": "7.6.0",
-    "@sentry/node": "^10.39.0",
     "@tailwindcss/vite": "^4.1.18",
     "@vueuse/core": "^14.2.1",
     "@vueuse/nuxt": "14.2.0",
     "@vueuse/router": "^14.2.1",
     "ai": "^6.0.89",
     "animejs": "^4.3.6",
-    "bullmq": "^5.69.3",
     "consola": "^3.4.2",
     "crossws": "^0.4.4",
     "destr": "^2.0.5",
@@ -44,8 +44,6 @@
     "mdbox": "^0.1.1",
     "nuxt": "^4.3.1",
     "nuxt-auth-utils": "0.5.28",
-    "pg": "^8.18.0",
-    "redis": "^5.11.0",
     "vue": "^3.5.28",
     "vue-router": "^4.6.0",
     "zod": "^4.3.6"
@@ -67,8 +65,10 @@
     "sass-embedded": "^1.97.3",
     "semantic-release": "^25.0.3",
     "tailwindcss": "^4.1.18",
+    "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "unplugin-vue-router": "^0.19.2"
+    "unplugin-vue-router": "^0.19.2",
+    "wrangler": "^4.69.0"
   },
   "config": {
     "commitizen": {
@@ -79,6 +79,17 @@
   "pnpm": {
     "overrides": {
       "citty": "0.1.6"
-    }
+    },
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@sentry/cli",
+      "@tailwindcss/oxide",
+      "esbuild",
+      "msgpackr-extract",
+      "sharp",
+      "unrs-resolver",
+      "vue-demi",
+      "workerd"
+    ]
   }
 }

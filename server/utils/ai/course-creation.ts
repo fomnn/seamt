@@ -1,8 +1,8 @@
 import type { ModelMessage } from "ai"
+import type { Database } from "~~/server/utils/db"
 
 import { eq } from "drizzle-orm"
 import { MAX_SUBCHAPTER_GENERATION_ATTEMPTS } from "~~/server/constants/resource-creation"
-import db from "~~/server/db"
 import * as prompts from "~~/server/utils/ai/prompts/course-creation-prompts"
 
 import type { SubChapterAttemptParams, SubChapterAttemptResult } from "./types"
@@ -271,8 +271,14 @@ export async function generateCourse(topic: string): Promise<GeneratedCourse> {
   }
 }
 
-export async function processCourseCreation({ topic, courseId, userId }: CreateCourseInput) {
+export async function processCourseCreation({
+  topic,
+  courseId,
+  userId,
+  db,
+}: CreateCourseInput & { db: Database }) {
   try {
+    logger.info(`Processing course creation for topic ${topic}`)
     const generatedCourseData = await generateCourse(topic)
     logger.success(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`)
 
@@ -280,7 +286,7 @@ export async function processCourseCreation({ topic, courseId, userId }: CreateC
       throw createError({ statusCode: 500, message: "No chapters generated" })
     }
 
-    await insertGeneratedCourseDataToDb({ courseId, userId, data: generatedCourseData })
+    await insertGeneratedCourseDataToDb({ courseId, userId, data: generatedCourseData, db })
 
     logger.success(`Generated course with id ${courseId} and topic ${topic}`)
   } catch (error) {

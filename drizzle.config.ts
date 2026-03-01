@@ -1,10 +1,9 @@
 import { defineConfig } from "drizzle-kit"
 
 export default defineConfig({
-  out: "./migrations",
+  out: "./server/db/migrations",
   schema: "./server/db/schema.ts",
-  dialect: "postgresql",
-  dbCredentials: {
-    url: process.env.NUXT_DATABASE_URL!,
-  },
+  dialect: "sqlite",
+  driver: "d1-http",
+  verbose: true,
 })
