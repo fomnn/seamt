@@ -18,11 +18,13 @@ export async function insertGeneratedCheatsheetDataToDb({
   userId,
   data,
   db,
+  visibility,
 }: {
   cheatsheetId: string
   userId: string
   data: GeneratedCheatsheet
   db: Database
+  visibility: "public" | "private"
 }) {
   const { cheatsheet, sections } = data
 
@@ -46,7 +48,10 @@ export async function insertGeneratedCheatsheetDataToDb({
     .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId))
 
   // Insert the cheatsheet
-  await db.insert(cheatsheetsTable).values(cheatsheetDataToInsert)
+  await db.insert(cheatsheetsTable).values({
+    ...cheatsheetDataToInsert,
+    isPublic: visibility === "public",
+  })
 
   // Insert all sections in parallel
   await Promise.all(
