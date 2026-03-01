@@ -1,3 +1,10 @@
+# [0.6.0](https://github.com/fomnn/seamt/compare/v0.5.0...v0.6.0) (2026-03-01)
+
+
+### Features
+
+* add author display to public course cards with user name from database query ([5403f3c](https://github.com/fomnn/seamt/commit/5403f3cec7ce464063c65aa6c45494af5141a4b8))
+
 # [0.5.0](https://github.com/fomnn/seamt/compare/v0.4.0...v0.5.0) (2026-03-01)
 
 
