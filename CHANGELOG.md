@@ -1,3 +1,11 @@
+# [0.5.0](https://github.com/fomnn/seamt/compare/v0.4.0...v0.5.0) (2026-03-01)
+
+
+### Features
+
+* add cheatsheet generation support and visibility control to resource creation workflow ([c8ca2b0](https://github.com/fomnn/seamt/commit/c8ca2b0e93012d1b68e58156726cd4e3f3eaba62))
+* redesign generate page with improved UX and visibility selector component ([5f4d64b](https://github.com/fomnn/seamt/commit/5f4d64b74adfac6cb3c899a84d65441041bb17d7))
+
 # [0.4.0](https://github.com/fomnn/seamt/compare/v0.3.0...v0.4.0) (2026-03-01)
 
 
