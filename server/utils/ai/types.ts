@@ -4,12 +4,14 @@ export interface CreateCourseInput {
   topic: string
   courseId: string
   userId: string
+  visibility: "public" | "private"
 }
 
 export interface CreateCheatsheetInput {
   topic: string
   cheatsheetId: string
   userId: string
+  visibility: "public" | "private"
 }
 
 export interface GeneratedSubChapter {

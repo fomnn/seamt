@@ -44,6 +44,7 @@ export async function processCheatsheetCreation({
   topic,
   cheatsheetId,
   userId,
+  visibility,
   db,
 }: CreateCheatsheetInput & { db: Database }) {
   try {
@@ -59,6 +60,7 @@ export async function processCheatsheetCreation({
       userId,
       data: generatedCheatsheetData,
       db,
+      visibility,
     })
     logger.log(`Generated cheatsheet with id ${cheatsheetId} and topic ${topic}`)
   } catch (error) {

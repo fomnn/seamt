@@ -32,16 +32,15 @@ async function handleUpdateVisibility() {
   isOpen.value = false
   if (!editable) return
 
-  console.log(isPublic)
-
-  await $fetch(
-    isPublic
-      ? `/api/courses/${courseId}/update-to-private`
-      : `/api/courses/${courseId}/update-to-public`,
-    {
+  if (isPublic) {
+    await $fetch(`/api/courses/${courseId as NotAnEmptyString}/update-to-private`, {
       method: "POST",
-    },
-  )
+    })
+  } else {
+    await $fetch(`/api/courses/${courseId as NotAnEmptyString}/update-to-public`, {
+      method: "POST",
+    })
+  }
 
   await refreshNuxtData()
 }

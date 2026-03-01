@@ -17,24 +17,20 @@ export async function insertGeneratedCourseDataToDb({
   userId,
   data,
   db,
+  visibility,
 }: {
   courseId: string
   userId: string
   data: Awaited<ReturnType<typeof generateCourse>>
   db: Database
+  visibility: "public" | "private"
 }) {
   const courseDataToInsert = buildCourseInsert({ courseId, userId, course: data.course })
   const chapterEntities = prepareChapterEntities({ chapters: data.chapters, courseId })
 
-  const resourceAvailability = await db.query.courseAvailabilityTable.findFirst({
-    where: {
-      courseId,
-    },
-  })
-
   await db.insert(coursesTable).values({
     ...courseDataToInsert,
-    isPublic: resourceAvailability?.isPublic ?? false,
+    isPublic: visibility === "public",
   })
 
   await Promise.all(

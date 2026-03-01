@@ -16,12 +16,23 @@ export default defineNitroPlugin((nitroApp) => {
       }
 
       if (messageBody.type === "generate_course") {
-        const { courseId, topic, userId } = messageBody
+        const { courseId, topic, userId, visibility } = messageBody
 
         await processCourseCreation({
           topic,
           courseId,
           userId,
+          visibility,
+          db,
+        })
+      } else if (messageBody.type === "generate_cheatsheet") {
+        const { cheatsheetId, topic, userId, visibility } = messageBody
+
+        await processCheatsheetCreation({
+          topic,
+          cheatsheetId,
+          userId,
+          visibility,
           db,
         })
       }
