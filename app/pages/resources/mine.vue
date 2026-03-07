@@ -21,6 +21,10 @@ const coursesGrids = computed(() =>
     courseId: course.id,
   })),
 )
+
+definePageMeta({
+  middleware: "auth-only",
+})
 </script>
 
 <template>

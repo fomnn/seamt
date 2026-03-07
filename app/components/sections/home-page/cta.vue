@@ -98,7 +98,7 @@ watch(
 <template>
   <div
     ref="cta"
-    class="relative overflow-hidden border border-muted/60 shadow-xl shadow-sky-600/10 rounded-[3rem] my-12 px-6 py-20 sm:px-16 sm:py-24 lg:px-24"
+    class="relative overflow-hidden border border-muted/60 shadow-xl shadow-sky-600/10 sm:rounded-[3rem] my-8 sm:my-12 px-5 py-12 sm:px-16 sm:py-20 lg:px-24 lg:py-24"
   >
     <!-- Abstract Background -->
     <div class="absolute inset-0 opacity-20">
@@ -110,26 +110,28 @@ watch(
       ></div>
     </div>
 
-    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-16 items-center">
       <!-- Left Content -->
       <div ref="leftRef" class="max-w-2xl">
         <div
-          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-sm font-medium mb-8 opacity-0"
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-sm font-medium mb-6 sm:mb-8 opacity-0"
         >
           <span class="flex h-2 w-2 rounded-full bg-primary-500"></span>
           Platform #1 untuk Pembelajaran Aktif - {{ targetIsVisible }}
         </div>
 
-        <h2 class="text-4xl font-bold tracking-tight sm:text-6xl mb-6 opacity-0 leading-tight">
+        <h2
+          class="text-3xl sm:text-4xl lg:text-6xl font-bold tracking-tight mb-4 sm:mb-6 opacity-0 leading-tight"
+        >
           Siap mengubah cara Anda belajar?
         </h2>
 
-        <p class="text-lg leading-8 text-toned mb-10 opacity-0">
+        <p class="text-base sm:text-lg leading-7 sm:leading-8 text-toned mb-8 sm:mb-10 opacity-0">
           Bergabunglah dengan ribuan pelajar dan mentor yang telah membuktikan keefektifan platform
           kami. Mulai sekarang dan rasakan perbedaannya.
         </p>
 
-        <div class="flex flex-col sm:flex-row gap-4 opacity-0">
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 opacity-0">
           <UButton
             v-for="(link, index) in ctaLinks"
             :key="index"
@@ -142,22 +144,22 @@ watch(
       <!-- Right Visual (Cards) -->
       <div
         ref="rightRef"
-        class="relative lg:h-[400px] flex items-center justify-center lg:justify-end"
+        class="relative h-[280px] sm:h-[320px] lg:h-[400px] flex items-center justify-center lg:justify-end"
       >
         <!-- Floating Stats Card 1 -->
         <div
           id="floating-card-1"
-          class="absolute top-10 lg:right-40 bg-accented backdrop-blur-md border border-white/10 p-6 rounded-2xl w-64 shadow-2xl opacity-0 transform -rotate-6 z-20"
+          class="absolute top-4 sm:top-10 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 lg:right-40 bg-accented backdrop-blur-md border border-white/10 p-4 sm:p-6 rounded-xl sm:rounded-2xl w-56 sm:w-64 shadow-2xl opacity-0 transform -rotate-3 sm:-rotate-6 z-20"
         >
-          <div class="flex items-center gap-4 mb-4">
+          <div class="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
             <div
-              class="w-12 h-12 rounded-full bg-primary-500/20 flex items-center justify-center text-primary-400"
+              class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary-500/20 flex items-center justify-center text-primary-400"
             >
-              <UIcon name="i-lucide-trending-up" class="w-6 h-6" />
+              <UIcon name="i-lucide-trending-up" class="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <div class="text-2xl font-bold">98%</div>
-              <div class="text-sm text-zinc-400">Tingkat Kelulusan</div>
+              <div class="text-xl sm:text-2xl font-bold">98%</div>
+              <div class="text-xs sm:text-sm text-zinc-400">Tingkat Kelulusan</div>
             </div>
           </div>
           <div class="w-full bg-white/10 rounded-full h-2">
@@ -168,16 +170,22 @@ watch(
         <!-- Floating Stats Card 2 -->
         <div
           id="floating-card-2"
-          class="absolute bottom-10 lg:right-10 bg-accented backdrop-blur-md border border-white/10 p-6 rounded-2xl w-72 shadow-2xl opacity-0 transform rotate-3 z-30"
+          class="absolute bottom-4 sm:bottom-10 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 lg:right-10 bg-accented backdrop-blur-md border border-white/10 p-4 sm:p-6 rounded-xl sm:rounded-2xl w-60 sm:w-72 shadow-2xl opacity-0 transform rotate-2 sm:rotate-3 z-30"
         >
-          <div class="flex items-center gap-4">
-            <div class="flex -space-x-3">
-              <div class="w-10 h-10 rounded-full bg-inverted border-2 border-zinc-900"></div>
-              <div class="w-10 h-10 rounded-full bg-inverted/80 border-2 border-zinc-900"></div>
-              <div class="w-10 h-10 rounded-full bg-inverted/60 border-2 border-zinc-900"></div>
+          <div class="flex items-center gap-3 sm:gap-4">
+            <div class="flex -space-x-2 sm:-space-x-3">
+              <div
+                class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-inverted border-2 border-zinc-900"
+              ></div>
+              <div
+                class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-inverted/80 border-2 border-zinc-900"
+              ></div>
+              <div
+                class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-inverted/60 border-2 border-zinc-900"
+              ></div>
             </div>
             <div>
-              <div class="text-sm font-medium">+10k Mentor</div>
+              <div class="text-xs sm:text-sm font-medium">+10k Mentor</div>
               <div class="text-xs text-zinc-400">Aktif membantu</div>
             </div>
           </div>
@@ -186,11 +194,11 @@ watch(
         <!-- Decorative Circle -->
         <div
           id="circle-1"
-          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border opacity-0 border-inverted rounded-full"
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 lg:w-80 lg:h-80 border opacity-0 border-inverted rounded-full"
         ></div>
         <div
           id="circle-2"
-          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border opacity-0 border-inverted rounded-full"
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 sm:w-56 sm:h-56 lg:w-64 lg:h-64 border opacity-0 border-inverted rounded-full"
         ></div>
       </div>
     </div>

@@ -1,12 +1,12 @@
 <script lang="ts" setup></script>
 
 <template>
-  <div class="relative min-h-screen overflow-hidden">
+  <div class="relative min-h-screen">
     <AppHeader />
     <!-- <SectionDetailCourseTopNavigation /> -->
-    <div class="h-[calc(100dvh-var(--ui-header-height))] lg:flex">
-      <CourseSubchapterSidebar />
-      <div class="px-6 py-6 overflow-y-auto flex-1">
+    <div class="h-[calc(100dvh-var(--ui-header-height))] flex flex-col lg:flex-row">
+      <CourseSubchapterSidebar class="hidden lg:block" />
+      <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-6">
         <slot />
         <AppFooter class="pt-8" />
       </div>

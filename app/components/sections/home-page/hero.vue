@@ -135,7 +135,7 @@ onMounted(async () => {
 <template>
   <div
     class="px-px pb-px bg-muted rounded-b-4xl transition-all duration-300"
-    :class="scrollY > 100 ? 'mx-16' : 'mx-0'"
+    :class="scrollY > 100 ? 'md:mx-16' : 'mx-0'"
   >
     <div
       id="hero"
