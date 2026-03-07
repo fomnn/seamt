@@ -1,3 +1,10 @@
+# [0.8.0](https://github.com/fomnn/seamt/compare/v0.7.0...v0.8.0) (2026-03-07)
+
+
+### Features
+
+* add auth-only middleware to mine resources page to protect user-specific content ([2d7e740](https://github.com/fomnn/seamt/commit/2d7e74055740f4f6b8b214865586c27537070fd3))
+
 # [0.7.0](https://github.com/fomnn/seamt/compare/v0.6.0...v0.7.0) (2026-03-07)
 
 
