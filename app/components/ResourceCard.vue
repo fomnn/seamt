@@ -12,7 +12,7 @@ const {
   courseId: string
   title: string
   description: string
-  to?: string
+  to: string
   icon?: string
   isPublic?: boolean
   editable?: boolean
@@ -64,8 +64,9 @@ onClickOutside(menuRef, () => {
 </script>
 
 <template>
-  <div
-    class="group relative flex flex-col rounded-xl border border-gray-200 bg-white p-5 transition-all hover:border-primary-500/50 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900"
+  <NuxtLink
+    :to
+    class="group relative flex flex-col rounded-xl border border-gray-200 bg-default p-5 transition-all hover:border-primary-500/50 hover:shadow-lg dark:border-gray-800"
   >
     <div class="relative z-50 flex items-start justify-between">
       <div
@@ -78,7 +79,7 @@ onClickOutside(menuRef, () => {
       <!-- Three Dot Menu -->
       <div v-if="editable" ref="menuRef" class="relative">
         <button
-          class="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+          class="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
           @click.stop.prevent="toggleMenu"
         >
           <Icon name="i-lucide-ellipsis-vertical" class="h-5 w-5 text-gray-500" />
@@ -116,19 +117,17 @@ onClickOutside(menuRef, () => {
     </div>
 
     <div class="flex flex-col z-10 mt-4">
-      <component
-        :is="to ? NuxtLink : 'h3'"
-        :to="to"
-        class="text-lg font-semibold text-gray-900 line-clamp-1 dark:text-white"
-      >
+      <h3 class="text-lg font-semibold line-clamp-1">
         {{ title }}
-      </component>
+      </h3>
       <p class="mt-2 text-sm text-gray-600 line-clamp-3 dark:text-gray-400">
         {{ description }}
       </p>
       <div v-if="author" class="text-xs text-gray-500 dark:text-gray-400 mt-3">
-        <Icon name="solar:user-hand-up-linear" /> oleh <span class="font-medium capitalize">{{ author }}</span>
+        <Icon name="solar:user-hand-up-linear" /> oleh
+        <span class="font-medium capitalize">{{ author }}</span>
       </div>
     </div>
-  </div>
+  </NuxtLink
+    :to>
 </template>

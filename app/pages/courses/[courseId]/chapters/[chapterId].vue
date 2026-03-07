@@ -38,13 +38,13 @@ useSeoMeta({
 <template>
   <main class="">
     <div class="border-b border-muted pb-8">
-      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-300">
+      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-toned">
         Bab {{ currentChapterOrder }}
       </p>
-      <h1 class="mt-3 text-3xl font-semibold text-white sm:text-4xl">
+      <h1 class="mt-3 text-3xl font-semibold sm:text-4xl">
         {{ chapter?.title }}
       </h1>
-      <p class="mt-3 text-sm text-slate-300 sm:text-sm">
+      <p class="mt-3 text-sm text-toned sm:text-sm">
         {{ chapter?.description }}
       </p>
     </div>
@@ -64,11 +64,11 @@ useSeoMeta({
     >
       <div
         v-if="currentChapterOrder && totalChapters"
-        class="flex w-full justify-between items-center gap-3 text-xs text-slate-300"
+        class="flex w-full justify-between items-center gap-3 text-xs text-toned"
       >
         <NuxtLink
           v-if="currentChapterOrder > 1"
-          class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold transition hover:border-white/40"
           prefetch
           :to="`/courses/${route.params.courseId}/chapters/${previousChapterId}`"
         >
@@ -76,7 +76,7 @@ useSeoMeta({
         </NuxtLink>
         <div v-else class="" />
         <NuxtLink
-          class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-white/40"
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold transition hover:border-white/40"
           :to="`/courses/${route.params.courseId}/overview`"
         >
           Daftar semua bab

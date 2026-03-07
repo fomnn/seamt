@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { ButtonProps } from "@nuxt/ui"
-import { animate, createTimeline, utils, waapi } from "animejs"
+import { animate, utils, waapi } from "animejs"
 
 const ctaLinks: ButtonProps[] = [
   {
@@ -98,7 +98,7 @@ watch(
 <template>
   <div
     ref="cta"
-    class="relative overflow-hidden border border-muted/60 shadow-xl shadow-sky-600/10 rounded-[3rem] my-12 text-white px-6 py-20 sm:px-16 sm:py-24 lg:px-24"
+    class="relative overflow-hidden border border-muted/60 shadow-xl shadow-sky-600/10 rounded-[3rem] my-12 px-6 py-20 sm:px-16 sm:py-24 lg:px-24"
   >
     <!-- Abstract Background -->
     <div class="absolute inset-0 opacity-20">
@@ -114,7 +114,7 @@ watch(
       <!-- Left Content -->
       <div ref="leftRef" class="max-w-2xl">
         <div
-          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-sm font-medium text-white/90 mb-8 opacity-0"
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-sm font-medium mb-8 opacity-0"
         >
           <span class="flex h-2 w-2 rounded-full bg-primary-500"></span>
           Platform #1 untuk Pembelajaran Aktif - {{ targetIsVisible }}
@@ -124,7 +124,7 @@ watch(
           Siap mengubah cara Anda belajar?
         </h2>
 
-        <p class="text-lg leading-8 text-zinc-400 mb-10 opacity-0">
+        <p class="text-lg leading-8 text-toned mb-10 opacity-0">
           Bergabunglah dengan ribuan pelajar dan mentor yang telah membuktikan keefektifan platform
           kami. Mulai sekarang dan rasakan perbedaannya.
         </p>
@@ -147,7 +147,7 @@ watch(
         <!-- Floating Stats Card 1 -->
         <div
           id="floating-card-1"
-          class="absolute top-10 lg:right-40 bg-zinc-900/80 backdrop-blur-md border border-white/10 p-6 rounded-2xl w-64 shadow-2xl opacity-0 transform -rotate-6 z-20"
+          class="absolute top-10 lg:right-40 bg-accented backdrop-blur-md border border-white/10 p-6 rounded-2xl w-64 shadow-2xl opacity-0 transform -rotate-6 z-20"
         >
           <div class="flex items-center gap-4 mb-4">
             <div
@@ -168,13 +168,13 @@ watch(
         <!-- Floating Stats Card 2 -->
         <div
           id="floating-card-2"
-          class="absolute bottom-10 lg:right-10 bg-zinc-900/80 backdrop-blur-md border border-white/10 p-6 rounded-2xl w-72 shadow-2xl opacity-0 transform rotate-3 z-30"
+          class="absolute bottom-10 lg:right-10 bg-accented backdrop-blur-md border border-white/10 p-6 rounded-2xl w-72 shadow-2xl opacity-0 transform rotate-3 z-30"
         >
           <div class="flex items-center gap-4">
             <div class="flex -space-x-3">
-              <div class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-zinc-900"></div>
-              <div class="w-10 h-10 rounded-full bg-zinc-700 border-2 border-zinc-900"></div>
-              <div class="w-10 h-10 rounded-full bg-zinc-600 border-2 border-zinc-900"></div>
+              <div class="w-10 h-10 rounded-full bg-inverted border-2 border-zinc-900"></div>
+              <div class="w-10 h-10 rounded-full bg-inverted/80 border-2 border-zinc-900"></div>
+              <div class="w-10 h-10 rounded-full bg-inverted/60 border-2 border-zinc-900"></div>
             </div>
             <div>
               <div class="text-sm font-medium">+10k Mentor</div>
@@ -186,11 +186,11 @@ watch(
         <!-- Decorative Circle -->
         <div
           id="circle-1"
-          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border opacity-0 border-white rounded-full"
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border opacity-0 border-inverted rounded-full"
         ></div>
         <div
           id="circle-2"
-          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border opacity-0 border-white rounded-full"
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border opacity-0 border-inverted rounded-full"
         ></div>
       </div>
     </div>

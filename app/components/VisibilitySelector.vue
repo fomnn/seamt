@@ -33,7 +33,7 @@ const options = [
       :class="[
         visibility === option.value
           ? option.activeClass
-          : 'border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400',
+          : 'border-gray-100 dark:border-gray-800 bg-default text-gray-600 dark:text-gray-400',
       ]"
       @click="visibility = option.value"
     >

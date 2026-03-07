@@ -9,7 +9,7 @@ const { content, title } = defineProps<{
 
 <template>
   <article class="py-8 border-b border-muted">
-    <h2 class="text-xl font-semibold text-white mb-4">
+    <h2 class="text-xl font-semibold mb-4">
       {{ title }}
     </h2>
     <div id="content-container" v-html="content" />
@@ -74,7 +74,7 @@ const { content, title } = defineProps<{
     margin: 1rem 0;
     padding: 1rem;
     border-radius: 0.75rem;
-    background: rgba(28, 38, 61, 0.85);
+    background: rgba(28, 38, 61);
     color: #f8fafc;
     font-size: 0.95rem;
     line-height: 1.5;
@@ -83,7 +83,7 @@ const { content, title } = defineProps<{
     code {
       font-family: "JetBrains Mono", "Fira Code", monospace;
       font-size: 0.95em;
-      background: rgba(28, 38, 61, 0.85);
+      background: rgba(28, 38, 61);
     }
   }
 
