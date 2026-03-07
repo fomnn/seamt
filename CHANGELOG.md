@@ -1,3 +1,10 @@
+# [0.7.0](https://github.com/fomnn/seamt/compare/v0.6.0...v0.7.0) (2026-03-07)
+
+
+### Features
+
+* add dark mode support with comprehensive theming system and UI improvements ([d0a400a](https://github.com/fomnn/seamt/commit/d0a400ad61e83879308a6f4fdafff5c98f561620))
+
 # [0.6.0](https://github.com/fomnn/seamt/compare/v0.5.0...v0.6.0) (2026-03-01)
 
 
