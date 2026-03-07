@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { PageCardProps } from "@nuxt/ui"
 
+const { t } = useI18n()
+
 type ResourceType = "courses" | "cheatsheets"
 
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
@@ -30,9 +32,9 @@ definePageMeta({
 <template>
   <UContainer class="space-y-8">
     <UPageHeader
-      description="Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global"
-      headline="Your Resources"
-      title="Materi yang kamu buat"
+      :description="$t('pages.resources-mine.header.description')"
+      :headline="$t('pages.resources-mine.header.headline')"
+      :title="$t('pages.resources-mine.header.title')"
     />
 
     <!-- <div class="flex items-center gap-2">

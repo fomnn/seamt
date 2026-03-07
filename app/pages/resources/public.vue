@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { PageCardProps } from "@nuxt/ui"
 
+const { t } = useI18n()
+
 type ResourceType = "courses" | "cheatsheets"
 
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
@@ -22,8 +24,8 @@ const coursesGrids = computed(() =>
 )
 
 useSeoMeta({
-  title: "Public Resources | Seamt",
-  description: "Jelajahi materi gratis yang siap pakai untuk siapa pun.",
+  title: t("pages.resources-public.meta.title"),
+  description: t("pages.resources-public.meta.description"),
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
@@ -35,9 +37,9 @@ useSeoMeta({
 <template>
   <UContainer class="space-y-8">
     <UPageHeader
-      description="Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun."
-      headline="Materi Publik"
-      title="Jelajahi materi gratis yang siap pakai untuk siapa pun."
+      :description="$t('pages.resources-public.header.description')"
+      :headline="$t('pages.resources-public.header.headline')"
+      :title="$t('pages.resources-public.header.title')"
     />
 
     <!-- <div class="flex items-center gap-2">
@@ -107,11 +109,11 @@ useSeoMeta({
 
     <section class="flex flex-col items-center gap-4 text-center">
       <UButton v-if="!loggedIn" to="/auth/signup" variant="outline">
-        Butuh Akun? Daftar gratis
+        {{ $t("pages.resources-public.cta.signup") }}
         <span aria-hidden="true">→</span>
       </UButton>
       <UButton v-else to="/generate" variant="outline">
-        Buat Materi Baru
+        {{ $t("pages.resources-public.cta.create_new") }}
         <span aria-hidden="true">→</span>
       </UButton>
     </section>

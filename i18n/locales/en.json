@@ -4,6 +4,40 @@
     "learn_more": "Learn More"
   },
   "pages": {
+    "resources-mine": {
+      "header": {
+        "headline": "Your Resources",
+        "title": "Your Created Materials",
+        "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community"
+      }
+    },
+    "resources-public": {
+      "meta": {
+        "title": "Public Resources | Seamt",
+        "description": "Explore ready-to-use free materials for everyone."
+      },
+      "header": {
+        "headline": "Public Materials",
+        "title": "Explore ready-to-use free materials for everyone.",
+        "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community — no account needed."
+      },
+      "cta": {
+        "signup": "Need an Account? Sign up free",
+        "create_new": "Create New Material"
+      }
+    },
+    "resources-queued": {
+      "header": {
+        "title": "Courses Being Generated",
+        "description": "List of courses being generated"
+      },
+      "table": {
+        "topic": "Topic",
+        "type": "Type",
+        "status": "Status",
+        "requested_at": "Requested At"
+      }
+    },
     "home": {
       "title": "AI-Powered courses and cheatsheets generator for everyone",
       "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sed unde aliquid omnis doloribus quo a facere placeat obcaecati reprehenderit dolores. Deserunt cumque autem praesentium id saepe ratione.",

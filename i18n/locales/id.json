@@ -4,6 +4,40 @@
     "learn_more": "Pelajari Selengkapnya"
   },
   "pages": {
+    "resources-mine": {
+      "header": {
+        "headline": "Your Resources",
+        "title": "Materi yang kamu buat",
+        "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global"
+      }
+    },
+    "resources-public": {
+      "meta": {
+        "title": "Public Resources | Seamt",
+        "description": "Jelajahi materi gratis yang siap pakai untuk siapa pun."
+      },
+      "header": {
+        "headline": "Materi Publik",
+        "title": "Jelajahi materi gratis yang siap pakai untuk siapa pun.",
+        "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun."
+      },
+      "cta": {
+        "signup": "Butuh Akun? Daftar gratis",
+        "create_new": "Buat Materi Baru"
+      }
+    },
+    "resources-queued": {
+      "header": {
+        "title": "Course yang sedang di generate",
+        "description": "Daftar course yang sedang di generate"
+      },
+      "table": {
+        "topic": "Topik",
+        "type": "Type",
+        "status": "Status",
+        "requested_at": "Requested At"
+      }
+    },
     "home": {
       "title": "Generator kursus dan cheatsheet berbasis AI untuk semua orang",
       "description": "Platform cerdas yang membantu Anda menyusun materi pembelajaran secara instan. Tingkatkan efisiensi belajar dengan kurikulum yang dipersonalisasi sesuai kebutuhan Anda.",
