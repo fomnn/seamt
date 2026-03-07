@@ -2,6 +2,7 @@
 import type { z } from "zod"
 import type { GenerationBodySchema } from "~~/shared/validations/course-creation"
 
+const { t } = useI18n()
 const { loggedIn } = useUserSession()
 const toast = useToast()
 const formGenerateRef = useTemplateRef("formGenerateRef")
@@ -35,18 +36,18 @@ async function generateCourse() {
   })
 
   toast.add({
-    title: generationType === "course" ? "Generating course" : "Generating cheatsheet",
+    title: generationType === "course" ? t("pages.generate.toast.generating_course.title") : t("pages.generate.toast.generating_cheatsheet.title"),
     description:
       generationType === "course"
-        ? "Please wait while we generate your course"
-        : "Please wait while we generate your cheatsheet",
+        ? t("pages.generate.toast.generating_course.description")
+        : t("pages.generate.toast.generating_cheatsheet.description"),
     color: "info",
   })
 }
 
 useSeoMeta({
-  title: "Generate Course or Cheatsheet | Seamt",
-  description: "Buat materi baru dengan cepat dan mudah.",
+  title: t("pages.generate.meta.title"),
+  description: t("pages.generate.meta.description"),
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
@@ -58,36 +59,36 @@ useSeoMeta({
 <template>
   <UContainer class="flex flex-col gap-4">
     <UPageHeader
-      description="Enter a topic and AI will handle the rest."
-      headline="Generate Content"
-      title="Buat materi baru dengan cepat dan mudah."
+      :description="$t('pages.generate.header.description')"
+      :headline="$t('pages.generate.header.headline')"
+      :title="$t('pages.generate.header.title')"
     />
     <UAlert
       v-if="!loggedIn"
       :actions="[
         {
-          label: 'Login',
+          label: $t('pages.generate.alert.buttons.login'),
           variant: 'soft',
           color: 'primary',
           to: '/auth/login?redirect=/generate',
         },
         {
-          label: 'Signup',
+          label: $t('pages.generate.alert.buttons.signup'),
           variant: 'soft',
           color: 'secondary',
           to: '/auth/signup?redirect=/generate',
         },
       ]"
       color="warning"
-      description="You have to logged in first to generate you own course"
+      :description="$t('pages.generate.alert.description')"
       icon="solar:login-2-line-duotone"
-      title="You're not logged in yet!"
+      :title="$t('pages.generate.alert.title')"
       variant="soft"
     />
     <UForm ref="formGenerateRef" class="space-y-6" @submit.prevent="generateCourse">
       <UFormField
-        description="What do you want to learn about? (e.g. 'Advanced Vue Composition API', 'Cooking Pasta')"
-        label="Topic"
+        :description="$t('pages.generate.form.topic.description')"
+        :label="$t('pages.generate.form.topic.label')"
         name="topic"
         required
       >
@@ -97,15 +98,15 @@ useSeoMeta({
           class="w-full"
           :disabled="!loggedIn"
           icon="solar:text-field-focus-line-duotone"
-          placeholder="e.g. TypeScript Generics"
+          :placeholder="$t('pages.generate.form.topic.placeholder')"
           size="lg"
           type="text"
         />
       </UFormField>
 
       <UFormField
-        description="Choose who can see this resource after it's generated."
-        label="Visibility"
+        :description="$t('pages.generate.form.visibility.description')"
+        :label="$t('pages.generate.form.visibility.label')"
         name="visibility"
       >
         <VisibilitySelector v-model="visibility" :disabled="!loggedIn" />
@@ -114,7 +115,7 @@ useSeoMeta({
     <div class="flex items-center justify-between gap-4">
       <div class="text-xs text-gray-500 flex items-center gap-1">
         <UIcon name="solar:info-circle-line-duotone" />
-        <span>Generation usually takes 2-3 minutes.</span>
+        <span>{{ $t("pages.generate.info") }}</span>
       </div>
       <div class="flex gap-3">
         <!-- <UButton
@@ -122,7 +123,7 @@ useSeoMeta({
           color="neutral"
           :disabled="!loggedIn || isLoading"
           icon="solar:document-text-line-duotone"
-          label="Generate Cheatsheet"
+          :label="$t('pages.generate.form.buttons.generate_cheatsheet')"
           variant="ghost"
           @click="submitGenerateCourseButtonClicked('cheatsheet')"
         /> -->
@@ -130,7 +131,7 @@ useSeoMeta({
           class="cursor-pointer"
           :disabled="!loggedIn || isLoading"
           icon="solar:play-stream-line-duotone"
-          label="Generate Course"
+          :label="$t('pages.generate.form.buttons.generate_course')"
           :loading="isLoading"
           @click="submitGenerateCourseButtonClicked('course')"
         />

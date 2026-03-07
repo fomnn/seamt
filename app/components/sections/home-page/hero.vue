@@ -143,12 +143,10 @@ onMounted(async () => {
     >
       <div class="mt-[-38%]">
         <h1 class="text-6xl text-center font-semibold capitalize opacity-0">
-          AI-Powered courses and cheatsheets generator for everyone
+          {{ $t("pages.home.title") }}
         </h1>
         <p class="text-center text-lg text-pretty mt-10 text-muted w-4/6 mx-auto opacity-0">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Sed unde aliquid omnis doloribus
-          quo a facere placeat obcaecati reprehenderit dolores. Deserunt cumque autem praesentium id
-          saepe ratione.
+          {{ $t("pages.home.description") }}
         </p>
       </div>
       <div

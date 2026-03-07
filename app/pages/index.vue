@@ -1,19 +1,20 @@
 <script lang="ts" setup>
 import type { PageCardProps } from "@nuxt/ui"
 
+const { t } = useI18n()
+
 const features: PageCardProps[] = [
   {
-    title: "AI-Crafted Lessons",
-    description:
-      "Materi dikurasi otomatis dan diperbarui dengan insight terbaru dari model AI kami.",
+    title: t("pages.home.features.items[0].title"),
+    description: t("pages.home.features.items[0].description"),
   },
   {
-    title: "Interactive Practice",
-    description: "Latih pemahaman dengan kuis adaptif dan feedback instan yang ramah pemula.",
+    title: t("pages.home.features.items[1].title"),
+    description: t("pages.home.features.items[1].description"),
   },
   {
-    title: "Learn Anything",
-    description: "Belajar apa saja yang kamu inginkan, kapan saja dan di mana saja.",
+    title: t("pages.home.features.items[2].title"),
+    description: t("pages.home.features.items[2].description"),
   },
 ]
 
@@ -33,11 +34,13 @@ useSeoMeta({
     <div class="">
       <SHomePageHero />
       <UContainer class="space-y-16 mt-32">
-        <section class="space-y-12">
+        <section id="features" class="space-y-12">
           <div class="flex flex-col gap-3 text-center">
-            <h2 class="text-3xl font-semibold sm:text-4xl">Fitur yang bikin kamu fokus belajar</h2>
+            <h2 class="text-3xl font-semibold sm:text-4xl">
+              {{ $t("pages.home.features.title") }}
+            </h2>
             <p class="text-sm text-slate-400 sm:text-base">
-              Dirancang untuk kolaborasi lintas disiplin dengan alur kerja yang mulus.
+              {{ $t("pages.home.features.description") }}
             </p>
           </div>
           <UPageGrid>

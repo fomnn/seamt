@@ -15,6 +15,7 @@ export default defineNuxtConfig({
     "@vueuse/nuxt",
     "@nuxtjs/sitemap",
     "@nuxtjs/robots",
+    "@nuxtjs/i18n",
   ],
 
   runtimeConfig: {
@@ -30,7 +31,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: {
-        lang: "id",
+        lang: "en",
       },
       link: [
         {
@@ -40,6 +41,22 @@ export default defineNuxtConfig({
         },
       ],
     },
+  },
+
+  i18n: {
+    defaultLocale: "en",
+    locales: [
+      {
+        code: "en",
+        name: "English",
+        file: "en.json",
+      },
+      {
+        code: "id",
+        name: "Bahasa Indonesia",
+        file: "id.json",
+      },
+    ],
   },
 
   vite: {

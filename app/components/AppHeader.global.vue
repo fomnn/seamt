@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from "@nuxt/ui"
+import type { Locale } from "#i18n"
+import * as nuxtUiLocales from "@nuxt/ui/locale"
 
 const { loggedIn, clear } = useUserSession()
-const route = useRoute()
+const route = useLocaleRoute()
+const { locale, setLocale, localeCodes } = useI18n()
+
+const localeOptions = computed(() => localeCodes.value.map((code) => nuxtUiLocales[code]))
 
 const isOpenMenu = ref(false)
 
@@ -45,6 +50,11 @@ async function logout() {
 
     <template #right>
       <UColorModeSwitch />
+      <ULocaleSelect
+        :model-value="locale"
+        :locales="localeOptions"
+        @update:model-value="(e) => setLocale(e as Locale)"
+      />
 
       <template v-if="!loggedIn">
         <UButton to="/auth/login" variant="link"> Masuk </UButton>

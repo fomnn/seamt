@@ -1,0 +1,103 @@
+{
+  "common": {
+    "get_started": "Get Started",
+    "learn_more": "Learn More"
+  },
+  "pages": {
+    "home": {
+      "title": "AI-Powered courses and cheatsheets generator for everyone",
+      "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sed unde aliquid omnis doloribus quo a facere placeat obcaecati reprehenderit dolores. Deserunt cumque autem praesentium id saepe ratione.",
+      "features": {
+        "title": "Features that make you focus on studying",
+        "description": "Designed for cross-disciplinary collaboration with seamless workflows",
+        "items": [
+          {
+            "title": "AI-Crafted Lessons",
+            "description": "Content automatically curated and updated with the latest insights from our AI model."
+          },
+          {
+            "title": "Interactive Practice",
+            "description": "Test your understanding with adaptive quizzes and instant feedback that's beginner-friendly."
+          },
+          {
+            "title": "Learn Anything",
+            "description": "Learn whatever you want, whenever and wherever you want."
+          }
+        ]
+      },
+      "cta": {
+        "badge": "Platform #1 for Active Learning",
+        "heading": "Ready to transform how you learn?",
+        "description": "Join thousands of learners and mentors who have proven the effectiveness of our platform. Start now and feel the difference.",
+        "buttons": {
+          "try_now": "Try now",
+          "explore_public": "Explore public resources"
+        },
+        "stats": {
+          "pass_rate": "Pass Rate",
+          "mentors_active": "+10k Mentors",
+          "mentors_helping": "Actively helping"
+        }
+      }
+    },
+    "generate": {
+      "meta": {
+        "title": "Generate Course or Cheatsheet | Seamt",
+        "description": "Create new learning materials quickly and easily."
+      },
+      "header": {
+        "headline": "Generate Content",
+        "title": "Create new materials quickly and easily.",
+        "description": "Enter a topic and AI will handle the rest."
+      },
+      "form": {
+        "topic": {
+          "label": "Topic",
+          "description": "What do you want to learn about? (e.g. 'Advanced Vue Composition API', 'Cooking Pasta')",
+          "placeholder": "e.g. TypeScript Generics"
+        },
+        "visibility": {
+          "label": "Visibility",
+          "description": "Choose who can see this resource after it's generated.",
+          "options": {
+            "public": {
+              "label": "Public",
+              "description": "Anyone can see this resource"
+            },
+            "private": {
+              "label": "Private",
+              "description": "Only you can see this resource"
+            }
+          }
+        },
+        "buttons": {
+          "generate_course": "Generate Course",
+          "generate_cheatsheet": "Generate Cheatsheet"
+        }
+      },
+      "alert": {
+        "title": "You're not logged in yet!",
+        "description": "You have to logged in first to generate you own course",
+        "buttons": {
+          "login": "Login",
+          "signup": "Signup"
+        }
+      },
+      "info": "Generation usually takes 2-3 minutes.",
+      "buttons": {
+        "generate_course": "Generate Course",
+        "generate_cheatsheet": "Generate Cheatsheet"
+      },
+      "toast": {
+        "generating_course": {
+          "title": "Generating course",
+          "description": "Please wait while we generate your course"
+        },
+        "generating_cheatsheet": {
+          "title": "Generating cheatsheet",
+          "description": "Please wait while we generate your cheatsheet"
+        }
+      }
+    }
+  }
+}
