@@ -20,24 +20,20 @@ const currentChapterOrder = computed(() => chapter.value?.order)
   <aside class="lg:w-72 shrink-0 h-full">
     <div class="flex flex-col gap-6 border-r border-muted h-full">
       <div class="border-b border-muted py-6 pl-4 pr-4">
-        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-300">
-          Progress kursus
-        </p>
-        <h2 class="mt-3 text-lg font-semibold text-white">
+        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-toned">Progress kursus</p>
+        <h2 class="mt-3 text-lg font-semibold">
           {{ course?.topic }}
         </h2>
       </div>
 
       <nav class="pl-4 pr-4">
-        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-slate-300">
-          Navigasi bab
-        </p>
+        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-toned">Navigasi bab</p>
         <ul class="flex flex-col gap-2">
           <li v-for="(chapterData, index) in orderedChapters" :key="chapterData.id">
             <NuxtLink
               class="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold rounded-md hover:border-slate-600 border border-muted"
               :class="{
-                'border-accented bg-linear-to-br from-transparent from-45% via-s-pink/30 via-70% to-s-purple/55 to-80% text-white':
+                'border-accented bg-linear-to-br from-transparent from-45% via-s-pink/30 via-70% to-s-purple/55 to-80% text-toned':
                   index + 1 === currentChapterOrder,
               }"
               :to="`/courses/${route.params.courseId}/chapters/${chapterData.id}`"
@@ -45,8 +41,8 @@ const currentChapterOrder = computed(() => chapter.value?.order)
               <span class="flex flex-col gap-1">
                 <span>Bab {{ chapterData.order }}</span>
                 <span
-                  class="text-[10px] font-normal text-slate-300"
-                  :class="{ 'text-white/90': index === currentChapterOrder }"
+                  class="text-[10px] font-normal"
+                  :class="{ 'text-highlighted': index === currentChapterOrder }"
                   >{{ chapterData.title }}</span
                 >
               </span>

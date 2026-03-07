@@ -84,7 +84,7 @@ useSeoMeta({
 
 <template>
   <div class="">
-    <main class="mx-auto flex w-full max-w-4xl flex-col items-center gap-12 px-6 pb-20">
+    <main class="mx-auto flex w-full max-w-4xl flex-col items-center gap-12 px-6 pb-20 pt-12">
       <UPageCard class="w-full max-w-md">
         <UAuthForm
           description="Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI."

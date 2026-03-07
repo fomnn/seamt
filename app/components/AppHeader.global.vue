@@ -44,6 +44,8 @@ async function logout() {
     </template>
 
     <template #right>
+      <UColorModeSwitch />
+
       <template v-if="!loggedIn">
         <UButton to="/auth/login" variant="link"> Masuk </UButton>
         <UButton to="/auth/signup"> Daftar </UButton>
