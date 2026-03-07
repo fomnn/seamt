@@ -132,6 +132,31 @@
           "description": "Please wait while we generate your cheatsheet"
         }
       }
+    },
+    "course-overview": {
+      "meta": {
+        "title": "Course Overview | Seamt",
+        "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community — no account needed."
+      },
+      "header": {
+        "headline": "Course Overview"
+      }
+    },
+    "course-chapter": {
+      "meta": {
+        "description": "Learn this material and test your understanding with interactive quizzes."
+      },
+      "header": {
+        "chapter": "Chapter"
+      },
+      "navigation": {
+        "previous": "Previous Chapter",
+        "previous_short": "Previous",
+        "all_chapters": "All Chapters",
+        "all_chapters_short": "All Chapters",
+        "next": "Next Chapter",
+        "next_short": "Next"
+      }
     }
   }
 }

@@ -132,6 +132,31 @@
           "description": "Mohon tunggu sementara kami membuat cheatsheet Anda"
         }
       }
+    },
+    "course-overview": {
+      "meta": {
+        "title": "Course Overview | Seamt",
+        "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun."
+      },
+      "header": {
+        "headline": "Course Overview"
+      }
+    },
+    "course-chapter": {
+      "meta": {
+        "description": "Pelajari materi ini dan uji pemahaman kamu dengan kuis interaktif."
+      },
+      "header": {
+        "chapter": "Bab"
+      },
+      "navigation": {
+        "previous": "Bab sebelumnya",
+        "previous_short": "Sebelumnya",
+        "all_chapters": "Daftar semua bab",
+        "all_chapters_short": "Semua bab",
+        "next": "Bab berikutnya",
+        "next_short": "Selanjutnya"
+      }
     }
   }
 }
