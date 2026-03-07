@@ -45,7 +45,7 @@ useSeoMeta({
           </UPageGrid>
         </section>
       </UContainer>
-      <div class="px-16">
+      <div class="md:px-16">
         <SHomePageCta />
       </div>
     </div>
