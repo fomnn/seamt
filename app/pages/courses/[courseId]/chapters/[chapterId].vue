@@ -37,19 +37,19 @@ useSeoMeta({
 
 <template>
   <main class="">
-    <div class="border-b border-muted pb-8">
-      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-toned">
+    <div class="border-b border-muted pb-6 sm:pb-8">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-toned">
         Bab {{ currentChapterOrder }}
       </p>
-      <h1 class="mt-3 text-3xl font-semibold sm:text-4xl">
+      <h1 class="mt-2 sm:mt-3 text-2xl sm:text-3xl lg:text-4xl font-semibold">
         {{ chapter?.title }}
       </h1>
-      <p class="mt-3 text-sm text-toned sm:text-sm">
+      <p class="mt-2 sm:mt-3 text-sm text-toned">
         {{ chapter?.description }}
       </p>
     </div>
 
-    <section class="">
+    <section class="py-6 sm:py-8">
       <CourseSubchapterCard
         v-for="subChapter in subChapters"
         :key="subChapter.id"
@@ -59,37 +59,42 @@ useSeoMeta({
 
     <CourseSubchapterQuiz />
 
-    <footer
-      class="flex w-full flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between"
-    >
+    <footer class="border-t border-white/10 pt-6 sm:pt-8">
       <div
         v-if="currentChapterOrder && totalChapters"
-        class="flex w-full justify-between items-center gap-3 text-xs text-toned"
+        class="flex w-full flex-col gap-3 sm:flex-row sm:justify-between sm:items-center"
       >
-        <NuxtLink
-          v-if="currentChapterOrder > 1"
-          class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold transition hover:border-white/40"
-          prefetch
-          :to="`/courses/${route.params.courseId}/chapters/${previousChapterId}`"
-        >
-          ← Bab sebelumnya
-        </NuxtLink>
-        <div v-else class="" />
-        <NuxtLink
-          class="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-semibold transition hover:border-white/40"
-          :to="`/courses/${route.params.courseId}/overview`"
-        >
-          Daftar semua bab
-        </NuxtLink>
-        <NuxtLink
-          v-if="currentChapterOrder < totalChapters"
-          class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
-          prefetch
-          :to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
-        >
-          Bab berikutnya →
-        </NuxtLink>
-        <div v-else class="" />
+        <div class="flex w-full justify-between items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+          <NuxtLink
+            v-if="currentChapterOrder > 1"
+            class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 px-3 sm:px-4 py-2 font-semibold transition hover:border-white/40"
+            prefetch
+            :to="`/courses/${route.params.courseId}/chapters/${previousChapterId}`"
+          >
+            <span class="hidden sm:inline">←</span>
+            <span class="sm:hidden">←</span>
+            <span class="hidden sm:inline">Bab sebelumnya</span>
+            <span class="sm:hidden">Sebelumnya</span>
+          </NuxtLink>
+          <div v-else class="" />
+          <NuxtLink
+            class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 px-3 sm:px-4 py-2 font-semibold transition hover:border-white/40"
+            :to="`/courses/${route.params.courseId}/overview`"
+          >
+            <span class="hidden sm:inline">Daftar semua bab</span>
+            <span class="sm:hidden">Semua bab</span>
+          </NuxtLink>
+          <NuxtLink
+            v-if="currentChapterOrder < totalChapters"
+            class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white px-3 sm:px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
+            prefetch
+            :to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
+          >
+            <span class="hidden sm:inline">Bab berikutnya →</span>
+            <span class="sm:hidden">Selanjutnya →</span>
+          </NuxtLink>
+          <div v-else class="" />
+        </div>
       </div>
     </footer>
   </main>
