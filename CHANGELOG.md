@@ -1,3 +1,10 @@
+# [0.11.0](https://github.com/fomnn/seamt/compare/v0.10.0...v0.11.0) (2026-03-08)
+
+
+### Features
+
+* improve i18n coverage for navigation, sidebar, and home page content ([73f0bdc](https://github.com/fomnn/seamt/commit/73f0bdcf687a9afd294a76d266ce30d87db4f284))
+
 # [0.10.0](https://github.com/fomnn/seamt/compare/v0.9.0...v0.10.0) (2026-03-08)
 
 
