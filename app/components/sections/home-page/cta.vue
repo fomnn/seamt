@@ -2,17 +2,20 @@
 import type { ButtonProps } from "@nuxt/ui"
 import { animate, utils, waapi } from "animejs"
 
+const { t } = useI18n()
+const localePath = useLocalePath()
+
 const ctaLinks: ButtonProps[] = [
   {
-    label: "Coba sekarang",
-    to: "/generate",
+    label: t("pages.home.cta.buttons.try_now"),
+    to: localePath("generate"),
     size: "lg",
     color: "primary",
     variant: "solid",
   },
   {
-    label: "Jelajahi materi publik",
-    to: "/resources/public",
+    label: t("pages.home.cta.buttons.explore_public"),
+    to: localePath("resources-public"),
     color: "neutral",
     variant: "subtle",
     size: "lg",
@@ -117,18 +120,17 @@ watch(
           class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-sm font-medium mb-6 sm:mb-8 opacity-0"
         >
           <span class="flex h-2 w-2 rounded-full bg-primary-500"></span>
-          Platform #1 untuk Pembelajaran Aktif - {{ targetIsVisible }}
+          {{ $t("pages.home.cta.badge") }} - {{ targetIsVisible }}
         </div>
 
         <h2
           class="text-3xl sm:text-4xl lg:text-6xl font-bold tracking-tight mb-4 sm:mb-6 opacity-0 leading-tight"
         >
-          Siap mengubah cara Anda belajar?
+          {{ $t("pages.home.cta.heading") }}
         </h2>
 
         <p class="text-base sm:text-lg leading-7 sm:leading-8 text-toned mb-8 sm:mb-10 opacity-0">
-          Bergabunglah dengan ribuan pelajar dan mentor yang telah membuktikan keefektifan platform
-          kami. Mulai sekarang dan rasakan perbedaannya.
+          {{ $t("pages.home.cta.description") }}
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 opacity-0">
@@ -159,7 +161,9 @@ watch(
             </div>
             <div>
               <div class="text-xl sm:text-2xl font-bold">98%</div>
-              <div class="text-xs sm:text-sm text-zinc-400">Tingkat Kelulusan</div>
+              <div class="text-xs sm:text-sm text-zinc-400">
+                {{ $t("pages.home.cta.stats.pass_rate") }}
+              </div>
             </div>
           </div>
           <div class="w-full bg-white/10 rounded-full h-2">
@@ -185,8 +189,12 @@ watch(
               ></div>
             </div>
             <div>
-              <div class="text-xs sm:text-sm font-medium">+10k Mentor</div>
-              <div class="text-xs text-zinc-400">Aktif membantu</div>
+              <div class="text-xs sm:text-sm font-medium">
+                {{ $t("pages.home.cta.stats.mentors_active") }}
+              </div>
+              <div class="text-xs text-zinc-400">
+                {{ $t("pages.home.cta.stats.mentors_helping") }}
+              </div>
             </div>
           </div>
         </div>

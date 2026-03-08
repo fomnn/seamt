@@ -3,19 +3,21 @@ const visibility = defineModel<"public" | "private">({
   default: "public",
 })
 
+const { t } = useI18n()
+
 const options = [
   {
     value: "public",
-    label: "Public",
-    description: "Anyone can view and learn from this resource.",
+    label: t("pages.generate.form.visibility.options.public.label"),
+    description: t("pages.generate.form.visibility.options.public.description"),
     icon: "solar:global-line-duotone",
     activeClass:
       "border-primary-500 bg-primary-50/50 dark:bg-primary-950/20 text-primary-600 dark:text-primary-400",
   },
   {
     value: "private",
-    label: "Private",
-    description: "Only you can access and manage this resource.",
+    label: t("pages.generate.form.visibility.options.private.label"),
+    description: t("pages.generate.form.visibility.options.private.description"),
     icon: "solar:lock-password-line-duotone",
     activeClass:
       "border-amber-500 bg-amber-50/50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400",

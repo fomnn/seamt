@@ -2,7 +2,7 @@
 import type { StepperItem } from "@nuxt/ui"
 import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 
-const route = useRoute("courses-courseId-overview")
+const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
 
 const { data: course, error: courseError } = await useFetch(
   `/api/courses/${route.params.courseId as NotAnEmptyString}`,

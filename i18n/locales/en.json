@@ -1,0 +1,221 @@
+{
+  "common": {
+    "get_started": "Get Started",
+    "learn_more": "Learn More"
+  },
+  "pages": {
+    "resources-mine": {
+      "header": {
+        "headline": "Your Resources",
+        "title": "Your Created Materials",
+        "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community"
+      }
+    },
+    "resources-public": {
+      "meta": {
+        "title": "Public Resources | Seamt",
+        "description": "Explore ready-to-use free materials for everyone."
+      },
+      "header": {
+        "headline": "Public Materials",
+        "title": "Explore ready-to-use free materials for everyone.",
+        "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community — no account needed."
+      },
+      "cta": {
+        "signup": "Need an Account? Sign up free",
+        "create_new": "Create New Material"
+      }
+    },
+    "resources-queued": {
+      "header": {
+        "title": "Courses Being Generated",
+        "description": "List of courses being generated"
+      },
+      "table": {
+        "topic": "Topic",
+        "type": "Type",
+        "status": "Status",
+        "requested_at": "Requested At"
+      }
+    },
+    "home": {
+      "title": "AI-Powered courses and cheatsheets generator for everyone",
+      "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sed unde aliquid omnis doloribus quo a facere placeat obcaecati reprehenderit dolores. Deserunt cumque autem praesentium id saepe ratione.",
+      "features": {
+        "title": "Features that make you focus on studying",
+        "description": "Designed for cross-disciplinary collaboration with seamless workflows",
+        "items": [
+          {
+            "title": "AI-Crafted Lessons",
+            "description": "Content automatically curated and updated with the latest insights from our AI model."
+          },
+          {
+            "title": "Interactive Practice",
+            "description": "Test your understanding with adaptive quizzes and instant feedback that's beginner-friendly."
+          },
+          {
+            "title": "Learn Anything",
+            "description": "Learn whatever you want, whenever and wherever you want."
+          }
+        ]
+      },
+      "cta": {
+        "badge": "Platform #1 for Active Learning",
+        "heading": "Ready to transform how you learn?",
+        "description": "Join thousands of learners and mentors who have proven the effectiveness of our platform. Start now and feel the difference.",
+        "buttons": {
+          "try_now": "Try now",
+          "explore_public": "Explore public resources"
+        },
+        "stats": {
+          "pass_rate": "Pass Rate",
+          "mentors_active": "+10k Mentors",
+          "mentors_helping": "Actively helping"
+        }
+      }
+    },
+    "generate": {
+      "meta": {
+        "title": "Generate Course or Cheatsheet | Seamt",
+        "description": "Create new learning materials quickly and easily."
+      },
+      "header": {
+        "headline": "Generate Content",
+        "title": "Create new materials quickly and easily.",
+        "description": "Enter a topic and AI will handle the rest."
+      },
+      "form": {
+        "topic": {
+          "label": "Topic",
+          "description": "What do you want to learn about? (e.g. 'Advanced Vue Composition API', 'Cooking Pasta')",
+          "placeholder": "e.g. TypeScript Generics"
+        },
+        "visibility": {
+          "label": "Visibility",
+          "description": "Choose who can see this resource after it's generated.",
+          "options": {
+            "public": {
+              "label": "Public",
+              "description": "Anyone can see this resource"
+            },
+            "private": {
+              "label": "Private",
+              "description": "Only you can see this resource"
+            }
+          }
+        },
+        "buttons": {
+          "generate_course": "Generate Course",
+          "generate_cheatsheet": "Generate Cheatsheet"
+        }
+      },
+      "alert": {
+        "title": "You're not logged in yet!",
+        "description": "You have to logged in first to generate you own course",
+        "buttons": {
+          "login": "Login",
+          "signup": "Signup"
+        }
+      },
+      "info": "Generation usually takes 2-3 minutes.",
+      "buttons": {
+        "generate_course": "Generate Course",
+        "generate_cheatsheet": "Generate Cheatsheet"
+      },
+      "toast": {
+        "generating_course": {
+          "title": "Generating course",
+          "description": "Please wait while we generate your course"
+        },
+        "generating_cheatsheet": {
+          "title": "Generating cheatsheet",
+          "description": "Please wait while we generate your cheatsheet"
+        }
+      }
+    },
+    "course-overview": {
+      "meta": {
+        "title": "Course Overview | Seamt",
+        "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community — no account needed."
+      },
+      "header": {
+        "headline": "Course Overview"
+      }
+    },
+    "course-chapter": {
+      "meta": {
+        "description": "Learn this material and test your understanding with interactive quizzes."
+      },
+      "header": {
+        "chapter": "Chapter"
+      },
+      "navigation": {
+        "previous": "Previous Chapter",
+        "previous_short": "Previous",
+        "all_chapters": "All Chapters",
+        "all_chapters_short": "All Chapters",
+        "next": "Next Chapter",
+        "next_short": "Next"
+      }
+    },
+    "auth-login": {
+      "meta": {
+        "title": "Login | Seamt",
+        "description": "Sign in to your account to continue managing materials, learn with your team, and track your progress."
+      },
+      "form": {
+        "title": "Login",
+        "description": "Sign in to your account to continue managing materials, learn with your team, and track your progress.",
+        "fields": {
+          "email": {
+            "label": "Email",
+            "placeholder": "Enter your email"
+          },
+          "password": {
+            "label": "Password",
+            "placeholder": "Enter your password"
+          }
+        }
+      },
+      "alert": {
+        "title": "You have to login first if you want to access the page",
+        "description": "you'll go to page {page}"
+      },
+      "toast": {
+        "success": "Successfully logged in",
+        "failure": "Failed to login"
+      }
+    },
+    "auth-signup": {
+      "meta": {
+        "title": "Signup | Seamt",
+        "description": "Create a free account to build personalized materials, invite collaborators, and access AI-designed adaptive exercises."
+      },
+      "form": {
+        "title": "Sign Up",
+        "description": "Create a free account to build personalized materials, invite collaborators, and access AI-designed adaptive exercises.",
+        "fields": {
+          "name": {
+            "label": "Name",
+            "placeholder": "Enter your name"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "Enter your email"
+          },
+          "password": {
+            "label": "Password",
+            "placeholder": "Enter your password"
+          },
+          "terms": {
+            "label": "I agree to the terms and conditions"
+          }
+        }
+      },
+      "toast": {
+        "success": "Successfully registered",
+        "failure": "Failed to register"
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-const route = useRoute("cheatsheets-cheatsheetId")
+const route = useRoute("cheatsheets-cheatsheetId___en")
 const { data } = await useFetch(`/api/cheatsheets/${route.params.cheatsheetId}`)
 </script>
 

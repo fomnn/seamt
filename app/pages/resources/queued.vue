@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { TableColumn } from "@nuxt/ui"
 
+const { t } = useI18n()
+
 const { data: queuedResources } = await useFetch("/api/queued-resources", {
   transform: (resources) =>
     resources.map((resource) => ({
@@ -16,7 +18,7 @@ const UButton = resolveComponent("UButton")
 const columns: TableColumn<QueuedResourcesRow>[] = [
   {
     accessorKey: "topic",
-    header: "Topik",
+    header: t("pages.resources-queued.table.topic"),
     cell: ({ row }) => {
       const text = row.getValue("topic")
 
@@ -45,24 +47,11 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
   },
   {
     accessorKey: "type",
-    header: "Type",
-    // cell: ({ row }) => {
-    // 	const color = {
-    // 		course: "secondary" as const,
-    // 		cheatsheet: "success" as const,
-    // 	}[row.getValue("type") as string];
-
-    // 	const text = {
-    // 		course: "Course",
-    // 		cheatsheet: "Cheatsheet",
-    // 	}[row.getValue("type") as string];
-
-    // 	return h(UBadge, { class: "capitalize", variant: "subtle", color }, () =>	text);
-    // },
+    header: t("pages.resources-queued.table.type"),
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: t("pages.resources-queued.table.status"),
     cell: ({ row }) => {
       const color = {
         in_progress: "secondary" as const,
@@ -81,7 +70,7 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
   },
   {
     accessorKey: "createdAt",
-    header: "Requested At",
+    header: t("pages.resources-queued.table.requested_at"),
     cell: ({ row }) =>
       new Date(row.getValue("createdAt"))?.toLocaleString("id-ID", {
         dateStyle: "medium",
@@ -98,8 +87,8 @@ definePageMeta({
 <template>
   <UContainer>
     <div class="mb-4">
-      <h1 class="text-2xl font-semibold">Course yang sedang di generate</h1>
-      <p class="text-gray-500">Daftar course yang sedang di generate</p>
+      <h1 class="text-2xl font-semibold">{{ $t("pages.resources-queued.header.title") }}</h1>
+      <p class="text-gray-500">{{ $t("pages.resources-queued.header.description") }}</p>
     </div>
     <UTable :columns :data="queuedResources" />
   </UContainer>

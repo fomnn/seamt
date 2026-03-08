@@ -1,0 +1,221 @@
+{
+  "common": {
+    "get_started": "Mulai Sekarang",
+    "learn_more": "Pelajari Selengkapnya"
+  },
+  "pages": {
+    "resources-mine": {
+      "header": {
+        "headline": "Your Resources",
+        "title": "Materi yang kamu buat",
+        "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global"
+      }
+    },
+    "resources-public": {
+      "meta": {
+        "title": "Public Resources | Seamt",
+        "description": "Jelajahi materi gratis yang siap pakai untuk siapa pun."
+      },
+      "header": {
+        "headline": "Materi Publik",
+        "title": "Jelajahi materi gratis yang siap pakai untuk siapa pun.",
+        "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun."
+      },
+      "cta": {
+        "signup": "Butuh Akun? Daftar gratis",
+        "create_new": "Buat Materi Baru"
+      }
+    },
+    "resources-queued": {
+      "header": {
+        "title": "Course yang sedang di generate",
+        "description": "Daftar course yang sedang di generate"
+      },
+      "table": {
+        "topic": "Topik",
+        "type": "Type",
+        "status": "Status",
+        "requested_at": "Requested At"
+      }
+    },
+    "home": {
+      "title": "Generator kursus dan cheatsheet berbasis AI untuk semua orang",
+      "description": "Platform cerdas yang membantu Anda menyusun materi pembelajaran secara instan. Tingkatkan efisiensi belajar dengan kurikulum yang dipersonalisasi sesuai kebutuhan Anda.",
+      "features": {
+        "title": "Fitur yang membuat Anda fokus belajar",
+        "description": "Dirancang untuk kolaborasi lintas disiplin dengan alur kerja yang mulus.",
+        "items": [
+          {
+            "title": "Materi Berbasis AI",
+            "description": "Konten dikurasi otomatis dan diperbarui dengan wawasan terbaru dari model AI kami."
+          },
+          {
+            "title": "Latihan Interaktif",
+            "description": "Asah pemahaman Anda dengan kuis adaptif dan umpan balik instan yang ramah bagi pemula."
+          },
+          {
+            "title": "Belajar Apa Saja",
+            "description": "Pelajari topik apa pun yang Anda inginkan, kapan saja dan di mana saja tanpa batasan."
+          }
+        ]
+      },
+      "cta": {
+        "badge": "Platform #1 untuk Pembelajaran Aktif",
+        "heading": "Siap mengubah cara Anda belajar?",
+        "description": "Bergabunglah dengan ribuan pelajar dan mentor yang telah membuktikan keefektifan platform kami. Mulai sekarang dan rasakan perbedaannya.",
+        "buttons": {
+          "try_now": "Coba sekarang",
+          "explore_public": "Jelajahi materi publik"
+        },
+        "stats": {
+          "pass_rate": "Tingkat Kelulusan",
+          "mentors_active": "+10k Mentor",
+          "mentors_helping": "Aktif membantu"
+        }
+      }
+    },
+    "generate": {
+      "meta": {
+        "title": "Generate Course atau Cheatsheet | Seamt",
+        "description": "Buat materi baru dengan cepat dan mudah."
+      },
+      "header": {
+        "headline": "Generate Konten",
+        "title": "Buat materi baru dengan cepat dan mudah.",
+        "description": "Masukkan topik dan AI akan menangani sisanya."
+      },
+      "form": {
+        "topic": {
+          "label": "Topik",
+          "description": "Apa yang ingin Anda pelajari? (misal. 'Advanced Vue Composition API', 'Memasak Pasta')",
+          "placeholder": "misal. TypeScript Generics"
+        },
+        "visibility": {
+          "label": "Visibilitas",
+          "description": "Pilih siapa yang dapat melihat sumber daya ini setelah dihasilkan.",
+          "options": {
+            "public": {
+              "label": "Publik",
+              "description": "Siapa pun dapat melihat sumber daya ini"
+            },
+            "private": {
+              "label": "Privat",
+              "description": "Hanya Anda yang dapat melihat sumber daya ini"
+            }
+          }
+        },
+        "buttons": {
+          "generate_course": "Buat Course",
+          "generate_cheatsheet": "Buat Cheatsheet"
+        }
+      },
+      "alert": {
+        "title": "Anda belum login!",
+        "description": "Anda harus login terlebih dahulu untuk membuat kursus sendiri",
+        "buttons": {
+          "login": "Login",
+          "signup": "Daftar"
+        }
+      },
+      "info": "Proses pembuatan biasanya memakan waktu 2-3 menit.",
+      "buttons": {
+        "generate_course": "Generate Course",
+        "generate_cheatsheet": "Generate Cheatsheet"
+      },
+      "toast": {
+        "generating_course": {
+          "title": "Membuat kursus",
+          "description": "Mohon tunggu sementara kami membuat kursus Anda"
+        },
+        "generating_cheatsheet": {
+          "title": "Membuat cheatsheet",
+          "description": "Mohon tunggu sementara kami membuat cheatsheet Anda"
+        }
+      }
+    },
+    "course-overview": {
+      "meta": {
+        "title": "Course Overview | Seamt",
+        "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun."
+      },
+      "header": {
+        "headline": "Course Overview"
+      }
+    },
+    "course-chapter": {
+      "meta": {
+        "description": "Pelajari materi ini dan uji pemahaman kamu dengan kuis interaktif."
+      },
+      "header": {
+        "chapter": "Bab"
+      },
+      "navigation": {
+        "previous": "Bab sebelumnya",
+        "previous_short": "Sebelumnya",
+        "all_chapters": "Daftar semua bab",
+        "all_chapters_short": "Semua bab",
+        "next": "Bab berikutnya",
+        "next_short": "Selanjutnya"
+      }
+    },
+    "auth-login": {
+      "meta": {
+        "title": "Login | Seamt",
+        "description": "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres."
+      },
+      "form": {
+        "title": "Login",
+        "description": "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres.",
+        "fields": {
+          "email": {
+            "label": "Email",
+            "placeholder": "Masukkan email kamu"
+          },
+          "password": {
+            "label": "Password",
+            "placeholder": "Masukkan password kamu"
+          }
+        }
+      },
+      "alert": {
+        "title": "Kamu harus login terlebih dahulu jika ingin mengakses halaman tersebut",
+        "description": "kamu akan menuju ke halaman {page}"
+      },
+      "toast": {
+        "success": "Berhasil Login",
+        "failure": "Gagal Login"
+      }
+    },
+    "auth-signup": {
+      "meta": {
+        "title": "Signup | Seamt",
+        "description": "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI."
+      },
+      "form": {
+        "title": "Daftar",
+        "description": "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI.",
+        "fields": {
+          "name": {
+            "label": "Nama",
+            "placeholder": "Masukkan nama kamu"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "Masukkan email kamu"
+          },
+          "password": {
+            "label": "Password",
+            "placeholder": "Masukkan password kamu"
+          },
+          "terms": {
+            "label": "Saya menyetujui syarat dan ketentuan"
+          }
+        }
+      },
+      "toast": {
+        "success": "Berhasil mendaftar",
+        "failure": "Gagal mendaftar"
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-const route = useRoute("courses-courseId-chapters-chapterId")
+const { t } = useI18n()
+const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
 
 const { data: chapter, error: chapterError } = await useFetch(
   `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`,
@@ -26,7 +27,7 @@ definePageMeta({
 
 useSeoMeta({
   title: `${chapter?.value?.title ?? "Chapter"} | Seamt`,
-  description: "Pelajari materi ini dan uji pemahaman kamu dengan kuis interaktif.",
+  description: t("pages.course-chapter.meta.description"),
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
@@ -39,7 +40,7 @@ useSeoMeta({
   <main class="">
     <div class="border-b border-muted pb-6 sm:pb-8">
       <p class="text-xs font-semibold uppercase tracking-[0.2em] sm:tracking-[0.3em] text-toned">
-        Bab {{ currentChapterOrder }}
+        {{ $t("pages.course-chapter.header.chapter") }} {{ currentChapterOrder }}
       </p>
       <h1 class="mt-2 sm:mt-3 text-2xl sm:text-3xl lg:text-4xl font-semibold">
         {{ chapter?.title }}
@@ -73,16 +74,24 @@ useSeoMeta({
           >
             <span class="hidden sm:inline">←</span>
             <span class="sm:hidden">←</span>
-            <span class="hidden sm:inline">Bab sebelumnya</span>
-            <span class="sm:hidden">Sebelumnya</span>
+            <span class="hidden sm:inline">{{
+              $t("pages.course-chapter.navigation.previous")
+            }}</span>
+            <span class="sm:hidden">{{
+              $t("pages.course-chapter.navigation.previous_short")
+            }}</span>
           </NuxtLink>
           <div v-else class="" />
           <NuxtLink
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 px-3 sm:px-4 py-2 font-semibold transition hover:border-white/40"
             :to="`/courses/${route.params.courseId}/overview`"
           >
-            <span class="hidden sm:inline">Daftar semua bab</span>
-            <span class="sm:hidden">Semua bab</span>
+            <span class="hidden sm:inline">{{
+              $t("pages.course-chapter.navigation.all_chapters")
+            }}</span>
+            <span class="sm:hidden">{{
+              $t("pages.course-chapter.navigation.all_chapters_short")
+            }}</span>
           </NuxtLink>
           <NuxtLink
             v-if="currentChapterOrder < totalChapters"
@@ -90,8 +99,8 @@ useSeoMeta({
             prefetch
             :to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
           >
-            <span class="hidden sm:inline">Bab berikutnya →</span>
-            <span class="sm:hidden">Selanjutnya →</span>
+            <span class="hidden sm:inline">{{ $t("pages.course-chapter.navigation.next") }} →</span>
+            <span class="sm:hidden">{{ $t("pages.course-chapter.navigation.next_short") }} →</span>
           </NuxtLink>
           <div v-else class="" />
         </div>
