@@ -2,7 +2,7 @@
 import type { StepperItem } from "@nuxt/ui"
 import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 
-const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
+const route = useTypedLocaleRoute("courses-courseId-overview")
 const localePath = useLocalePath()
 
 const { data: course, error: courseError } = await useFetch(
@@ -30,7 +30,10 @@ const items = computed(
               description: "line-clamp-1 text-sm",
             },
             // to: `/courses/${route.params.courseId}/chapters/${chapter.id}`,
-            to: localePath({})
+            to: getDynamicLocalePath("courses-courseId-chapters-chapterId", {
+              courseId: route.params.courseId,
+              chapterId: chapter.id,
+            }),
           }) satisfies StepperItem,
       ) ?? [],
 )

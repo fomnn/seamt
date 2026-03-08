@@ -16,7 +16,7 @@ const coursesGrids = computed(() =>
     title: course.topic,
     description: course.description,
     courseId: course.id,
-    to: `/courses/${course.id}/overview`,
+    to: getDynamicLocalePath("courses-courseId-overview", { courseId: course.id }),
     author: course.user?.name,
   })),
 )
@@ -106,11 +106,11 @@ useSeoMeta({
     </template> -->
 
     <section class="flex flex-col items-center gap-4 text-center">
-      <UButton v-if="!loggedIn" to="/auth/signup" variant="outline">
+      <UButton v-if="!loggedIn" :to="$localePath('auth-signup')" variant="outline">
         {{ $t("pages.resources-public.cta.signup") }}
         <span aria-hidden="true">→</span>
       </UButton>
-      <UButton v-else to="/generate" variant="outline">
+      <UButton v-else :to="$localePath('generate')" variant="outline">
         {{ $t("pages.resources-public.cta.create_new") }}
         <span aria-hidden="true">→</span>
       </UButton>

@@ -57,7 +57,7 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
   const validatedOutput = objectSchema.parse(output)
 
   if (label) {
-    logger.success(`Generated ${label} for ${userMessage}`)
+    console.success(`Generated ${label} for ${userMessage}`)
   }
 
   return [validatedOutput, messages] as [z.infer<typeof objectSchema>, ModelMessage[]]
@@ -66,7 +66,7 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
 export function handleGenerationProcessingError(error: unknown) {
   // retry if error is AISDKError or unknown error, if the error is DrizzleQueryError, do not retry
   if (error instanceof AISDKError) {
-    logger.log("AI SDK Error", {
+    console.log("AI SDK Error", {
       message: error.message,
       name: error.name,
       stack: error.stack,
@@ -74,7 +74,7 @@ export function handleGenerationProcessingError(error: unknown) {
     })
     throw error
   } else if (error instanceof DrizzleQueryError) {
-    logger.log("Drizzle Query Error", {
+    console.log("Drizzle Query Error", {
       message: error.message,
       name: error.name,
       stack: error.stack,
@@ -83,7 +83,7 @@ export function handleGenerationProcessingError(error: unknown) {
       cause: error.cause,
     })
   } else if (error instanceof DrizzleError) {
-    logger.log("Drizzle Error", {
+    console.log("Drizzle Error", {
       message: error.message,
       name: error.name,
       stack: error.stack,

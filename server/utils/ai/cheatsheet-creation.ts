@@ -49,7 +49,7 @@ export async function processCheatsheetCreation({
 }: CreateCheatsheetInput & { db: Database }) {
   try {
     const generatedCheatsheetData = await generateCheatsheet(topic)
-    logger.log(`Generated ${generatedCheatsheetData.sections.length} sections with entries`)
+    console.log(`Generated ${generatedCheatsheetData.sections.length} sections with entries`)
 
     if (!generatedCheatsheetData.sections || generatedCheatsheetData.sections.length === 0) {
       throw createError({ statusCode: 500, message: "No sections generated" })
@@ -62,7 +62,7 @@ export async function processCheatsheetCreation({
       db,
       visibility,
     })
-    logger.log(`Generated cheatsheet with id ${cheatsheetId} and topic ${topic}`)
+    console.log(`Generated cheatsheet with id ${cheatsheetId} and topic ${topic}`)
   } catch (error) {
     try {
       await db
@@ -71,7 +71,7 @@ export async function processCheatsheetCreation({
           status: "failed",
         })
         .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId))
-      logger.log(`Updated cheatsheet ${cheatsheetId} status to failed`)
+      console.log(`Updated cheatsheet ${cheatsheetId} status to failed`)
     } catch (updateError) {
       console.error("Failed to update cheatsheet availability status", updateError)
     }

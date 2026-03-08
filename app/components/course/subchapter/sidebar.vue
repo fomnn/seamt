@@ -30,7 +30,8 @@ const currentChapterOrder = computed(() => chapter.value?.order)
         <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-toned">Navigasi bab</p>
         <ul class="flex flex-col gap-2">
           <li v-for="(chapterData, index) in orderedChapters" :key="chapterData.id">
-            <NuxtLink
+            <!-- @vue-expect-error -->
+            <NuxtLinkLocale
               class="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold rounded-md hover:border-slate-600 border border-muted"
               :class="{
                 'border-accented bg-linear-to-br from-transparent from-45% via-s-pink/30 via-70% to-s-purple/55 to-80% text-toned':
@@ -49,7 +50,7 @@ const currentChapterOrder = computed(() => chapter.value?.order)
               <!-- <span v-if="chapter.status === 'completed'">✔️</span>
 									<span v-else-if="chapter.status === 'in-progress'">🟡</span>
 									<span v-else>○</span> -->
-            </NuxtLink>
+            </NuxtLinkLocale>
           </li>
         </ul>
       </nav>

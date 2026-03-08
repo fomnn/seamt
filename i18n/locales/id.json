@@ -5,6 +5,10 @@
   },
   "pages": {
     "resources-mine": {
+      "meta": {
+        "title": "Materi Saya | Seamt",
+        "description": "Lihat dan kelola materi pembelajaran yang kamu buat."
+      },
       "header": {
         "headline": "Your Resources",
         "title": "Materi yang kamu buat",
@@ -27,6 +31,10 @@
       }
     },
     "resources-queued": {
+      "meta": {
+        "title": "Antrian Resource | Seamt",
+        "description": "Lihat status resource yang sedang di-generate."
+      },
       "header": {
         "title": "Course yang sedang di generate",
         "description": "Daftar course yang sedang di generate"
@@ -39,6 +47,10 @@
       }
     },
     "home": {
+      "meta": {
+        "title": "Seamt - Platform Pembelajaran AI",
+        "description": "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat."
+      },
       "title": "Generator kursus dan cheatsheet berbasis AI untuk semua orang",
       "description": "Platform cerdas yang membantu Anda menyusun materi pembelajaran secara instan. Tingkatkan efisiensi belajar dengan kurikulum yang dipersonalisasi sesuai kebutuhan Anda.",
       "features": {
@@ -215,6 +227,21 @@
       "toast": {
         "success": "Berhasil mendaftar",
         "failure": "Gagal mendaftar"
+      }
+    },
+    "about": {
+      "meta": {
+        "title": "Tentang | Seamt",
+        "description": "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat."
+      }
+    },
+    "cheatsheet": {
+      "meta": {
+        "title": "Cheatsheet | Seamt",
+        "description": "Lihat konten cheatsheet dan panduan referensi cepat."
+      },
+      "header": {
+        "headline": "Cheatsheet"
       }
     }
   }

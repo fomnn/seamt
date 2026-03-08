@@ -5,6 +5,10 @@
   },
   "pages": {
     "resources-mine": {
+      "meta": {
+        "title": "My Resources | Seamt",
+        "description": "View and manage your created learning materials."
+      },
       "header": {
         "headline": "Your Resources",
         "title": "Your Created Materials",
@@ -27,6 +31,10 @@
       }
     },
     "resources-queued": {
+      "meta": {
+        "title": "Queued Resources | Seamt",
+        "description": "View the status of your resources being generated."
+      },
       "header": {
         "title": "Courses Being Generated",
         "description": "List of courses being generated"
@@ -39,6 +47,10 @@
       }
     },
     "home": {
+      "meta": {
+        "title": "Seamt - AI-powered Learning Platform",
+        "description": "Modern learning platform for those who want to move fast."
+      },
       "title": "AI-Powered courses and cheatsheets generator for everyone",
       "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sed unde aliquid omnis doloribus quo a facere placeat obcaecati reprehenderit dolores. Deserunt cumque autem praesentium id saepe ratione.",
       "features": {
@@ -215,6 +227,21 @@
       "toast": {
         "success": "Successfully registered",
         "failure": "Failed to register"
+      }
+    },
+    "about": {
+      "meta": {
+        "title": "About | Seamt",
+        "description": "Modern learning platform for those who want to move fast."
+      }
+    },
+    "cheatsheet": {
+      "meta": {
+        "title": "Cheatsheet | Seamt",
+        "description": "View cheatsheet content and quick reference guides."
+      },
+      "header": {
+        "headline": "Cheatsheet"
       }
     }
   }

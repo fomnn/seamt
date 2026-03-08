@@ -9,7 +9,7 @@ const { data: queuedResources } = await useFetch("/api/queued-resources", {
       ...resource,
       type: (resource as any).courseId ? "course" : "cheatsheet",
     })),
-})
+  })
 
 type QueuedResourcesRow = NonNullable<typeof queuedResources.value>[number]
 const UBadge = resolveComponent("UBadge")
@@ -81,6 +81,16 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
 
 definePageMeta({
   middleware: "auth-only",
+})
+
+useSeoMeta({
+  title: t("pages.resources-queued.meta.title"),
+  description: t("pages.resources-queued.meta.description"),
+  viewport: "width=device-width, initial-scale=1.0",
+  robots: "index, follow",
+  ogTitle: "Seamt - AI-powered Learning Platform",
+  ogDescription: t("pages.resources-queued.meta.description"),
+  ogImage: "https://seamt.fomnn.org/illustration.png",
 })
 </script>
 

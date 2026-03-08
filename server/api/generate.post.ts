@@ -48,7 +48,7 @@ export default eventHandler(async (event) => {
     })
   }
 
-  logger.info(`Resource creation job (${type}) sent to queue`)
+  console.info(`Resource creation job (${type}) sent to queue`)
 
   return null
 })

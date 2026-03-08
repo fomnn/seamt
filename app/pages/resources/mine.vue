@@ -1,8 +1,9 @@
 <script lang="ts" setup>
+const { t } = useI18n()
+
 type ResourceType = "courses" | "cheatsheets"
 
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
-const localePath = useLocalePath()
 
 const { data: courses } = await useFetch("/api/courses", {
   query: {
@@ -12,17 +13,24 @@ const { data: courses } = await useFetch("/api/courses", {
 })
 
 const coursesGrids = computed(() =>
-  courses.value?.map((course) => {
-    const to = localePath('courses-courseId-overview')
-    return {
-      title: course.topic,
-      description: course.description,
-      to: `/courses/${course.id}/overview`,
-      isPublic: course.isPublic,
-      courseId: course.id,
-    }
-  }),
+  courses.value?.map((course) => ({
+    title: course.topic,
+    description: course.description,
+    to: getDynamicLocalePath("courses-courseId-overview", { courseId: course.id }),
+    isPublic: course.isPublic,
+    courseId: course.id,
+  })),
 )
+
+useSeoMeta({
+  title: t("pages.resources-mine.meta.title"),
+  description: t("pages.resources-mine.meta.description"),
+  viewport: "width=device-width, initial-scale=1.0",
+  robots: "index, follow",
+  ogTitle: "Seamt - AI-powered Learning Platform",
+  ogDescription: t("pages.resources-mine.meta.description"),
+  ogImage: "https://seamt.fomnn.org/illustration.png",
+})
 
 definePageMeta({
   middleware: "auth-only",

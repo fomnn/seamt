@@ -189,7 +189,7 @@ async function generateChapterContent({
     previousMessages: subChapterMessages,
   })
 
-  logger.success(`Generated chapter ${chapterIndex + 1} of ${totalChapters}`)
+  console.success(`Generated chapter ${chapterIndex + 1} of ${totalChapters}`)
 
   return {
     chapter: {
@@ -279,9 +279,9 @@ export async function processCourseCreation({
   db,
 }: CreateCourseInput & { db: Database }) {
   try {
-    logger.info(`Processing course creation for topic ${topic}`)
+    console.info(`Processing course creation for topic ${topic}`)
     const generatedCourseData = await generateCourse(topic)
-    logger.success(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`)
+    console.success(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`)
 
     if (!generatedCourseData.chapters || generatedCourseData.chapters.length === 0) {
       throw createError({ statusCode: 500, message: "No chapters generated" })
@@ -295,7 +295,7 @@ export async function processCourseCreation({
       visibility,
     })
 
-    logger.success(`Generated course with id ${courseId} and topic ${topic}`)
+    console.success(`Generated course with id ${courseId} and topic ${topic}`)
   } catch (error) {
     try {
       await db
@@ -304,7 +304,7 @@ export async function processCourseCreation({
           status: "failed",
         })
         .where(eq(courseAvailabilityTable.courseId, courseId))
-      logger.error(`Updated course ${courseId} status to failed`)
+      console.error(`Updated course ${courseId} status to failed`)
     } catch (updateError) {
       console.error("Failed to update course availability status", updateError)
     }

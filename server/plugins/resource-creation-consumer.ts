@@ -3,7 +3,7 @@ import { QueueMessage } from "../types/queue"
 
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook("cloudflare:queue", async ({ batch, env }) => {
-    logger.info("Processing queue messages")
+    console.info("Processing queue messages")
     const d1 = (env as any).DB as D1Database
     const db = useDatabase(d1)
 
