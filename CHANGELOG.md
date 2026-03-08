@@ -1,3 +1,11 @@
+# [0.10.0](https://github.com/fomnn/seamt/compare/v0.9.0...v0.10.0) (2026-03-08)
+
+
+### Features
+
+* improve i18n integration and locale-aware routing across the application ([4a1fb61](https://github.com/fomnn/seamt/commit/4a1fb6158e4e74d32c08593cbd79701e9d98810e))
+* improve routing with locale support and add page transitions ([2423d5c](https://github.com/fomnn/seamt/commit/2423d5c5882ff0e5f7e04802e1f376c545d37aa1))
+
 # [0.9.0](https://github.com/fomnn/seamt/compare/v0.8.0...v0.9.0) (2026-03-08)
 
 
