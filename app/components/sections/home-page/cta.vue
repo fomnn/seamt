@@ -157,17 +157,17 @@ watch(
             <div
               class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary-500/20 flex items-center justify-center text-primary-400"
             >
-              <UIcon name="i-lucide-trending-up" class="w-5 h-5 sm:w-6 sm:h-6" />
+              <UIcon name="i-lucide-sparkles" class="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <div class="text-xl sm:text-2xl font-bold">98%</div>
+              <div class="text-xl sm:text-2xl font-bold">AI</div>
               <div class="text-xs sm:text-sm text-zinc-400">
-                {{ $t("pages.home.cta.stats.pass_rate") }}
+                {{ $t("pages.home.cta.stats.generated") }}
               </div>
             </div>
           </div>
           <div class="w-full bg-white/10 rounded-full h-2">
-            <div class="bg-primary-500 h-2 rounded-full w-[98%]"></div>
+            <div class="bg-primary-500 h-2 rounded-full w-full"></div>
           </div>
         </div>
 
@@ -190,10 +190,10 @@ watch(
             </div>
             <div>
               <div class="text-xs sm:text-sm font-medium">
-                {{ $t("pages.home.cta.stats.mentors_active") }}
+                {{ $t("pages.home.cta.stats.topics") }}
               </div>
               <div class="text-xs text-zinc-400">
-                {{ $t("pages.home.cta.stats.mentors_helping") }}
+                {{ $t("pages.home.cta.stats.learners") }}
               </div>
             </div>
           </div>

@@ -1,7 +1,22 @@
 {
   "common": {
     "get_started": "Mulai Sekarang",
-    "learn_more": "Pelajari Selengkapnya"
+    "learn_more": "Pelajari Selengkapnya",
+    "login": "Masuk",
+    "logout": "Keluar",
+    "signup": "Daftar"
+  },
+  "nav": {
+    "home": "Beranda",
+    "public_resources": "Materi Publik",
+    "create": "Buat",
+    "your_resources": "Kursus atau Cheatsheet Kamu",
+    "queued_resources": "Antrian Resource"
+  },
+  "sidebar": {
+    "course_progress": "Progress Kursus",
+    "chapter_navigation": "Navigasi Bab",
+    "chapter": "Bab"
   },
   "pages": {
     "resources-mine": {
@@ -48,41 +63,41 @@
     },
     "home": {
       "meta": {
-        "title": "Seamt - Platform Pembelajaran AI",
-        "description": "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat."
+        "title": "Seamt - Generator Kursus Berbasis AI",
+        "description": "Buat kursus dan cheatsheet berbasis AI dari topik apa pun. Ciptakan materi pembelajaran yang dipersonalisasi dalam hitungan menit dengan platform cerdas kami."
       },
       "title": "Generator kursus dan cheatsheet berbasis AI untuk semua orang",
-      "description": "Platform cerdas yang membantu Anda menyusun materi pembelajaran secara instan. Tingkatkan efisiensi belajar dengan kurikulum yang dipersonalisasi sesuai kebutuhan Anda.",
+      "description": "Ubah topik apa pun menjadi kursus komprehensif dalam hitungan menit. AI kami menganalisis masukan Anda dan menghasilkan bab terstruktur, kuis interaktif, dan cheatsheet referensi cepat yang disesuaikan dengan tujuan belajar Anda.",
       "features": {
-        "title": "Fitur yang membuat Anda fokus belajar",
-        "description": "Dirancang untuk kolaborasi lintas disiplin dengan alur kerja yang mulus.",
+        "title": "Fitur yang membuat belajar menjadi mudah",
+        "description": "Ditenagai oleh AI canggih untuk menciptakan pengalaman belajar yang dipersonalisasi dari topik apa pun",
         "items": [
           {
-            "title": "Materi Berbasis AI",
-            "description": "Konten dikurasi otomatis dan diperbarui dengan wawasan terbaru dari model AI kami."
+            "title": "Kursus yang Dihasilkan AI",
+            "description": "Masukkan topik apa pun dan biarkan AI kami membuat pelajaran terstruktur dengan penjelasan dan contoh yang jelas sesuai tingkat Anda."
           },
           {
-            "title": "Latihan Interaktif",
-            "description": "Asah pemahaman Anda dengan kuis adaptif dan umpan balik instan yang ramah bagi pemula."
+            "title": "Kuis Interaktif",
+            "description": "Uji pemahaman Anda dengan kuis yang dibuat otomatis dan dapatkan umpan balik instan untuk memperkuat pembelajaran Anda."
           },
           {
-            "title": "Belajar Apa Saja",
-            "description": "Pelajari topik apa pun yang Anda inginkan, kapan saja dan di mana saja tanpa batasan."
+            "title": "Cheatsheet Referensi Cepat",
+            "description": "Dapatkan ringkasan padat dan konsep kunci dalam cheatsheet yang mudah dipindai untuk tinjauan dan revisi cepat."
           }
         ]
       },
       "cta": {
-        "badge": "Platform #1 untuk Pembelajaran Aktif",
-        "heading": "Siap mengubah cara Anda belajar?",
-        "description": "Bergabunglah dengan ribuan pelajar dan mentor yang telah membuktikan keefektifan platform kami. Mulai sekarang dan rasakan perbedaannya.",
+        "badge": "Pembelajaran Berbasis AI",
+        "heading": "Siap membuat kursus sendiri?",
+        "description": "Berhenti menghabiskan waktu berjam-jam membuat materi pembelajaran. Biarkan AI membangun kursus Anda sementara Anda fokus pada yang penting — belajar dan mengajar.",
         "buttons": {
-          "try_now": "Coba sekarang",
+          "try_now": "Buat Kursus",
           "explore_public": "Jelajahi materi publik"
         },
         "stats": {
-          "pass_rate": "Tingkat Kelulusan",
-          "mentors_active": "+10k Mentor",
-          "mentors_helping": "Aktif membantu"
+          "generated": "Kursus Dihasilkan",
+          "learners": "Pelajar Aktif",
+          "topics": "Topik Apapun"
         }
       }
     },
@@ -148,7 +163,7 @@
     "course-overview": {
       "meta": {
         "title": "Course Overview | Seamt",
-        "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun."
+        "description": "Kursus yang dihasilkan AI dengan bab terstruktur dan kuis interaktif. Pelajari topik apa pun secara efisien."
       },
       "header": {
         "headline": "Course Overview"
@@ -232,7 +247,7 @@
     "about": {
       "meta": {
         "title": "Tentang | Seamt",
-        "description": "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat."
+        "description": "Seamt menggunakan AI untuk menghasilkan kursus dan cheatsheet yang dipersonalisasi dari topik apa pun dalam hitungan menit. Belajar lebih cepat, mengajar lebih baik."
       }
     },
     "cheatsheet": {

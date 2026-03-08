@@ -1,7 +1,22 @@
 {
   "common": {
     "get_started": "Get Started",
-    "learn_more": "Learn More"
+    "learn_more": "Learn More",
+    "login": "Login",
+    "logout": "Logout",
+    "signup": "Sign Up"
+  },
+  "nav": {
+    "home": "Home",
+    "public_resources": "Public Resources",
+    "create": "Create",
+    "your_resources": "Your Courses or Cheatsheets",
+    "queued_resources": "Queued Resources"
+  },
+  "sidebar": {
+    "course_progress": "Course Progress",
+    "chapter_navigation": "Chapter Navigation",
+    "chapter": "Chapter"
   },
   "pages": {
     "resources-mine": {
@@ -48,41 +63,41 @@
     },
     "home": {
       "meta": {
-        "title": "Seamt - AI-powered Learning Platform",
-        "description": "Modern learning platform for those who want to move fast."
+        "title": "Seamt - AI-Powered Course Generator",
+        "description": "Generate AI-powered courses and cheatsheets from any topic. Create personalized learning materials in minutes with our intelligent platform."
       },
       "title": "AI-Powered courses and cheatsheets generator for everyone",
-      "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sed unde aliquid omnis doloribus quo a facere placeat obcaecati reprehenderit dolores. Deserunt cumque autem praesentium id saepe ratione.",
+      "description": "Transform any topic into a comprehensive course in minutes. Our AI analyzes your input and generates structured chapters, interactive quizzes, and quick-reference cheatsheets tailored to your learning goals.",
       "features": {
-        "title": "Features that make you focus on studying",
-        "description": "Designed for cross-disciplinary collaboration with seamless workflows",
+        "title": "Features that make learning effortless",
+        "description": "Powered by advanced AI to create personalized learning experiences from any topic",
         "items": [
           {
-            "title": "AI-Crafted Lessons",
-            "description": "Content automatically curated and updated with the latest insights from our AI model."
+            "title": "AI-Generated Courses",
+            "description": "Enter any topic and let our AI create structured lessons with clear explanations and examples tailored to your level."
           },
           {
-            "title": "Interactive Practice",
-            "description": "Test your understanding with adaptive quizzes and instant feedback that's beginner-friendly."
+            "title": "Interactive Quizzes",
+            "description": "Test your understanding with automatically generated quizzes and get instant feedback to reinforce your learning."
           },
           {
-            "title": "Learn Anything",
-            "description": "Learn whatever you want, whenever and wherever you want."
+            "title": "Quick Reference Cheatsheets",
+            "description": "Get condensed summaries and key concepts in easy-to-scan cheatsheets for fast review and revision."
           }
         ]
       },
       "cta": {
-        "badge": "Platform #1 for Active Learning",
-        "heading": "Ready to transform how you learn?",
-        "description": "Join thousands of learners and mentors who have proven the effectiveness of our platform. Start now and feel the difference.",
+        "badge": "AI-Powered Learning",
+        "heading": "Ready to create your own course?",
+        "description": "Stop spending hours creating learning materials. Let AI build your courses while you focus on what matters — learning and teaching.",
         "buttons": {
-          "try_now": "Try now",
+          "try_now": "Create Course",
           "explore_public": "Explore public resources"
         },
         "stats": {
-          "pass_rate": "Pass Rate",
-          "mentors_active": "+10k Mentors",
-          "mentors_helping": "Actively helping"
+          "generated": "Courses Generated",
+          "learners": "Active Learners",
+          "topics": "Any Topic Possible"
         }
       }
     },
@@ -148,7 +163,7 @@
     "course-overview": {
       "meta": {
         "title": "Course Overview | Seamt",
-        "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community — no account needed."
+        "description": "AI-generated course with structured chapters and interactive quizzes. Learn any topic efficiently."
       },
       "header": {
         "headline": "Course Overview"
@@ -232,7 +247,7 @@
     "about": {
       "meta": {
         "title": "About | Seamt",
-        "description": "Modern learning platform for those who want to move fast."
+        "description": "Seamt uses AI to generate personalized courses and cheatsheets from any topic in minutes. Learn faster, teach better."
       }
     },
     "cheatsheet": {

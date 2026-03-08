@@ -3,6 +3,7 @@ import type { NavigationMenuItem } from "@nuxt/ui"
 import type { Locale } from "#i18n"
 import * as nuxtUiLocales from "@nuxt/ui/locale"
 
+const { t } = useI18n()
 const { loggedIn, clear } = useUserSession()
 const route = useLocaleRoute()
 const { locale, setLocale, localeCodes } = useI18n()
@@ -14,17 +15,17 @@ const isOpenMenu = ref(false)
 
 const items = computed<NavigationMenuItem[]>(() => [
   {
-    label: "Home",
+    label: t("nav.home"),
     to: localePath("index"),
     active: route.name === "index",
   },
   {
-    label: "Public Resources",
+    label: t("nav.public_resources"),
     to: localePath("resources-public"),
     active: route.name === "resources-public",
   },
   {
-    label: "Create",
+    label: t("nav.create"),
     to: localePath("generate"),
     active: route.name === "generate",
   },
@@ -58,8 +59,8 @@ async function logout() {
       />
 
       <template v-if="!loggedIn">
-        <UButton :to="localePath('auth-login')" variant="link"> Masuk </UButton>
-        <UButton :to="localePath('auth-signup')"> Daftar </UButton>
+        <UButton :to="localePath('auth-login')" variant="link"> {{ $t("common.login") }} </UButton>
+        <UButton :to="localePath('auth-signup')"> {{ $t("common.signup") }} </UButton>
       </template>
       <template v-else>
         <UPopover v-model:open="isOpenMenu">
@@ -68,9 +69,9 @@ async function logout() {
           </UButton>
           <template #content>
             <div class="p-4 flex flex-col gap-1 min-w-42" @click="isOpenMenu = false">
-              <UButton :to="localePath('resources-mine')" variant="ghost"> Your Courses or Cheatsheets </UButton>
-              <UButton :to="localePath('resources-queued')" variant="ghost"> Queued Resources </UButton>
-              <UButton variant="ghost" @click="logout"> Logout </UButton>
+              <UButton :to="localePath('resources-mine')" variant="ghost"> {{ $t("nav.your_resources") }} </UButton>
+              <UButton :to="localePath('resources-queued')" variant="ghost"> {{ $t("nav.queued_resources") }} </UButton>
+              <UButton variant="ghost" @click="logout"> {{ $t("common.logout") }} </UButton>
             </div>
           </template>
         </UPopover>

@@ -1,22 +1,23 @@
 <script lang="ts" setup>
 import type { NavigationMenuItem } from "@nuxt/ui"
 
+const { t } = useI18n()
 const currentUnLocaleRouteName = useCurrentUnLocaleRouteName()
 const localePath = useLocalePath()
 
 const items = computed<NavigationMenuItem[]>(() => [
   {
-    label: "Home",
+    label: t("nav.home"),
     to: localePath("index"),
     active: currentUnLocaleRouteName === "index",
   },
   {
-    label: "Courses",
+    label: t("nav.public_resources"),
     to: localePath("resources-public"),
     active: currentUnLocaleRouteName === "resources-public",
   },
   {
-    label: "Create",
+    label: t("nav.create"),
     to: localePath("generate"),
     active: currentUnLocaleRouteName === "generate",
   },
