@@ -19,12 +19,12 @@ const features: PageCardProps[] = [
 ]
 
 useSeoMeta({
-  title: "Seamt - AI-powered Learning Platform",
-  description: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+  title: t("pages.home.meta.title"),
+  description: t("pages.home.meta.description"),
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
-  ogTitle: "Seamt - AI-powered Learning Platform",
-  ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
+  ogTitle: t("pages.home.meta.title"),
+  ogDescription: t("pages.home.meta.description"),
   ogImage: "https://seamt.fomnn.org/illustration.png",
 })
 </script>

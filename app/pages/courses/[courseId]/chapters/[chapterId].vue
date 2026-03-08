@@ -66,8 +66,9 @@ useSeoMeta({
         class="flex w-full flex-col gap-3 sm:flex-row sm:justify-between sm:items-center"
       >
         <div class="flex w-full justify-between items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-          <NuxtLink
-            v-if="currentChapterOrder > 1"
+          <!-- @vue-expect-error -->
+          <NuxtLinkLocale
+            v-if="previousChapterId && currentChapterOrder > 1"
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 px-3 sm:px-4 py-2 font-semibold transition hover:border-white/40"
             prefetch
             :to="`/courses/${route.params.courseId}/chapters/${previousChapterId}`"
@@ -80,9 +81,10 @@ useSeoMeta({
             <span class="sm:hidden">{{
               $t("pages.course-chapter.navigation.previous_short")
             }}</span>
-          </NuxtLink>
+          </NuxtLinkLocale>
           <div v-else class="" />
-          <NuxtLink
+          <!-- @vue-expect-error -->
+          <NuxtLinkLocale
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 px-3 sm:px-4 py-2 font-semibold transition hover:border-white/40"
             :to="`/courses/${route.params.courseId}/overview`"
           >
@@ -92,16 +94,17 @@ useSeoMeta({
             <span class="sm:hidden">{{
               $t("pages.course-chapter.navigation.all_chapters_short")
             }}</span>
-          </NuxtLink>
-          <NuxtLink
-            v-if="currentChapterOrder < totalChapters"
+          </NuxtLinkLocale>
+          <!-- @vue-ignore RouteNamedMapI18n is not typed correctly, idk why -->
+          <NuxtLinkLocale
+            v-if="currentChapterOrder < totalChapters && nextChapterId"
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white px-3 sm:px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
             prefetch
             :to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
           >
             <span class="hidden sm:inline">{{ $t("pages.course-chapter.navigation.next") }} →</span>
             <span class="sm:hidden">{{ $t("pages.course-chapter.navigation.next_short") }} →</span>
-          </NuxtLink>
+          </NuxtLinkLocale>
           <div v-else class="" />
         </div>
       </div>

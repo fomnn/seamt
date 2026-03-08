@@ -40,7 +40,7 @@ function logGenerationIssue({
   duplicateTitles: string
   uniqueCount: number
 }) {
-  logger.warn(
+  console.warn(
     `Duplicate or insufficient subchapters detected for chapter "${chapterTitle}" (attempt ${attempt + 1}). ` +
       `${duplicatesLength > 0 ? `Duplicates: ${duplicateTitles}. ` : ""}` +
       `Unique count: ${uniqueCount}. Retrying...`,

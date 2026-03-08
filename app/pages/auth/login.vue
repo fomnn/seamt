@@ -7,6 +7,7 @@ import { LoginBodySchema } from "~~/shared/validations/auth"
 type Schema = z.output<typeof LoginBodySchema>
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 
 const fields: AuthFormField[] = [
   {
@@ -48,7 +49,7 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
       title: t("pages.auth-login.toast.success"),
       color: "success",
     })
-    await navigateTo(redirectQuery ?? "/resources/public")
+    await navigateTo(redirectQuery ?? localePath("resources-public"))
   } catch (error) {
     console.error(error)
     toast.add({

@@ -1,11 +1,26 @@
 <script lang="ts" setup>
+const { t } = useI18n()
 const route = useRoute("cheatsheets-cheatsheetId___en")
 const { data } = await useFetch(`/api/cheatsheets/${route.params.cheatsheetId}`)
+
+useSeoMeta({
+  title: `${data.value?.title ?? "Cheatsheet"} | Seamt`,
+  description: t("pages.cheatsheet.meta.description"),
+  viewport: "width=device-width, initial-scale=1.0",
+  robots: "index, follow",
+  ogTitle: "Seamt - AI-powered Learning Platform",
+  ogDescription: t("pages.cheatsheet.meta.description"),
+  ogImage: "https://seamt.fomnn.org/illustration.png",
+})
 </script>
 
 <template>
   <UContainer>
-    <UPageHeader :description="data?.description" headline="Cheatsheet" :title="data?.title" />
+    <UPageHeader
+      :description="data?.description"
+      :headline="$t('pages.cheatsheet.header.headline')"
+      :title="data?.title"
+    />
     <UPageColumns class="mt-10">
       <div
         v-for="section in data?.sections"

@@ -4,7 +4,7 @@ export default eventHandler(async (event) => {
   const { courseId } = getValidatedRouterParamsByNames(event, "courseId")
 
   const session = await getUserSession(event)
-  logger.debug("session", session)
+  console.debug("session", session)
 
   const course = await cachedCourse(event, courseId)
 
@@ -12,7 +12,7 @@ export default eventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: "Course not found" })
   }
 
-  logger.debug({
+  console.debug({
     sessionUserId: session.user?.id,
     courseUserId: course.userId,
     courseId,

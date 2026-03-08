@@ -37,7 +37,7 @@ export default eventHandler(async (event) => {
     })
 
     const session = await getUserSession(event)
-    logger.debug("session", session)
+    console.debug("session", session)
 
     return user
   } catch (error) {
