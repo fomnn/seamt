@@ -1,3 +1,13 @@
+# [0.9.0](https://github.com/fomnn/seamt/compare/v0.8.0...v0.9.0) (2026-03-08)
+
+
+### Features
+
+* add i18n support for auth pages and improve locale-aware routing ([4e3094e](https://github.com/fomnn/seamt/commit/4e3094e45adf135fcfcd40b0cd87d84be145adf9))
+* add i18n support for course overview and chapter pages ([186036c](https://github.com/fomnn/seamt/commit/186036cdc931bccaccb275e6bc0d79c3d9461864))
+* add i18n support for resources pages (mine, public, queued) ([d1dbc8d](https://github.com/fomnn/seamt/commit/d1dbc8d48e94b06f05e10fd11022bf757b9d17fa))
+* add internationalization (i18n) support with English and Indonesian locales ([93d5683](https://github.com/fomnn/seamt/commit/93d5683a978dcad9fc7a1e5d628fda9c092f9962))
+
 # [0.8.0](https://github.com/fomnn/seamt/compare/v0.7.0...v0.8.0) (2026-03-07)
 
 
