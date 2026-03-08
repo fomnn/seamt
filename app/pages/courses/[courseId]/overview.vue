@@ -2,8 +2,7 @@
 import type { StepperItem } from "@nuxt/ui"
 import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 
-const { t } = useI18n()
-const route = useRoute("courses-courseId-overview")
+const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
 
 const { data: course, error: courseError } = await useFetch(
   `/api/courses/${route.params.courseId as NotAnEmptyString}`,
@@ -38,8 +37,9 @@ const courseTitle = course.value?.topic
 const courseDescription = course.value?.description
 
 useSeoMeta({
-  title: t("pages.course-overview.meta.title"),
-  description: t("pages.course-overview.meta.description"),
+  title: "Course Overview | Seamt",
+  description:
+    "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun.",
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
@@ -50,11 +50,7 @@ useSeoMeta({
 
 <template>
   <UContainer class="space-y-8">
-    <UPageHeader
-      :description="courseDescription"
-      :headline="$t('pages.course-overview.header.headline')"
-      :title="courseTitle"
-    />
+    <UPageHeader :description="courseDescription" headline="Course Overview" :title="courseTitle" />
     <UPageGrid>
       <UPageCard v-for="(card, index) in items" :key="index" v-bind="card" spotlight />
     </UPageGrid>

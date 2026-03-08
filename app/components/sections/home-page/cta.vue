@@ -3,18 +3,19 @@ import type { ButtonProps } from "@nuxt/ui"
 import { animate, utils, waapi } from "animejs"
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 
 const ctaLinks: ButtonProps[] = [
   {
     label: t("pages.home.cta.buttons.try_now"),
-    to: "/generate",
+    to: localePath("generate"),
     size: "lg",
     color: "primary",
     variant: "solid",
   },
   {
     label: t("pages.home.cta.buttons.explore_public"),
-    to: "/resources/public",
+    to: localePath("resources-public"),
     color: "neutral",
     variant: "subtle",
     size: "lg",
@@ -160,7 +161,9 @@ watch(
             </div>
             <div>
               <div class="text-xl sm:text-2xl font-bold">98%</div>
-              <div class="text-xs sm:text-sm text-zinc-400">{{ $t("pages.home.cta.stats.pass_rate") }}</div>
+              <div class="text-xs sm:text-sm text-zinc-400">
+                {{ $t("pages.home.cta.stats.pass_rate") }}
+              </div>
             </div>
           </div>
           <div class="w-full bg-white/10 rounded-full h-2">
@@ -186,8 +189,12 @@ watch(
               ></div>
             </div>
             <div>
-              <div class="text-xs sm:text-sm font-medium">{{ $t("pages.home.cta.stats.mentors_active") }}</div>
-              <div class="text-xs text-zinc-400">{{ $t("pages.home.cta.stats.mentors_helping") }}</div>
+              <div class="text-xs sm:text-sm font-medium">
+                {{ $t("pages.home.cta.stats.mentors_active") }}
+              </div>
+              <div class="text-xs text-zinc-400">
+                {{ $t("pages.home.cta.stats.mentors_helping") }}
+              </div>
             </div>
           </div>
         </div>

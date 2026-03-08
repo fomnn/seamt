@@ -6,34 +6,36 @@ import { SignupBodySchema } from "~~/shared/validations/auth"
 
 type Schema = z.output<typeof SignupBodySchema>
 
+const { t } = useI18n()
+
 const fields: AuthFormField[] = [
   {
     name: "name",
     type: "text",
-    label: "Name",
-    placeholder: "Enter your name",
+    label: t("pages.auth-signup.form.fields.name.label"),
+    placeholder: t("pages.auth-signup.form.fields.name.placeholder"),
     required: true,
     defaultValue: "asep",
   },
   {
     name: "email",
     type: "email",
-    label: "Email",
-    placeholder: "Enter your email",
+    label: t("pages.auth-signup.form.fields.email.label"),
+    placeholder: t("pages.auth-signup.form.fields.email.placeholder"),
     required: true,
     defaultValue: "asep@example.com",
   },
   {
     name: "password",
-    label: "Password",
+    label: t("pages.auth-signup.form.fields.password.label"),
     type: "password",
-    placeholder: "Enter your password",
+    placeholder: t("pages.auth-signup.form.fields.password.placeholder"),
     required: true,
     defaultValue: "qwert123",
   },
   {
     name: "agree",
-    label: "I agree to the terms and conditions",
+    label: t("pages.auth-signup.form.fields.terms.label"),
     type: "checkbox",
     defaultValue: true,
   },
@@ -55,14 +57,14 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 
     await fetchUserSession()
     toast.add({
-      title: "Berhasil mendaftar",
+      title: t("pages.auth-signup.toast.success"),
       color: "success",
     })
     await navigateTo("/resources/public")
   } catch (error) {
     console.error(error)
     toast.add({
-      title: "Gagal mendaftar",
+      title: t("pages.auth-signup.toast.failure"),
       color: "warning",
     })
   } finally {
@@ -71,9 +73,8 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 }
 
 useSeoMeta({
-  title: "Signup | Seamt",
-  description:
-    "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI.",
+  title: t("pages.auth-signup.meta.title"),
+  description: t("pages.auth-signup.meta.description"),
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
@@ -87,12 +88,12 @@ useSeoMeta({
     <main class="mx-auto flex w-full max-w-4xl flex-col items-center gap-12 px-6 pb-20 pt-12">
       <UPageCard class="w-full max-w-md">
         <UAuthForm
-          description="Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI."
+          :description="$t('pages.auth-signup.form.description')"
           :fields="fields"
           icon="i-lucide-user-plus"
           :loading="isLoading"
           :schema="SignupBodySchema"
-          title="Daftar"
+          :title="$t('pages.auth-signup.form.title')"
           @submit="onSubmit"
         />
       </UPageCard>

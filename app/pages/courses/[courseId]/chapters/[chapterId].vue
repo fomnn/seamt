@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 const { t } = useI18n()
-const route = useRoute("courses-courseId-chapters-chapterId")
+const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
 
 const { data: chapter, error: chapterError } = await useFetch(
   `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`,
@@ -74,16 +74,24 @@ useSeoMeta({
           >
             <span class="hidden sm:inline">←</span>
             <span class="sm:hidden">←</span>
-            <span class="hidden sm:inline">{{ $t("pages.course-chapter.navigation.previous") }}</span>
-            <span class="sm:hidden">{{ $t("pages.course-chapter.navigation.previous_short") }}</span>
+            <span class="hidden sm:inline">{{
+              $t("pages.course-chapter.navigation.previous")
+            }}</span>
+            <span class="sm:hidden">{{
+              $t("pages.course-chapter.navigation.previous_short")
+            }}</span>
           </NuxtLink>
           <div v-else class="" />
           <NuxtLink
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 px-3 sm:px-4 py-2 font-semibold transition hover:border-white/40"
             :to="`/courses/${route.params.courseId}/overview`"
           >
-            <span class="hidden sm:inline">{{ $t("pages.course-chapter.navigation.all_chapters") }}</span>
-            <span class="sm:hidden">{{ $t("pages.course-chapter.navigation.all_chapters_short") }}</span>
+            <span class="hidden sm:inline">{{
+              $t("pages.course-chapter.navigation.all_chapters")
+            }}</span>
+            <span class="sm:hidden">{{
+              $t("pages.course-chapter.navigation.all_chapters_short")
+            }}</span>
           </NuxtLink>
           <NuxtLink
             v-if="currentChapterOrder < totalChapters"

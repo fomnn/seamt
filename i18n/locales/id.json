@@ -157,6 +157,65 @@
         "next": "Bab berikutnya",
         "next_short": "Selanjutnya"
       }
+    },
+    "auth-login": {
+      "meta": {
+        "title": "Login | Seamt",
+        "description": "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres."
+      },
+      "form": {
+        "title": "Login",
+        "description": "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres.",
+        "fields": {
+          "email": {
+            "label": "Email",
+            "placeholder": "Masukkan email kamu"
+          },
+          "password": {
+            "label": "Password",
+            "placeholder": "Masukkan password kamu"
+          }
+        }
+      },
+      "alert": {
+        "title": "Kamu harus login terlebih dahulu jika ingin mengakses halaman tersebut",
+        "description": "kamu akan menuju ke halaman {page}"
+      },
+      "toast": {
+        "success": "Berhasil Login",
+        "failure": "Gagal Login"
+      }
+    },
+    "auth-signup": {
+      "meta": {
+        "title": "Signup | Seamt",
+        "description": "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI."
+      },
+      "form": {
+        "title": "Daftar",
+        "description": "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI.",
+        "fields": {
+          "name": {
+            "label": "Nama",
+            "placeholder": "Masukkan nama kamu"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "Masukkan email kamu"
+          },
+          "password": {
+            "label": "Password",
+            "placeholder": "Masukkan password kamu"
+          },
+          "terms": {
+            "label": "Saya menyetujui syarat dan ketentuan"
+          }
+        }
+      },
+      "toast": {
+        "success": "Berhasil mendaftar",
+        "failure": "Gagal mendaftar"
+      }
     }
   }
 }

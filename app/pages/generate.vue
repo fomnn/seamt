@@ -9,6 +9,7 @@ const formGenerateRef = useTemplateRef("formGenerateRef")
 
 const topic = ref("ts generics")
 const visibility = ref<"public" | "private">("public")
+const localePath = useLocalePath()
 
 const isLoading = ref(false)
 let generationType: GenerationType
@@ -36,7 +37,10 @@ async function generateCourse() {
   })
 
   toast.add({
-    title: generationType === "course" ? t("pages.generate.toast.generating_course.title") : t("pages.generate.toast.generating_cheatsheet.title"),
+    title:
+      generationType === "course"
+        ? t("pages.generate.toast.generating_course.title")
+        : t("pages.generate.toast.generating_cheatsheet.title"),
     description:
       generationType === "course"
         ? t("pages.generate.toast.generating_course.description")
@@ -70,13 +74,13 @@ useSeoMeta({
           label: $t('pages.generate.alert.buttons.login'),
           variant: 'soft',
           color: 'primary',
-          to: '/auth/login?redirect=/generate',
+          to: `${localePath('auth-login')}?redirect=/generate`,
         },
         {
           label: $t('pages.generate.alert.buttons.signup'),
           variant: 'soft',
           color: 'secondary',
-          to: '/auth/signup?redirect=/generate',
+          to: `${localePath('auth-signup')}?redirect=/generate`,
         },
       ]"
       color="warning"

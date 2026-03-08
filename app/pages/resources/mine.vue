@@ -1,11 +1,8 @@
 <script lang="ts" setup>
-import type { PageCardProps } from "@nuxt/ui"
-
-const { t } = useI18n()
-
 type ResourceType = "courses" | "cheatsheets"
 
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
+const localePath = useLocalePath()
 
 const { data: courses } = await useFetch("/api/courses", {
   query: {
@@ -15,13 +12,16 @@ const { data: courses } = await useFetch("/api/courses", {
 })
 
 const coursesGrids = computed(() =>
-  courses.value?.map((course) => ({
-    title: course.topic,
-    description: course.description,
-    to: `/courses/${course.id}/overview`,
-    isPublic: course.isPublic,
-    courseId: course.id,
-  })),
+  courses.value?.map((course) => {
+    const to = localePath('courses-courseId-overview')
+    return {
+      title: course.topic,
+      description: course.description,
+      to: `/courses/${course.id}/overview`,
+      isPublic: course.isPublic,
+      courseId: course.id,
+    }
+  }),
 )
 
 definePageMeta({

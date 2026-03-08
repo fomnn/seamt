@@ -157,6 +157,65 @@
         "next": "Next Chapter",
         "next_short": "Next"
       }
+    },
+    "auth-login": {
+      "meta": {
+        "title": "Login | Seamt",
+        "description": "Sign in to your account to continue managing materials, learn with your team, and track your progress."
+      },
+      "form": {
+        "title": "Login",
+        "description": "Sign in to your account to continue managing materials, learn with your team, and track your progress.",
+        "fields": {
+          "email": {
+            "label": "Email",
+            "placeholder": "Enter your email"
+          },
+          "password": {
+            "label": "Password",
+            "placeholder": "Enter your password"
+          }
+        }
+      },
+      "alert": {
+        "title": "You have to login first if you want to access the page",
+        "description": "you'll go to page {page}"
+      },
+      "toast": {
+        "success": "Successfully logged in",
+        "failure": "Failed to login"
+      }
+    },
+    "auth-signup": {
+      "meta": {
+        "title": "Signup | Seamt",
+        "description": "Create a free account to build personalized materials, invite collaborators, and access AI-designed adaptive exercises."
+      },
+      "form": {
+        "title": "Sign Up",
+        "description": "Create a free account to build personalized materials, invite collaborators, and access AI-designed adaptive exercises.",
+        "fields": {
+          "name": {
+            "label": "Name",
+            "placeholder": "Enter your name"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "Enter your email"
+          },
+          "password": {
+            "label": "Password",
+            "placeholder": "Enter your password"
+          },
+          "terms": {
+            "label": "I agree to the terms and conditions"
+          }
+        }
+      },
+      "toast": {
+        "success": "Successfully registered",
+        "failure": "Failed to register"
+      }
     }
   }
 }

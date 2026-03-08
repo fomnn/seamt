@@ -1,10 +1,11 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   const { loggedIn, fetch } = useUserSession()
   await fetch()
+  const localePath = useLocalePath()
 
   if (!loggedIn.value) {
     return navigateTo({
-      path: "/auth/login",
+      path: localePath("auth-login"),
       query: {
         redirect: to.fullPath,
       },

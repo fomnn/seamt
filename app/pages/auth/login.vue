@@ -6,20 +6,22 @@ import { LoginBodySchema } from "~~/shared/validations/auth"
 
 type Schema = z.output<typeof LoginBodySchema>
 
+const { t } = useI18n()
+
 const fields: AuthFormField[] = [
   {
     name: "email",
     type: "email",
-    label: "Email",
-    placeholder: "Enter your email",
+    label: t("pages.auth-login.form.fields.email.label"),
+    placeholder: t("pages.auth-login.form.fields.email.placeholder"),
     required: true,
     defaultValue: "asep@example.com",
   },
   {
     name: "password",
-    label: "Password",
+    label: t("pages.auth-login.form.fields.password.label"),
     type: "password",
-    placeholder: "Enter your password",
+    placeholder: t("pages.auth-login.form.fields.password.placeholder"),
     required: true,
     defaultValue: "qwert123",
   },
@@ -43,14 +45,14 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
     isLoading.value = false
     await fetchUserSession()
     toast.add({
-      title: "Berhasil Login",
+      title: t("pages.auth-login.toast.success"),
       color: "success",
     })
     await navigateTo(redirectQuery ?? "/resources/public")
   } catch (error) {
     console.error(error)
     toast.add({
-      title: "Gagal Login",
+      title: t("pages.auth-login.toast.failure"),
       color: "warning",
     })
   } finally {
@@ -59,9 +61,8 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
 }
 
 useSeoMeta({
-  title: "Login | Seamt",
-  description:
-    "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres.",
+  title: t("pages.auth-login.meta.title"),
+  description: t("pages.auth-login.meta.description"),
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
@@ -76,18 +77,18 @@ useSeoMeta({
       <UAlert
         v-if="redirectQuery"
         color="warning"
-        :description="`you'll go to page ${redirectQuery}`"
-        title="You have to login first if you want to access the page"
+        :description="$t('pages.auth-login.alert.description', { page: redirectQuery })"
+        :title="$t('pages.auth-login.alert.title')"
         variant="subtle"
       />
       <UPageCard class="w-full max-w-md">
         <UAuthForm
-          description="Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres."
+          :description="$t('pages.auth-login.form.description')"
           :fields="fields"
           icon="i-lucide-user"
           :loading="isLoading"
           :schema="LoginBodySchema"
-          title="Login"
+          :title="$t('pages.auth-login.form.title')"
           @submit="onSubmit"
         />
       </UPageCard>

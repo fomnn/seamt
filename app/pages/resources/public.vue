@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { PageCardProps } from "@nuxt/ui"
-
 const { t } = useI18n()
 
 type ResourceType = "courses" | "cheatsheets"
