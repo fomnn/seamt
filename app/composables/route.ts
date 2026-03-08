@@ -8,3 +8,10 @@ export function useTypedLocaleRoute<T extends keyof RouteNamedMapI18n>(_t: T) {
     params: route.params as RouteNamedMapI18n[typeof _t]["params"],
   }
 }
+
+export function useCurrentUnLocaleRouteName() {
+  const route = useRoute()
+  const routeBaseName = useRouteBaseName()
+  
+  return routeBaseName(route.name)
+}

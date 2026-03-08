@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 
-const route = useRoute("courses-courseId-chapters-chapterId")
+const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
 
 const { data: course } = await useFetch(`/api/courses/${route.params.courseId as NotAnEmptyString}`)
 const { data: chapter } = await useFetch(

@@ -8,7 +8,6 @@
       <CourseSubchapterSidebar class="hidden lg:block" />
       <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-6">
         <slot />
-        <AppFooter class="pt-8" />
       </div>
     </div>
   </div>

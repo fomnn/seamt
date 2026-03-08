@@ -93,15 +93,16 @@ useSeoMeta({
               $t("pages.course-chapter.navigation.all_chapters_short")
             }}</span>
           </NuxtLink>
-          <NuxtLink
-            v-if="currentChapterOrder < totalChapters"
+          <!-- @vue-ignore RouteNamedMapI18n is not typed correctly, idk why -->
+          <NuxtLinkLocale
+            v-if="currentChapterOrder < totalChapters && nextChapterId"
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white px-3 sm:px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
             prefetch
             :to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
           >
             <span class="hidden sm:inline">{{ $t("pages.course-chapter.navigation.next") }} →</span>
             <span class="sm:hidden">{{ $t("pages.course-chapter.navigation.next_short") }} →</span>
-          </NuxtLink>
+          </NuxtLinkLocale>
           <div v-else class="" />
         </div>
       </div>

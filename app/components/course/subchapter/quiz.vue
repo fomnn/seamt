@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-const route = useRoute("courses-courseId-chapters-chapterId")
+const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
 
 const { data: quizzes } = await useFetch(
   `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quizzes`,

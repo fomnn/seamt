@@ -6,6 +6,7 @@ import * as nuxtUiLocales from "@nuxt/ui/locale"
 const { loggedIn, clear } = useUserSession()
 const route = useLocaleRoute()
 const { locale, setLocale, localeCodes } = useI18n()
+const localePath = useLocalePath()
 
 const localeOptions = computed(() => localeCodes.value.map((code) => nuxtUiLocales[code]))
 
@@ -14,17 +15,17 @@ const isOpenMenu = ref(false)
 const items = computed<NavigationMenuItem[]>(() => [
   {
     label: "Home",
-    to: "/",
+    to: localePath("index"),
     active: route.name === "index",
   },
   {
     label: "Public Resources",
-    to: "/resources/public",
+    to: localePath("resources-public"),
     active: route.name === "resources-public",
   },
   {
     label: "Create",
-    to: "/generate",
+    to: localePath("generate"),
     active: route.name === "generate",
   },
   // {
@@ -36,7 +37,7 @@ const items = computed<NavigationMenuItem[]>(() => [
 
 async function logout() {
   await clear()
-  await navigateTo("/auth/login")
+  await navigateTo(localePath("auth-login"))
 }
 </script>
 
@@ -57,8 +58,8 @@ async function logout() {
       />
 
       <template v-if="!loggedIn">
-        <UButton to="/auth/login" variant="link"> Masuk </UButton>
-        <UButton to="/auth/signup"> Daftar </UButton>
+        <UButton :to="localePath('auth-login')" variant="link"> Masuk </UButton>
+        <UButton :to="localePath('auth-signup')"> Daftar </UButton>
       </template>
       <template v-else>
         <UPopover v-model:open="isOpenMenu">
@@ -67,8 +68,8 @@ async function logout() {
           </UButton>
           <template #content>
             <div class="p-4 flex flex-col gap-1 min-w-42" @click="isOpenMenu = false">
-              <UButton to="/resources/mine" variant="ghost"> Your Courses or Cheatsheets </UButton>
-              <UButton to="/resources/queued" variant="ghost"> Queued Resources </UButton>
+              <UButton :to="localePath('resources-mine')" variant="ghost"> Your Courses or Cheatsheets </UButton>
+              <UButton :to="localePath('resources-queued')" variant="ghost"> Queued Resources </UButton>
               <UButton variant="ghost" @click="logout"> Logout </UButton>
             </div>
           </template>
