@@ -53,8 +53,6 @@ const bgGradientCss = computed(() => {
   return `radial-gradient(circle at ${bgGradientValues.value.circlePosition.x}% ${bgGradientValues.value.circlePosition.y}%, var(--background-color-default) ${bgGradientValues.value.gradientColorPositions.first}%, color-mix(in srgb, ${bgGradientValues.value.colors.third}, transparent 80%) ${bgGradientValues.value.gradientColorPositions.second}%, color-mix(in srgb, ${bgGradientValues.value.colors.second}, transparent 40%) ${bgGradientValues.value.gradientColorPositions.third}%)`
 })
 
-const { y: scrollY } = useWindowScroll()
-
 onMounted(async () => {
   document.querySelector("h1")?.classList.remove("opacity-0")
 
@@ -133,10 +131,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div
-    class="px-px pb-px bg-muted rounded-b-4xl transition-all duration-300"
-    :class="scrollY > 100 ? 'md:mx-16' : 'mx-0'"
-  >
+  <div class="px-px pb-px bg-muted rounded-b-4xl transition-all duration-300 mx-16">
     <div
       id="hero"
       class="px-[16%] flex flex-col items-center justify-center relative overflow-hidden rounded-b-4xl"

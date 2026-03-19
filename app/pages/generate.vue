@@ -6,10 +6,11 @@ const { t } = useI18n()
 const { loggedIn } = useUserSession()
 const toast = useToast()
 const formGenerateRef = useTemplateRef("formGenerateRef")
+const { addResource } = useRecentlyQueuedResourcesStore()
+const localePath = useLocalePath()
 
 const topic = ref("ts generics")
 const visibility = ref<"public" | "private">("public")
-const localePath = useLocalePath()
 
 const isLoading = ref(false)
 let generationType: GenerationType
@@ -28,13 +29,17 @@ async function generateCourse() {
     visibility: visibility.value,
   }
 
-  await $fetch("/api/generate", {
+  const { courseAvailability } = await $fetch("/api/generate", {
     method: "POST",
     body,
     onResponse: () => {
       isLoading.value = false
     },
   })
+
+  if (courseAvailability) {
+    addResource(courseAvailability.courseId, topic.value)
+  }
 
   toast.add({
     title:
@@ -74,13 +79,13 @@ useSeoMeta({
           label: $t('pages.generate.alert.buttons.login'),
           variant: 'soft',
           color: 'primary',
-          to: `${localePath('auth-login')}?redirect=/generate`,
+          to: `${localePath('auth-login')}?redirect=${localePath('generate')}`,
         },
         {
           label: $t('pages.generate.alert.buttons.signup'),
           variant: 'soft',
           color: 'secondary',
-          to: `${localePath('auth-signup')}?redirect=/generate`,
+          to: `${localePath('auth-signup')}?redirect=${localePath('generate')}`,
         },
       ]"
       color="warning"

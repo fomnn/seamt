@@ -16,6 +16,8 @@ export default defineNuxtConfig({
     "@nuxtjs/sitemap",
     "@nuxtjs/robots",
     "@nuxtjs/i18n",
+    "@pinia/nuxt",
+    "@formkit/auto-animate/nuxt",
   ],
 
   runtimeConfig: {
@@ -62,6 +64,9 @@ export default defineNuxtConfig({
   vite: {
     // @ts-ignore
     plugins: [tailwindcss()],
+    optimizeDeps: {
+      include: ["animejs", "zod"],
+    },
   },
 
   nitro: {

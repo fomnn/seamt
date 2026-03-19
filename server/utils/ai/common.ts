@@ -57,7 +57,7 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
   const validatedOutput = objectSchema.parse(output)
 
   if (label) {
-    console.success(`Generated ${label} for ${userMessage}`)
+    console.log(`Generated ${label} for ${userMessage}`)
   }
 
   return [validatedOutput, messages] as [z.infer<typeof objectSchema>, ModelMessage[]]

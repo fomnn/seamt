@@ -21,14 +21,18 @@ const currentChapterOrder = computed(() => chapter.value?.order)
   <aside class="lg:w-72 shrink-0 h-full">
     <div class="flex flex-col gap-6 border-r border-muted h-full">
       <div class="border-b border-muted py-6 pl-4 pr-4">
-        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-toned">{{ $t("sidebar.course_progress") }}</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-toned">
+          {{ $t("sidebar.course_progress") }}
+        </p>
         <h2 class="mt-3 text-lg font-semibold">
           {{ course?.topic }}
         </h2>
       </div>
 
       <nav class="pl-4 pr-4">
-        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-toned">{{ $t("sidebar.chapter_navigation") }}</p>
+        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-toned">
+          {{ $t("sidebar.chapter_navigation") }}
+        </p>
         <ul class="flex flex-col gap-2">
           <li v-for="(chapterData, index) in orderedChapters" :key="chapterData.id">
             <!-- @vue-expect-error -->

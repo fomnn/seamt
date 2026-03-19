@@ -7,6 +7,7 @@
       <NuxtLayout>
         <NuxtPage :transition="{ name: 'page', mode: 'out-in' }" />
       </NuxtLayout>
+      <FloatingSection />
     </UApp>
   </div>
 </template>

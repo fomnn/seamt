@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^2.0.20",
+    "@formkit/auto-animate": "^0.9.0",
     "@nuxt/fonts": "0.13.0",
     "@nuxt/icon": "2.2.1",
     "@nuxt/image": "2.0.0",
@@ -30,6 +31,7 @@
     "@nuxtjs/i18n": "10.2.3",
     "@nuxtjs/robots": "5.7.0",
     "@nuxtjs/sitemap": "7.6.0",
+    "@pinia/nuxt": "0.11.3",
     "@tailwindcss/vite": "^4.1.18",
     "@vueuse/core": "^14.2.1",
     "@vueuse/nuxt": "14.2.0",
@@ -43,8 +45,9 @@
     "drizzle-orm": "1.0.0-beta.15-9485290",
     "ioredis": "^5.9.3",
     "mdbox": "^0.1.1",
-    "nuxt": "^4.3.1",
+    "nuxt": "^4.4.2",
     "nuxt-auth-utils": "0.5.28",
+    "pinia": "^3.0.4",
     "vue": "^3.5.28",
     "vue-router": "^4.6.0",
     "zod": "^4.3.6"
