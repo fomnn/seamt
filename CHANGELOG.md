@@ -1,3 +1,15 @@
+# [0.12.0](https://github.com/fomnn/seamt/compare/v0.11.0...v0.12.0) (2026-03-20)
+
+
+### Bug Fixes
+
+* improve queued resources cleanup and prevent memory leaks ([f9628f6](https://github.com/fomnn/seamt/commit/f9628f651a7cb56b18179a2d51e9eeda0278caae))
+
+
+### Features
+
+* add real-time queued resources tracking with floating notification panel ([7b7d6ce](https://github.com/fomnn/seamt/commit/7b7d6ce1538df6dcc97fa2cb26f489ceb15f8d32))
+
 # [0.11.0](https://github.com/fomnn/seamt/compare/v0.10.0...v0.11.0) (2026-03-08)
 
 
