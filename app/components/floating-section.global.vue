@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { vAutoAnimate } from "@formkit/auto-animate"
 
-const { setAsCompleted } = useRecentlyQueuedResourcesStore()
+const { clearAllResources, setAsCompleted } = useRecentlyQueuedResourcesStore()
 const { recentlyQueuedCourses } = storeToRefs(useRecentlyQueuedResourcesStore())
 const { loggedIn } = useUserSession()
 const toast = useToast()
@@ -17,7 +17,12 @@ const { refresh, execute, status } = await useFetch("/api/check-queued-resources
     ),
   },
   onResponse: ({ response }) => {
-    const courseIds = response._data?.map((course) => course.courseId)
+    if (!response.ok || !Array.isArray(response._data)) {
+      return
+    }
+
+    const queuedResources = response._data
+    const courseIds = queuedResources.map((course) => course.courseId)
 
     for (const storedCourse of recentlyQueuedCourses.value.filter(
       (course) => course.status === "loading",
@@ -81,6 +86,8 @@ watch(loggedIn, (newLoggedIn, oldLoggedIn) => {
       clearInterval(intervalId)
       intervalId = null
     }
+
+    clearAllResources()
   }
 })
 

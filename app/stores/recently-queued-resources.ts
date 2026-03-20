@@ -6,41 +6,75 @@ export const useRecentlyQueuedResourcesStore = defineStore("RecentlyQueuedResour
       courseId: string
       topic: string
       status: "loading" | "completed"
-      timeout?: NodeJS.Timeout
+      timeout?: ReturnType<typeof setTimeout>
     }[]
   >([])
 
   const recentlyQueuedCourses = computed(() => readonly(_recentlyQueuedCourses.value))
 
+  function clearResourceTimeout(courseId: string) {
+    const resource = _recentlyQueuedCourses.value.find((item) => item.courseId === courseId)
+
+    if (resource?.timeout) {
+      clearTimeout(resource.timeout)
+      resource.timeout = undefined
+    }
+  }
+
   function addResource(courseId: string, topic: string) {
+    const existingResource = _recentlyQueuedCourses.value.find((item) => item.courseId === courseId)
+
+    if (existingResource) {
+      clearResourceTimeout(courseId)
+      existingResource.topic = topic
+      existingResource.status = "loading"
+      return
+    }
+
     _recentlyQueuedCourses.value.push({ courseId, topic, status: "loading" })
   }
 
   function setAsCompleted(courseId: string) {
-    const index = _recentlyQueuedCourses.value.findIndex(
-      (resource) => resource.courseId === courseId,
-    )
-    if (index === -1 || !_recentlyQueuedCourses.value[index]) {
+    const resource = _recentlyQueuedCourses.value.find((item) => item.courseId === courseId)
+
+    if (!resource) {
       return
     }
-    _recentlyQueuedCourses.value[index].status = "completed"
 
-    _recentlyQueuedCourses.value[index].timeout = setTimeout(() => {
-      _recentlyQueuedCourses.value.splice(index, 1)
+    clearResourceTimeout(courseId)
+    resource.status = "completed"
+
+    resource.timeout = setTimeout(() => {
+      const currentIndex = _recentlyQueuedCourses.value.findIndex(
+        (item) => item.courseId === courseId,
+      )
+
+      if (currentIndex !== -1) {
+        const currentResource = _recentlyQueuedCourses.value[currentIndex]
+
+        if (currentResource?.timeout) {
+          clearTimeout(currentResource.timeout)
+        }
+
+        _recentlyQueuedCourses.value.splice(currentIndex, 1)
+      }
     }, 10_000)
   }
 
-  onUnmounted(() => {
+  function clearAllResources() {
     _recentlyQueuedCourses.value.forEach((resource) => {
       if (resource.timeout) {
         clearTimeout(resource.timeout)
       }
     })
-  })
+
+    _recentlyQueuedCourses.value = []
+  }
 
   return {
     recentlyQueuedCourses,
     addResource,
+    clearAllResources,
     setAsCompleted,
   }
 })

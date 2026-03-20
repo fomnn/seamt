@@ -5,6 +5,7 @@ import * as nuxtUiLocales from "@nuxt/ui/locale"
 
 const { t } = useI18n()
 const { loggedIn, clear } = useUserSession()
+const { clearAllResources } = useRecentlyQueuedResourcesStore()
 const route = useLocaleRoute()
 const { locale, setLocale, localeCodes } = useI18n()
 const localePath = useLocalePath()
@@ -38,6 +39,7 @@ const items = computed<NavigationMenuItem[]>(() => [
 
 async function logout() {
   await clear()
+  clearAllResources()
   await navigateTo(localePath("auth-login"))
 }
 </script>
