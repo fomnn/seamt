@@ -106,7 +106,7 @@ onUnmounted(() => {
 
 <template>
   <div v-if="recentlyQueuedCourses.length > 0" class="fixed bottom-16 right-4 z-50 max-w-sm">
-    <div class="bg-white border border-accented py-2 rounded-lg">
+    <div class="bg-default border border-accented py-2 rounded-lg">
       <div class="flex items-center gap-2 px-4">
         <UIcon name="eos-icons:three-dots-loading" />
         <button
