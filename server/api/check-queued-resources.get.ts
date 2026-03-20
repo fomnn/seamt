@@ -31,7 +31,6 @@ export default defineEventHandler(async (event) => {
       topic: true,
     },
   })
-  console.log(queuedResources)
 
   return queuedResources
 })

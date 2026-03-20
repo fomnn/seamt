@@ -13,7 +13,6 @@ export const useRecentlyQueuedResourcesStore = defineStore("RecentlyQueuedResour
   const recentlyQueuedCourses = computed(() => readonly(_recentlyQueuedCourses.value))
 
   function addResource(courseId: string, topic: string) {
-    console.log("Adding resource:", { courseId, topic })
     _recentlyQueuedCourses.value.push({ courseId, topic, status: "loading" })
   }
 
@@ -30,14 +29,6 @@ export const useRecentlyQueuedResourcesStore = defineStore("RecentlyQueuedResour
       _recentlyQueuedCourses.value.splice(index, 1)
     }, 10_000)
   }
-
-  watch(
-    _recentlyQueuedCourses,
-    () => {
-      console.log("Recently queued courses:", _recentlyQueuedCourses.value)
-    },
-    { deep: 1 },
-  )
 
   onUnmounted(() => {
     _recentlyQueuedCourses.value.forEach((resource) => {
