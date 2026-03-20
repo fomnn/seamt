@@ -8,6 +8,12 @@
     "directory": ".output/public",
     "binding": "ASSETS",
   },
+  "routes": [
+    {
+      "pattern": "seamt.perkedel.org",
+      "custom_domain": true,
+    },
+  ],
   "d1_databases": [
     {
       "binding": "DB",

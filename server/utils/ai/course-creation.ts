@@ -189,7 +189,7 @@ async function generateChapterContent({
     previousMessages: subChapterMessages,
   })
 
-  console.success(`Generated chapter ${chapterIndex + 1} of ${totalChapters}`)
+  console.log(`Generated chapter ${chapterIndex + 1} of ${totalChapters}`)
 
   return {
     chapter: {
@@ -204,7 +204,7 @@ async function generateChapterContent({
 }
 
 export type GeneratedChapter = Awaited<ReturnType<typeof generateChapterContent>>["chapter"]
-type GeneratedCourse = {
+export type GeneratedCourse = {
   course: { topic: string; description: string }
   chapters: GeneratedChapter[]
 }
@@ -281,7 +281,7 @@ export async function processCourseCreation({
   try {
     console.info(`Processing course creation for topic ${topic}`)
     const generatedCourseData = await generateCourse(topic)
-    console.success(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`)
+    console.log(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`)
 
     if (!generatedCourseData.chapters || generatedCourseData.chapters.length === 0) {
       throw createError({ statusCode: 500, message: "No chapters generated" })
@@ -295,7 +295,7 @@ export async function processCourseCreation({
       visibility,
     })
 
-    console.success(`Generated course with id ${courseId} and topic ${topic}`)
+    console.log(`Generated course with id ${courseId} and topic ${topic}`)
   } catch (error) {
     try {
       await db

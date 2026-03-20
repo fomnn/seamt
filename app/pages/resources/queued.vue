@@ -9,7 +9,7 @@ const { data: queuedResources } = await useFetch("/api/queued-resources", {
       ...resource,
       type: (resource as any).courseId ? "course" : "cheatsheet",
     })),
-  })
+})
 
 type QueuedResourcesRow = NonNullable<typeof queuedResources.value>[number]
 const UBadge = resolveComponent("UBadge")
