@@ -2,6 +2,7 @@ import { defineRelations } from "drizzle-orm"
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 const availabilityStatusEnum = ["generated", "in_progress", "failed"] as const
+const oauthProviderEnum = ["google"] as const
 
 const timestamps = {
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
@@ -14,10 +15,24 @@ export const usersTable = sqliteTable("users_table", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  password: text("password").notNull(),
+  password: text("password"),
+  oauthProvider: text("oauth_provider", { enum: oauthProviderEnum }),
   archivedAt: integer("archived_at", { mode: "timestamp" }),
+  ...timestamps,
+})
+
+export const profilesTable = sqliteTable("profiles_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" })
+    .unique(),
+  bio: text("bio"),
+  avatarUrl: text("avatar_url"),
   ...timestamps,
 })
 
@@ -146,6 +161,7 @@ export const cheatsheetAvailabilityTable = sqliteTable("cheatsheet_availability_
 export const relations = defineRelations(
   {
     usersTable,
+    profilesTable,
     coursesTable,
     courseChaptersTable,
     courseSubChaptersTable,
@@ -166,6 +182,16 @@ export const relations = defineRelations(
       cheatsheets: r.many.cheatsheetsTable({
         from: r.usersTable.id,
         to: r.cheatsheetsTable.userId,
+      }),
+      profile: r.one.profilesTable({
+        from: r.usersTable.id,
+        to: r.profilesTable.userId,
+      }),
+    },
+    profilesTable: {
+      user: r.one.usersTable({
+        from: r.profilesTable.userId,
+        to: r.usersTable.id,
       }),
     },
     coursesTable: {
@@ -231,6 +257,8 @@ export const relations = defineRelations(
 
 export type InsertUser = typeof usersTable.$inferInsert
 export type SelectUser = typeof usersTable.$inferSelect
+export type InsertProfile = typeof profilesTable.$inferInsert
+export type SelectProfile = typeof profilesTable.$inferSelect
 export type InsertCourse = typeof coursesTable.$inferInsert
 export type SelectCourse = typeof coursesTable.$inferSelect
 export type InsertCourseChapter = typeof courseChaptersTable.$inferInsert

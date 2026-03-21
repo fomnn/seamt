@@ -259,6 +259,18 @@
       "header": {
         "headline": "Cheatsheet"
       }
+    },
+    "auth-complete-profile": {
+      "form": {
+        "fields": {
+          "name": {
+            "placeholder": "Masukkan nama Anda",
+            "label": "Nama"
+          }
+        },
+        "description": "Lengkapi profil Anda",
+        "title": "Penyelesaian Profil"
+      }
     }
   }
 }

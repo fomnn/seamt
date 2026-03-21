@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui"
+import type { AuthFormField, ButtonProps, FormSubmitEvent } from "@nuxt/ui"
 import type { z } from "zod"
 import { ref } from "vue"
 import { SignupBodySchema } from "~~/shared/validations/auth"
@@ -7,6 +7,9 @@ import { SignupBodySchema } from "~~/shared/validations/auth"
 type Schema = z.output<typeof SignupBodySchema>
 
 const { t } = useI18n()
+const toast = useToast()
+const { fetch: fetchUserSession, openInPopup } = useUserSession()
+const isLoading = ref(false)
 
 const fields: AuthFormField[] = [
   {
@@ -41,10 +44,15 @@ const fields: AuthFormField[] = [
   },
 ]
 
-const toast = useToast()
-
-const { fetch: fetchUserSession } = useUserSession()
-const isLoading = ref(false)
+const providers: ButtonProps[] = [
+  {
+    label: "Google",
+    icon: "i-simple-icons-google",
+    onClick: () => {
+      openInPopup("/auth/google")
+    },
+  },
+]
 
 async function onSubmit({ data }: FormSubmitEvent<Schema>) {
   isLoading.value = true
@@ -89,7 +97,8 @@ useSeoMeta({
       <UPageCard class="w-full max-w-md">
         <UAuthForm
           :description="$t('pages.auth-signup.form.description')"
-          :fields="fields"
+          :fields
+          :providers
           icon="i-lucide-user-plus"
           :loading="isLoading"
           :schema="SignupBodySchema"

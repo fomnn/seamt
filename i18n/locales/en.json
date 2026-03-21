@@ -259,6 +259,18 @@
       "header": {
         "headline": "Cheatsheet"
       }
+    },
+    "auth-complete-profile": {
+      "form": {
+        "description": "Complete your profile",
+        "title": "Profile Completion",
+        "fields": {
+          "name": {
+            "label": "Name",
+            "placeholder": "Enter your name"
+          }
+        }
+      }
     }
   }
 }

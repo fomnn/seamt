@@ -10,3 +10,7 @@ export const LoginBodySchema = z.object({
   email: z.email("Email is required"),
   password: z.string().min(4),
 })
+
+export const CompleteProfileBodySchema = z.object({
+  name: z.string().min(3),
+})
