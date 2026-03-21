@@ -65,10 +65,10 @@
     "home": {
       "meta": {
         "title": "Seamt - Generator Kursus Berbasis AI",
-        "description": "Buat kursus dan cheatsheet berbasis AI dari topik apa pun. Ciptakan materi pembelajaran yang dipersonalisasi dalam hitungan menit dengan platform cerdas kami."
+        "description": "Buat kursus berbasis AI dari topik apa pun. Ciptakan materi pembelajaran yang dipersonalisasi dalam hitungan menit dengan platform cerdas kami."
       },
-      "title": "Generator kursus dan cheatsheet berbasis AI untuk semua orang",
-      "description": "Ubah topik apa pun menjadi kursus komprehensif dalam hitungan menit. AI kami menganalisis masukan Anda dan menghasilkan bab terstruktur, kuis interaktif, dan cheatsheet referensi cepat yang disesuaikan dengan tujuan belajar Anda.",
+      "title": "Generator kursus berbasis AI untuk semua orang",
+      "description": "Ubah topik apa pun menjadi kursus komprehensif dalam hitungan menit. AI kami menganalisis masukan Anda dan menghasilkan bab terstruktur serta kuis interaktif yang disesuaikan dengan tujuan belajar Anda.",
       "features": {
         "title": "Fitur yang membuat belajar menjadi mudah",
         "description": "Ditenagai oleh AI canggih untuk menciptakan pengalaman belajar yang dipersonalisasi dari topik apa pun",
@@ -82,8 +82,8 @@
             "description": "Uji pemahaman Anda dengan kuis yang dibuat otomatis dan dapatkan umpan balik instan untuk memperkuat pembelajaran Anda."
           },
           {
-            "title": "Cheatsheet Referensi Cepat",
-            "description": "Dapatkan ringkasan padat dan konsep kunci dalam cheatsheet yang mudah dipindai untuk tinjauan dan revisi cepat."
+            "title": "Pantau Progres Belajar",
+            "description": "Lanjutkan dari bab terakhir dengan pelacakan progres per bab, sehingga kamu selalu tahu apa yang harus dipelajari selanjutnya."
           }
         ]
       },
@@ -111,7 +111,7 @@
           },
           {
             "title": "AI menghasilkan konten",
-            "description": "AI kami langsung membangun bab terstruktur, kuis interaktif, dan cheatsheet referensi cepat yang disesuaikan dengan topikmu."
+            "description": "AI kami langsung membangun bab terstruktur dan kuis interaktif yang disesuaikan dengan topikmu."
           },
           {
             "title": "Belajar & bagikan",
@@ -130,7 +130,6 @@
           "badge": "Saat ini gratis",
           "features": [
             "Generate kursus AI tanpa batas",
-            "Generate cheatsheet tanpa batas",
             "Kuis interaktif di setiap kursus",
             "Visibilitas publik & privat",
             "Jelajahi materi publik tanpa akun",
@@ -146,7 +145,7 @@
         "items": [
           {
             "label": "Apa itu Seamt?",
-            "content": "Seamt adalah platform berbasis AI yang memungkinkan siapa saja langsung menghasilkan materi pembelajaran terstruktur — kursus dengan bab, kuis interaktif, dan cheatsheet — dari topik apa pun dalam hitungan menit."
+            "content": "Seamt adalah platform berbasis AI yang memungkinkan siapa saja langsung menghasilkan kursus terstruktur dengan bab dan kuis interaktif dari topik apa pun dalam hitungan menit."
           },
           {
             "label": "Apakah Seamt benar-benar gratis?",
@@ -154,7 +153,7 @@
           },
           {
             "label": "Apakah saya perlu akun untuk menggunakan Seamt?",
-            "content": "Kamu bisa menjelajahi semua kursus dan cheatsheet publik tanpa akun. Untuk membuat materi sendiri atau menyimpan progres, akun gratis diperlukan."
+            "content": "Kamu bisa menjelajahi semua kursus publik tanpa akun. Untuk membuat kursus sendiri atau menyimpan progres, akun gratis diperlukan."
           },
           {
             "label": "Berapa lama proses generate berlangsung?",

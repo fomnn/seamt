@@ -65,10 +65,10 @@
     "home": {
       "meta": {
         "title": "Seamt - AI-Powered Course Generator",
-        "description": "Generate AI-powered courses and cheatsheets from any topic. Create personalized learning materials in minutes with our intelligent platform."
+        "description": "Generate AI-powered courses from any topic. Create personalized learning materials in minutes with our intelligent platform."
       },
-      "title": "AI-Powered courses and cheatsheets generator for everyone",
-      "description": "Transform any topic into a comprehensive course in minutes. Our AI analyzes your input and generates structured chapters, interactive quizzes, and quick-reference cheatsheets tailored to your learning goals.",
+      "title": "AI-Powered course generator for everyone",
+      "description": "Transform any topic into a comprehensive course in minutes. Our AI analyzes your input and generates structured chapters and interactive quizzes tailored to your learning goals.",
       "features": {
         "title": "Features that make learning effortless",
         "description": "Powered by advanced AI to create personalized learning experiences from any topic",
@@ -82,8 +82,8 @@
             "description": "Test your understanding with automatically generated quizzes and get instant feedback to reinforce your learning."
           },
           {
-            "title": "Quick Reference Cheatsheets",
-            "description": "Get condensed summaries and key concepts in easy-to-scan cheatsheets for fast review and revision."
+            "title": "Track Your Progress",
+            "description": "Pick up where you left off with per-chapter progress tracking so you always know what to study next."
           }
         ]
       },
@@ -111,7 +111,7 @@
           },
           {
             "title": "AI generates content",
-            "description": "Our AI instantly builds structured chapters, interactive quizzes, and a quick-reference cheatsheet tailored to your topic."
+            "description": "Our AI instantly builds structured chapters and interactive quizzes tailored to your topic."
           },
           {
             "title": "Learn & share",
@@ -130,7 +130,6 @@
           "badge": "Currently free",
           "features": [
             "Unlimited AI course generation",
-            "Unlimited cheatsheet generation",
             "Interactive quizzes on every course",
             "Public & private resource visibility",
             "Browse public materials without an account",
@@ -146,7 +145,7 @@
         "items": [
           {
             "label": "What is Seamt?",
-            "content": "Seamt is an AI-powered platform that lets anyone instantly generate structured learning materials — courses with chapters, interactive quizzes, and quick-reference cheatsheets — from any topic in minutes."
+            "content": "Seamt is an AI-powered platform that lets anyone instantly generate structured courses with chapters and interactive quizzes from any topic in minutes."
           },
           {
             "label": "Is Seamt really free?",
@@ -154,7 +153,7 @@
           },
           {
             "label": "Do I need an account to use Seamt?",
-            "content": "You can browse all public courses and cheatsheets without an account. To generate your own materials or save progress, a free account is required."
+            "content": "You can browse all public courses without an account. To generate your own courses or save progress, a free account is required."
           },
           {
             "label": "How long does generation take?",
