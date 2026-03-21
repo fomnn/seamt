@@ -100,6 +100,71 @@
           "learners": "Pelajar Aktif",
           "topics": "Topik Apapun"
         }
+      },
+      "how_it_works": {
+        "title": "Cara kerjanya",
+        "description": "Dari ide topik menjadi kursus lengkap dalam tiga langkah sederhana",
+        "steps": [
+          {
+            "title": "Ketik topik",
+            "description": "Masukkan apa saja yang ingin kamu pelajari — bahasa pemrograman, teknik memasak, peristiwa sejarah. Tidak ada batasan."
+          },
+          {
+            "title": "AI menghasilkan konten",
+            "description": "AI kami langsung membangun bab terstruktur, kuis interaktif, dan cheatsheet referensi cepat yang disesuaikan dengan topikmu."
+          },
+          {
+            "title": "Belajar & bagikan",
+            "description": "Belajar sesuai kecepatanmu, pantau progres, dan bagikan kursusmu secara publik agar orang lain juga bisa memanfaatkannya."
+          }
+        ]
+      },
+      "pricing": {
+        "badge": "Harga",
+        "title": "Gratis selama early access",
+        "description": "Semuanya gratis sekarang. Paket berbayar dengan fitur lebih banyak akan hadir — pengguna awal akan diberitahu lebih dulu.",
+        "card": {
+          "name": "Early Access",
+          "price": "Rp0",
+          "period": "untuk saat ini",
+          "badge": "Saat ini gratis",
+          "features": [
+            "Generate kursus AI tanpa batas",
+            "Generate cheatsheet tanpa batas",
+            "Kuis interaktif di setiap kursus",
+            "Visibilitas publik & privat",
+            "Jelajahi materi publik tanpa akun",
+            "Login dengan Google"
+          ],
+          "cta": "Mulai generate — gratis",
+          "note": "Paket berbayar dengan fitur lebih lengkap ada di roadmap. Pengguna awal akan mendapat akses prioritas."
+        }
+      },
+      "faq": {
+        "title": "Pertanyaan yang sering diajukan",
+        "description": "Semua yang perlu kamu ketahui tentang Seamt",
+        "items": [
+          {
+            "label": "Apa itu Seamt?",
+            "content": "Seamt adalah platform berbasis AI yang memungkinkan siapa saja langsung menghasilkan materi pembelajaran terstruktur — kursus dengan bab, kuis interaktif, dan cheatsheet — dari topik apa pun dalam hitungan menit."
+          },
+          {
+            "label": "Apakah Seamt benar-benar gratis?",
+            "content": "Ya, sepenuhnya gratis. Tidak ada paket berbayar, tidak ada batas kredit, dan tidak ada biaya tersembunyi. Cukup daftar dan mulai generate."
+          },
+          {
+            "label": "Apakah saya perlu akun untuk menggunakan Seamt?",
+            "content": "Kamu bisa menjelajahi semua kursus dan cheatsheet publik tanpa akun. Untuk membuat materi sendiri atau menyimpan progres, akun gratis diperlukan."
+          },
+          {
+            "label": "Berapa lama proses generate berlangsung?",
+            "content": "Biasanya 2–3 menit. Kamu bisa antri generate dan kembali nanti — kami akan memberi tahu saat sudah selesai."
+          },
+          {
+            "label": "Topik apa saja yang bisa dibuatkan kursusnya?",
+            "content": "Topik apa pun — pemrograman, bahasa, sejarah, memasak, sains, bisnis, dan masih banyak lagi. Jika bisa kamu deskripsikan, Seamt bisa generate-nya."
+          }
+        ]
       }
     },
     "generate": {
