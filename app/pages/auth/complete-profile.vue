@@ -7,6 +7,19 @@ type Schema = z.output<typeof CompleteProfileBodySchema>
 
 const { t } = useI18n()
 const localePath = useLocalePath()
+const route = useRoute()
+const { user } = useUserSession()
+const userName = useUserName()
+
+const redirectTarget = computed(() => {
+  const redirect = route.query.redirect
+
+  if (Array.isArray(redirect)) {
+    return redirect[0] ?? localePath("resources-public")
+  }
+
+  return typeof redirect === "string" ? redirect : localePath("resources-public")
+})
 
 const fields: AuthFormField[] = [
   {
@@ -28,8 +41,11 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
       method: "POST",
       body: data,
     })
-    isLoading.value = false
-    await navigateTo(localePath("index"))
+    userName.value = {
+      userId: user.value?.id ?? null,
+      name: data.name,
+    }
+    await navigateTo(redirectTarget.value)
   } catch (error) {
     console.error(error)
   } finally {

@@ -29,7 +29,8 @@ export const profilesTable = sqliteTable("profiles_table", {
   name: text("name").notNull(),
   userId: text("user_id")
     .notNull()
-    .references(() => usersTable.id, { onDelete: "cascade" }),
+    .references(() => usersTable.id, { onDelete: "cascade" })
+    .unique(),
   bio: text("bio"),
   avatarUrl: text("avatar_url"),
   ...timestamps,

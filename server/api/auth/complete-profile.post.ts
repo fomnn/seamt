@@ -6,24 +6,23 @@ export default defineEventHandler(async (event) => {
   const { name } = await readValidatedBody(event, CompleteProfileBodySchema.parse)
   const { user } = await requireUserSession(event)
 
-  const existingProfile = await db.query.profilesTable.findFirst({
-    where: {
+  const insertedProfile = await db
+    .insert(profilesTable)
+    .values({
       userId: user.id,
-    },
-  })
+      name,
+    })
+    .onConflictDoNothing({
+      target: profilesTable.userId,
+    })
 
-  if (existingProfile) {
+  if (!insertedProfile.meta.changes) {
     throw createError({
       statusCode: 409,
       statusMessage: "Conflict",
       message: "Profile already exists",
     })
   }
-
-  await db.insert(profilesTable).values({
-    userId: user.id,
-    name,
-  })
 
   return sendNoContent(event)
 })
