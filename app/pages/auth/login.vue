@@ -20,7 +20,6 @@ const fields: AuthFormField[] = [
     label: t("pages.auth-login.form.fields.email.label"),
     placeholder: t("pages.auth-login.form.fields.email.placeholder"),
     required: true,
-    defaultValue: "asep@example.com",
   },
   {
     name: "password",
@@ -28,7 +27,6 @@ const fields: AuthFormField[] = [
     type: "password",
     placeholder: t("pages.auth-login.form.fields.password.placeholder"),
     required: true,
-    defaultValue: "qwert123",
   },
 ]
 

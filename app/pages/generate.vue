@@ -9,7 +9,7 @@ const formGenerateRef = useTemplateRef("formGenerateRef")
 const { addResource } = useRecentlyQueuedResourcesStore()
 const localePath = useLocalePath()
 
-const topic = ref("ts generics")
+const topic = ref("")
 const visibility = ref<"public" | "private">("public")
 
 const isLoading = ref(false)

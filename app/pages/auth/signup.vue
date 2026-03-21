@@ -18,7 +18,6 @@ const fields: AuthFormField[] = [
     label: t("pages.auth-signup.form.fields.name.label"),
     placeholder: t("pages.auth-signup.form.fields.name.placeholder"),
     required: true,
-    defaultValue: "asep",
   },
   {
     name: "email",
@@ -26,7 +25,6 @@ const fields: AuthFormField[] = [
     label: t("pages.auth-signup.form.fields.email.label"),
     placeholder: t("pages.auth-signup.form.fields.email.placeholder"),
     required: true,
-    defaultValue: "asep@example.com",
   },
   {
     name: "password",
@@ -34,13 +32,11 @@ const fields: AuthFormField[] = [
     type: "password",
     placeholder: t("pages.auth-signup.form.fields.password.placeholder"),
     required: true,
-    defaultValue: "qwert123",
   },
   {
     name: "agree",
     label: t("pages.auth-signup.form.fields.terms.label"),
     type: "checkbox",
-    defaultValue: true,
   },
 ]
 
