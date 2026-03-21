@@ -25,8 +25,12 @@ export default eventHandler(async (event) => {
   const courses = await db.query.coursesTable.findMany({
     with: {
       user: {
-        columns: {
-          name: true,
+        with: {
+          profile: {
+            columns: {
+              name: true,
+            },
+          },
         },
       },
     },

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui"
+import type { AuthFormField, ButtonProps, FormSubmitEvent } from "@nuxt/ui"
 import type { LocationQueryValue } from "vue-router"
 import type { z } from "zod"
 import { LoginBodySchema } from "~~/shared/validations/auth"
@@ -8,6 +8,9 @@ type Schema = z.output<typeof LoginBodySchema>
 
 const { t } = useI18n()
 const localePath = useLocalePath()
+const { fetch: fetchUserSession, openInPopup, loggedIn } = useUserSession()
+const route = useRoute()
+const toast = useToast()
 
 const fields: AuthFormField[] = [
   {
@@ -28,9 +31,15 @@ const fields: AuthFormField[] = [
   },
 ]
 
-const { fetch: fetchUserSession, loggedIn, user } = useUserSession()
-const route = useRoute()
-const toast = useToast()
+const providers: ButtonProps[] = [
+  {
+    label: "Google",
+    icon: "i-simple-icons-google",
+    onClick: () => {
+      openInPopup("/auth/google")
+    },
+  },
+]
 
 const isLoading = ref(false)
 const redirectQuery = route.query.redirect as LocationQueryValue | undefined
@@ -61,6 +70,18 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
   }
 }
 
+watch(loggedIn, async (newLoggedIn) => {
+  if (newLoggedIn) {
+    const profile = await $fetch("/api/auth/me")
+
+    if (!profile) {
+      return navigateTo(localePath("auth-complete-profile"))
+    }
+
+    await navigateTo(localePath("index"))
+  }
+})
+
 useSeoMeta({
   title: t("pages.auth-login.meta.title"),
   description: t("pages.auth-login.meta.description"),
@@ -85,7 +106,8 @@ useSeoMeta({
       <UPageCard class="w-full max-w-md">
         <UAuthForm
           :description="$t('pages.auth-login.form.description')"
-          :fields="fields"
+          :fields
+          :providers
           icon="i-lucide-user"
           :loading="isLoading"
           :schema="LoginBodySchema"

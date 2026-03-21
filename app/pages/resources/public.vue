@@ -17,7 +17,7 @@ const coursesGrids = computed(() =>
     description: course.description,
     courseId: course.id,
     to: getDynamicLocalePath("courses-courseId-overview", { courseId: course.id }),
-    author: course.user?.name,
+    author: course.user?.profile?.name,
   })),
 )
 

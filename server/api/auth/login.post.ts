@@ -19,6 +19,20 @@ export default eventHandler(async (event) => {
       })
     }
 
+    if (!user.password) {
+      if (user.oauthProvider) {
+        throw createError({
+          statusCode: 400,
+          statusMessage: `Please log in using ${user.oauthProvider}`,
+        })
+      } else {
+        throw createError({
+          statusCode: 400,
+          statusMessage: "Invalid credentials",
+        })
+      }
+    }
+
     const isPasswordValid = await verifyPassword(user.password, password)
 
     if (!isPasswordValid) {
@@ -32,12 +46,8 @@ export default eventHandler(async (event) => {
       user: {
         id: user.id,
         email: user.email,
-        name: user.name,
       },
     })
-
-    const session = await getUserSession(event)
-    console.debug("session", session)
 
     return user
   } catch (error) {

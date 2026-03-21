@@ -1,5 +1,5 @@
 import { DrizzleQueryError } from "drizzle-orm"
-import { usersTable } from "~~/server/db/schema"
+import { profilesTable, usersTable } from "~~/server/db/schema"
 import { SignupBodySchema } from "~~/shared/validations/auth"
 
 export default eventHandler(async (event) => {
@@ -27,10 +27,22 @@ export default eventHandler(async (event) => {
       .values({
         id: crypto.randomUUID(),
         email,
-        name,
         password: hashedPassword,
       })
       .returning()
+
+    if (!user) {
+      throw createError({
+        statusCode: 500,
+        statusMessage: "Something went wrong",
+        message: "Failed to create user",
+      })
+    }
+
+    await db.insert(profilesTable).values({
+      name,
+      userId: user.id,
+    })
 
     if (!user) {
       throw createError({
@@ -44,7 +56,6 @@ export default eventHandler(async (event) => {
       user: {
         id: user.id,
         email: user.email,
-        name: user.name,
       },
     })
 
