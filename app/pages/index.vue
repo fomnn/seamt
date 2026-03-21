@@ -47,6 +47,10 @@ useSeoMeta({
             <UPageCard v-for="(feature, index) in features" :key="index" v-bind="feature" />
           </UPageGrid>
         </section>
+
+        <SHomePageHowItWorks />
+        <SHomePagePricing />
+        <SHomePageFaq />
       </UContainer>
       <div class="md:px-16">
         <SHomePageCta />

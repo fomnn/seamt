@@ -65,10 +65,10 @@
     "home": {
       "meta": {
         "title": "Seamt - AI-Powered Course Generator",
-        "description": "Generate AI-powered courses and cheatsheets from any topic. Create personalized learning materials in minutes with our intelligent platform."
+        "description": "Generate AI-powered courses from any topic. Create personalized learning materials in minutes with our intelligent platform."
       },
-      "title": "AI-Powered courses and cheatsheets generator for everyone",
-      "description": "Transform any topic into a comprehensive course in minutes. Our AI analyzes your input and generates structured chapters, interactive quizzes, and quick-reference cheatsheets tailored to your learning goals.",
+      "title": "AI-Powered course generator for everyone",
+      "description": "Transform any topic into a comprehensive course in minutes. Our AI analyzes your input and generates structured chapters and interactive quizzes tailored to your learning goals.",
       "features": {
         "title": "Features that make learning effortless",
         "description": "Powered by advanced AI to create personalized learning experiences from any topic",
@@ -82,8 +82,8 @@
             "description": "Test your understanding with automatically generated quizzes and get instant feedback to reinforce your learning."
           },
           {
-            "title": "Quick Reference Cheatsheets",
-            "description": "Get condensed summaries and key concepts in easy-to-scan cheatsheets for fast review and revision."
+            "title": "Track Your Progress",
+            "description": "Pick up where you left off with per-chapter progress tracking so you always know what to study next."
           }
         ]
       },
@@ -100,6 +100,70 @@
           "learners": "Active Learners",
           "topics": "Any Topic Possible"
         }
+      },
+      "how_it_works": {
+        "title": "How it works",
+        "description": "From a topic idea to a full course in three simple steps",
+        "steps": [
+          {
+            "title": "Type a topic",
+            "description": "Enter anything you want to learn — a programming language, a cooking technique, a history event. No limits."
+          },
+          {
+            "title": "AI generates content",
+            "description": "Our AI instantly builds structured chapters and interactive quizzes tailored to your topic."
+          },
+          {
+            "title": "Learn & share",
+            "description": "Study at your own pace, track progress, and share your course publicly so others can benefit too."
+          }
+        ]
+      },
+      "pricing": {
+        "badge": "Pricing",
+        "title": "Free while in early access",
+        "description": "Everything is free right now. Paid plans with more features are coming — early users will be notified first.",
+        "card": {
+          "name": "Early Access",
+          "price": "$0",
+          "period": "for now",
+          "badge": "Currently free",
+          "features": [
+            "Unlimited AI course generation",
+            "Interactive quizzes on every course",
+            "Public & private resource visibility",
+            "Browse public materials without an account",
+            "Google OAuth login"
+          ],
+          "cta": "Start generating — it's free",
+          "note": "Paid plans with more features are on the roadmap. Early users will get priority access."
+        }
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "description": "Everything you need to know about Seamt",
+        "items": [
+          {
+            "label": "What is Seamt?",
+            "content": "Seamt is an AI-powered platform that lets anyone instantly generate structured courses with chapters and interactive quizzes from any topic in minutes."
+          },
+          {
+            "label": "Is Seamt really free?",
+            "content": "Yes, completely. There are no paid tiers, no credit limits, and no hidden fees. Just sign up and start generating."
+          },
+          {
+            "label": "Do I need an account to use Seamt?",
+            "content": "You can browse all public courses without an account. To generate your own courses or save progress, a free account is required."
+          },
+          {
+            "label": "How long does generation take?",
+            "content": "Typically 2–3 minutes. You can queue a generation and check back — we'll notify you when it's ready."
+          },
+          {
+            "label": "What topics can I generate courses about?",
+            "content": "Any topic at all — programming, languages, history, cooking, science, business, and more. If you can describe it, Seamt can generate it."
+          }
+        ]
       }
     },
     "generate": {
