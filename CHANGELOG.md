@@ -1,3 +1,10 @@
+# [0.14.0](https://github.com/fomnn/seamt/compare/v0.13.0...v0.14.0) (2026-03-21)
+
+
+### Features
+
+* add How It Works, Pricing, and FAQ sections to home page ([79932e7](https://github.com/fomnn/seamt/commit/79932e7fff0a2eda9837c1d1be06195523d84a05))
+
 # [0.13.0](https://github.com/fomnn/seamt/compare/v0.12.1...v0.13.0) (2026-03-21)
 
 
