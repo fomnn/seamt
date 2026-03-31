@@ -1,10 +1,8 @@
 name: Deploy
 
 on:
-  release:
-    types: [published] # trigger when release is published
-
-  workflow_dispatch: # manual trigger
+  push:
+    branches: [main]
 
 jobs:
   deploy:
