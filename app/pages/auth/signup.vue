@@ -64,7 +64,7 @@ async function onSubmit({ data }: FormSubmitEvent<Schema>) {
       title: t("pages.auth-signup.toast.success"),
       color: "success",
     })
-    await navigateTo("/resources/public")
+    await navigateTo("/")
   } catch (error) {
     console.error(error)
     toast.add({

@@ -37,7 +37,7 @@ Nuxt 4 app (Nuxt's `app/`, `server/`, `shared/` layout) deployed as a Cloudflare
 
 - Server utils are auto-imported in server code (Nitro default + `~/utils/*/index.ts`). `useDatabase(event)` returns a drizzle instance bound to D1.
 - `app/components/sections/*` get an `S` prefix (e.g. `SHomePageHero`); `*.global.vue` components are global. Component naming follows Nuxt auto-import.
-- Frontend routes come from `app/pages` via `unplugin-vue-router` (typed pages enabled).
+- Frontend routes come from `app/pages` via Nuxt's built-in file-based routing (`vue-router` v5, typed pages enabled).
 - Auth middleware: `guest-only.global.ts` and `1.profile-completion.global.ts` (numeric prefix runs first — keep it). New users must complete a profile before generating.
 - i18n: keep `i18n/locales/en.json` and `id.json` in sync; use `useLocalePath()` / `localePath()` for internal links.
 - Shared validation lives in `shared/validations/` (zod) and is reused by both server and client.

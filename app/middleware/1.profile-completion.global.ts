@@ -2,7 +2,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const { loggedIn, fetch, user } = useUserSession()
   await fetch()
   const userName = useUserName()
-  const localePath = useLocalePath()
   const routeName = to.name?.toString() ?? ""
 
   if (routeName.startsWith("auth-complete-profile")) {
@@ -26,19 +25,19 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (!userName.value.name) {
     try {
-      const profile = await $fetch("/api/auth/me")
-      if (!profile?.name) {
-        return navigateTo({
-          path: localePath("auth-complete-profile"),
-          query: {
-            redirect: to.fullPath,
-          },
-        })
-      }
-      userName.value = {
-        userId: user.value?.id ?? null,
-        name: profile.name,
-      }
+      // const profile = await $fetch("/api/auth/me")
+      // if (!profile?.name) {
+      //   return navigateTo({
+      //     path: localePath("auth-complete-profile"),
+      //     query: {
+      //       redirect: to.fullPath,
+      //     },
+      //   })
+      // }
+      // userName.value = {
+      //   userId: user.value?.id ?? null,
+      //   name: profile.name,
+      // }
     } catch (error) {
       console.error("Failed to fetch username:", error)
     }

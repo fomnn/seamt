@@ -44,7 +44,7 @@ const isLoading = ref(false)
 const redirectQuery = Array.isArray(route.query.redirect)
   ? route.query.redirect[0]
   : (route.query.redirect as LocationQueryValue | undefined)
-const redirectTarget = redirectQuery ?? localePath("resources-public")
+const redirectTarget = redirectQuery ?? localePath("index")
 const isHandlingAuthRedirect = ref(false)
 
 async function handleAuthenticatedSession() {
@@ -142,6 +142,7 @@ useSeoMeta({
         variant="subtle"
       />
       <UPageCard class="w-full max-w-md">
+        <!-- @vue-ignore providers type error -->
         <UAuthForm
           :description="$t('pages.auth-login.form.description')"
           :fields

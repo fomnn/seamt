@@ -15,10 +15,10 @@ const redirectTarget = computed(() => {
   const redirect = route.query.redirect
 
   if (Array.isArray(redirect)) {
-    return redirect[0] ?? localePath("resources-public")
+    return redirect[0] ?? localePath("index")
   }
 
-  return typeof redirect === "string" ? redirect : localePath("resources-public")
+  return typeof redirect === "string" ? redirect : localePath("index")
 })
 
 const fields: AuthFormField[] = [
