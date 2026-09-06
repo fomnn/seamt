@@ -29,6 +29,10 @@
         "headline": "Your Resources",
         "title": "Your Created Materials",
         "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community"
+      },
+      "empty": {
+        "title": "You haven't created any resources yet",
+        "description": "Generate your first course or cheatsheet to get started."
       }
     },
     "resources-public": {
@@ -44,6 +48,10 @@
       "cta": {
         "signup": "Need an Account? Sign up free",
         "create_new": "Create New Material"
+      },
+      "empty": {
+        "title": "No public resources yet",
+        "description": "Be the first to create and share learning materials."
       }
     },
     "resources-queued": {
@@ -60,6 +68,10 @@
         "type": "Type",
         "status": "Status",
         "requested_at": "Requested At"
+      },
+      "empty": {
+        "title": "Nothing in the queue",
+        "description": "Generate a course or cheatsheet and it will show up here."
       }
     },
     "home": {

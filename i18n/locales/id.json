@@ -29,6 +29,10 @@
         "headline": "Your Resources",
         "title": "Materi yang kamu buat",
         "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global"
+      },
+      "empty": {
+        "title": "Kamu belum membuat materi apa pun",
+        "description": "Buat kursus atau cheatsheet pertamamu untuk memulai."
       }
     },
     "resources-public": {
@@ -44,6 +48,10 @@
       "cta": {
         "signup": "Butuh Akun? Daftar gratis",
         "create_new": "Buat Materi Baru"
+      },
+      "empty": {
+        "title": "Belum ada materi publik",
+        "description": "Jadilah yang pertama membuat dan membagikan materi pembelajaran."
       }
     },
     "resources-queued": {
@@ -60,6 +68,10 @@
         "type": "Type",
         "status": "Status",
         "requested_at": "Requested At"
+      },
+      "empty": {
+        "title": "Belum ada apa pun dalam antrian",
+        "description": "Buat kursus atau cheatsheet, maka akan muncul di sini."
       }
     },
     "home": {

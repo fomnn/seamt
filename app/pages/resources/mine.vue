@@ -77,7 +77,14 @@ definePageMeta({
     </div> -->
 
     <template v-if="resourceType === 'courses'">
-      <UPageGrid>
+      <UEmpty
+        v-if="!coursesGrids?.length"
+        icon="i-solar-book-2-line-duotone"
+        :title="$t('pages.resources-mine.empty.title')"
+        :description="$t('pages.resources-mine.empty.description')"
+        class="py-16"
+      />
+      <UPageGrid v-else>
         <ResourceCard
           v-for="(course, index) in coursesGrids"
           :key="index"

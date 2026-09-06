@@ -100,6 +100,15 @@ useSeoMeta({
       <h1 class="text-2xl font-semibold">{{ $t("pages.resources-queued.header.title") }}</h1>
       <p class="text-gray-500">{{ $t("pages.resources-queued.header.description") }}</p>
     </div>
-    <UTable :columns :data="queuedResources" />
+    <UTable :columns :data="queuedResources">
+      <template #empty>
+        <UEmpty
+          icon="i-solar-hourglass-line-duotone"
+          :title="$t('pages.resources-queued.empty.title')"
+          :description="$t('pages.resources-queued.empty.description')"
+          class="py-16"
+        />
+      </template>
+    </UTable>
   </UContainer>
 </template>

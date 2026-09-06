@@ -40,39 +40,15 @@ useSeoMeta({
       :title="$t('pages.resources-public.header.title')"
     />
 
-    <!-- <div class="flex items-center gap-2">
-      <UButton
-        as="label"
-        color="secondary"
-        :variant="resourceType === 'courses' ? 'solid' : 'outline'"
-      >
-        <input
-          id="resource-type-course"
-          v-model="resourceType"
-          class="hidden"
-          type="radio"
-          value="courses"
-        />
-        Course
-      </UButton>
-      <UButton
-        as="label"
-        color="secondary"
-        :variant="resourceType === 'cheatsheets' ? 'solid' : 'outline'"
-      >
-        <input
-          id="resource-type-cheatsheet"
-          v-model="resourceType"
-          class="hidden"
-          type="radio"
-          value="cheatsheets"
-        />
-        Cheatsheet
-      </UButton>
-    </div> -->
-
     <template v-if="resourceType === 'courses'">
-      <UPageGrid>
+      <UEmpty
+        v-if="!coursesGrids?.length"
+        icon="i-solar-book-2-line-duotone"
+        :title="$t('pages.resources-public.empty.title')"
+        :description="$t('pages.resources-public.empty.description')"
+        class="py-16"
+      />
+      <UPageGrid v-else>
         <ResourceCard
           v-for="(course, index) in coursesGrids"
           :key="index"
@@ -81,29 +57,6 @@ useSeoMeta({
         />
       </UPageGrid>
     </template>
-    <!-- <template v-else>
-      <UPageGrid>
-        <UPageCard
-          v-for="(cheatsheet, index) in cheatsheetsGrids"
-          :key="index"
-          icon="solar:document-text-line-duotone"
-          spotlight
-          variant="subtle"
-          v-bind="cheatsheet"
-        >
-          <template #title>
-            <h3 class="text-xl">
-              {{ cheatsheet.title }}
-            </h3>
-          </template>
-          <template #description>
-            <p class="line-clamp-3">
-              {{ cheatsheet.description }}
-            </p>
-          </template>
-        </UPageCard>
-      </UPageGrid>
-    </template> -->
 
     <section class="flex flex-col items-center gap-4 text-center">
       <UButton v-if="!loggedIn" :to="$localePath('auth-signup')" variant="outline">
