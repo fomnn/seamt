@@ -1,4 +1,4 @@
-import type { CourseQuizInsert } from "~~/server/db/schema"
+import type { InsertCourseQuiz } from "~~/server/db/schema"
 
 import type { GeneratedChapter } from "../../course-creation"
 
@@ -8,7 +8,7 @@ export function collectQuizInserts({
 }: {
   chapter: GeneratedChapter
   chapterId: string
-}): CourseQuizInsert[] {
+}): InsertCourseQuiz[] {
   if (!chapter.quizzes || !Array.isArray(chapter.quizzes)) {
     console.warn(`Chapter "${chapter.title}" has no quizzes or invalid quizzes format`)
     throw createError({
@@ -17,7 +17,7 @@ export function collectQuizInserts({
     })
   }
 
-  return chapter.quizzes.reduce<CourseQuizInsert[]>((acc, quiz) => {
+  return chapter.quizzes.reduce<InsertCourseQuiz[]>((acc, quiz) => {
     if (!quiz.question || !quiz.options || !quiz.answer || !quiz.explanation) {
       console.warn(`Invalid quiz data in chapter "${chapter.title}"`, quiz)
       return acc

@@ -1,15 +1,14 @@
 import {
   courseAvailabilityTable,
   cheatsheetAvailabilityTable,
-  InsertCheatsheetAvailability,
-  InsertCourseAvailability,
+  type InsertCheatsheetAvailability,
+  type InsertCourseAvailability,
 } from "~~/server/db/schema"
 import { GenerationBodySchema } from "~~/shared/validations/course-creation"
 
 import type { QueueMessage } from "../types/queue"
-
-import { GeneratedCourse } from "../utils/ai"
-import { GeneratedSubChapter } from "../utils/ai/types"
+import type { GeneratedCourse } from "../utils/ai"
+import type { GeneratedSubChapter } from "../utils/ai/types"
 
 export default eventHandler(async (event) => {
   const { topic, type, visibility } = await readValidatedBody(event, GenerationBodySchema.parse)

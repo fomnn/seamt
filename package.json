@@ -16,7 +16,7 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "nuxt typecheck",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx .dev-scripts/migrate-db.ts",
     "db:migrate:remote": "pnpm run db:migrate --remote"
@@ -71,6 +71,7 @@
     "tailwindcss": "^4.1.18",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
+    "vue-tsc": "^3.3.11",
     "wrangler": "^4.69.0"
   },
   "config": {

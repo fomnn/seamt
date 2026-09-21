@@ -1,34 +1,11 @@
 <script lang="ts" setup>
-import type { AuthFormField, ButtonProps, FormSubmitEvent } from "@nuxt/ui"
-import type { LocationQueryValue } from "vue-router"
-import type { z } from "zod"
-import { LoginBodySchema } from "~~/shared/validations/auth"
-
-type Schema = z.output<typeof LoginBodySchema>
+import type { ButtonProps } from "@nuxt/ui"
+import type { LocationQueryValue, RouteLocationNormalizedLoaded } from "vue-router"
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const { fetch: fetchUserSession, openInPopup, loggedIn, user } = useUserSession()
-const route = useRoute()
-const toast = useToast()
-const userName = useUserName()
-
-const fields: AuthFormField[] = [
-  {
-    name: "email",
-    type: "email",
-    label: t("pages.auth-login.form.fields.email.label"),
-    placeholder: t("pages.auth-login.form.fields.email.placeholder"),
-    required: true,
-  },
-  {
-    name: "password",
-    label: t("pages.auth-login.form.fields.password.label"),
-    type: "password",
-    placeholder: t("pages.auth-login.form.fields.password.placeholder"),
-    required: true,
-  },
-]
+const { openInPopup, loggedIn } = useUserSession()
+const route = useRoute() as RouteLocationNormalizedLoaded
 
 const providers: ButtonProps[] = [
   {
@@ -40,7 +17,6 @@ const providers: ButtonProps[] = [
   },
 ]
 
-const isLoading = ref(false)
 const redirectQuery = Array.isArray(route.query.redirect)
   ? route.query.redirect[0]
   : (route.query.redirect as LocationQueryValue | undefined)
@@ -54,64 +30,9 @@ async function handleAuthenticatedSession() {
 
   isHandlingAuthRedirect.value = true
 
-  try {
-    const profile = await $fetch("/api/auth/me")
+  await navigateTo(redirectTarget)
 
-    if (!profile?.name) {
-      userName.value = {
-        userId: user.value?.id ?? null,
-        name: null,
-      }
-
-      const query = redirectQuery
-        ? {
-            redirect: redirectQuery,
-          }
-        : undefined
-
-      await navigateTo({
-        path: localePath("auth-complete-profile"),
-        query,
-      })
-      return
-    }
-
-    userName.value = {
-      userId: user.value?.id ?? null,
-      name: profile.name,
-    }
-
-    await navigateTo(redirectTarget)
-  } catch (error) {
-    console.error("Failed to resolve authenticated redirect:", error)
-  } finally {
-    isHandlingAuthRedirect.value = false
-  }
-}
-
-async function onSubmit({ data }: FormSubmitEvent<Schema>) {
-  isLoading.value = true
-
-  try {
-    await $fetch("/api/auth/login", {
-      method: "POST",
-      body: data,
-    })
-    await fetchUserSession()
-    toast.add({
-      title: t("pages.auth-login.toast.success"),
-      color: "success",
-    })
-    await handleAuthenticatedSession()
-  } catch (error) {
-    console.error(error)
-    toast.add({
-      title: t("pages.auth-login.toast.failure"),
-      color: "warning",
-    })
-  } finally {
-    isLoading.value = false
-  }
+  isHandlingAuthRedirect.value = false
 }
 
 watch(loggedIn, async (newLoggedIn) => {
@@ -142,16 +63,11 @@ useSeoMeta({
         variant="subtle"
       />
       <UPageCard class="w-full max-w-md">
-        <!-- @vue-ignore providers type error -->
         <UAuthForm
           :description="$t('pages.auth-login.form.description')"
-          :fields
           :providers
           icon="i-lucide-user"
-          :loading="isLoading"
-          :schema="LoginBodySchema"
           :title="$t('pages.auth-login.form.title')"
-          @submit="onSubmit"
         />
       </UPageCard>
     </main>

@@ -1,4 +1,4 @@
-import type { CourseInsert } from "~~/server/db/schema"
+import type { InsertCourse } from "~~/server/db/schema"
 
 export function buildCourseInsert({
   courseId,
@@ -8,7 +8,7 @@ export function buildCourseInsert({
   courseId: string
   userId: string
   course: { topic: string; description: string }
-}): CourseInsert {
+}): InsertCourse {
   return {
     id: courseId,
     topic: `${course.topic[0]?.toUpperCase() + course.topic.slice(1)}`,

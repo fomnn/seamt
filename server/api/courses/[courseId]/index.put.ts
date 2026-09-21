@@ -1,4 +1,4 @@
-import { coursesTable, InsertCourse } from "#server/db/schema"
+import { coursesTable, type InsertCourse } from "#server/db/schema"
 import { UpdateCourseSchema } from "#shared/validations/course"
 import { eq } from "drizzle-orm"
 import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
     .where(eq(coursesTable.id, courseId))
     .returning()
 
-  await invalidateCachedHandler(CACHED_FUNCTION_NAMES.COURSE, courseId)
+  await invalidateCachedFunction(CACHED_FUNCTION_NAMES.COURSE, courseId)
 
   return updatedCourse
 })

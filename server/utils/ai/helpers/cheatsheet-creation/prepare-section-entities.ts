@@ -1,4 +1,4 @@
-import type { CheatsheetSectionEntryInsert, CheatsheetSectionInsert } from "~~/server/db/schema"
+import type { InsertCheatsheetSectionEntry, InsertCheatsheetSection } from "~~/server/db/schema"
 
 import { collectSectionEntriesInserts } from "./collect-section-entries-inserts"
 
@@ -18,8 +18,8 @@ function buildSectionEntity({
   }
   cheatsheetId: string
 }): {
-  section: CheatsheetSectionInsert
-  sectionEntries: CheatsheetSectionEntryInsert[]
+  section: InsertCheatsheetSection
+  sectionEntries: InsertCheatsheetSectionEntry[]
 } {
   // Validate section data
   if (!section.title || !section.description) {
@@ -29,7 +29,7 @@ function buildSectionEntity({
 
   const sectionId = crypto.randomUUID()
 
-  const sectionInsert: CheatsheetSectionInsert = {
+  const sectionInsert: InsertCheatsheetSection = {
     id: sectionId,
     cheatsheetId,
     order: section.order,
@@ -64,11 +64,11 @@ export function prepareSectionEntities({
   }>
   cheatsheetId: string
 }): {
-  sections: CheatsheetSectionInsert[]
-  sectionEntries: CheatsheetSectionEntryInsert[]
+  sections: InsertCheatsheetSection[]
+  sectionEntries: InsertCheatsheetSectionEntry[]
 } {
-  const sectionInserts: CheatsheetSectionInsert[] = []
-  const sectionEntriesInserts: CheatsheetSectionEntryInsert[] = []
+  const sectionInserts: InsertCheatsheetSection[] = []
+  const sectionEntriesInserts: InsertCheatsheetSectionEntry[] = []
 
   for (const section of sections) {
     const { section: sectionInsert, sectionEntries } = buildSectionEntity({

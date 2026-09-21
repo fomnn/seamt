@@ -1,17 +1,16 @@
-import { usersTable } from "~~/server/db/schema"
+import { profilesTable, usersTable } from "~~/server/db/schema"
 
 export default defineOAuthGoogleEventHandler({
-  // oxlint-disable-next-line no-unused-vars
-  async onSuccess(event, { user, tokens }) {
+  async onSuccess(event, { user }) {
     const db = useDatabase(event)
 
-    let user2 = await db.query.usersTable.findFirst({
+    let dbUser = await db.query.usersTable.findFirst({
       where: {
         email: user.email,
       },
     })
 
-    user2 ??= await db
+    dbUser ??= await db
       .insert(usersTable)
       .values({
         email: user.email,
@@ -20,7 +19,7 @@ export default defineOAuthGoogleEventHandler({
       .returning()
       .then(([u]) => u)
 
-    if (!user2) {
+    if (!dbUser) {
       throw createError({
         statusCode: 500,
         statusMessage: "Something went wrong",
@@ -28,10 +27,21 @@ export default defineOAuthGoogleEventHandler({
       })
     }
 
+    await db
+      .insert(profilesTable)
+      .values({
+        name: user.name,
+        avatarUrl: user.picture,
+        userId: dbUser.id,
+      })
+      .onConflictDoNothing({
+        target: profilesTable.userId,
+      })
+
     await setUserSession(event, {
       user: {
-        id: user2.id,
-        email: user2.email,
+        id: dbUser.id,
+        email: dbUser.email,
       },
     })
 

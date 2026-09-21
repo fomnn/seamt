@@ -4,11 +4,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const localePath = useLocalePath()
   const routeName = to.name?.toString() ?? ""
 
-  if (
-    loggedIn.value &&
-    routeName.startsWith("auth-") &&
-    !routeName.startsWith("auth-complete-profile")
-  ) {
+  if (loggedIn.value && routeName.startsWith("auth-")) {
     return navigateTo(localePath("index"))
   }
 })

@@ -81,12 +81,6 @@ useSeoMeta({
           color: 'primary',
           to: `${localePath('auth-login')}?redirect=${localePath('generate')}`,
         },
-        {
-          label: $t('pages.generate.alert.buttons.signup'),
-          variant: 'soft',
-          color: 'secondary',
-          to: `${localePath('auth-signup')}?redirect=${localePath('generate')}`,
-        },
       ]"
       color="warning"
       :description="$t('pages.generate.alert.description')"

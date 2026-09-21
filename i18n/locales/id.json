@@ -4,7 +4,6 @@
     "learn_more": "Pelajari Selengkapnya",
     "login": "Masuk",
     "logout": "Keluar",
-    "signup": "Daftar",
     "generating": "Memproses"
   },
   "nav": {
@@ -17,7 +16,8 @@
   "sidebar": {
     "course_progress": "Progress Kursus",
     "chapter_navigation": "Navigasi Bab",
-    "chapter": "Bab"
+    "chapter": "Bab",
+    "chapters_done": "bab selesai"
   },
   "pages": {
     "resources-mine": {
@@ -46,7 +46,7 @@
         "description": "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun."
       },
       "cta": {
-        "signup": "Butuh Akun? Daftar gratis",
+        "signup": "Masuk dengan Google",
         "create_new": "Buat Materi Baru"
       },
       "empty": {
@@ -217,8 +217,7 @@
         "title": "Anda belum login!",
         "description": "Anda harus login terlebih dahulu untuk membuat kursus sendiri",
         "buttons": {
-          "login": "Login",
-          "signup": "Daftar"
+          "login": "Login"
         }
       },
       "info": "Proses pembuatan biasanya memakan waktu 2-3 menit.",
@@ -244,6 +243,10 @@
       },
       "header": {
         "headline": "Course Overview"
+      },
+      "progress": {
+        "label": "Progres kursus",
+        "done": "Selesai"
       }
     },
     "course-chapter": {
@@ -260,65 +263,24 @@
         "all_chapters_short": "Semua bab",
         "next": "Bab berikutnya",
         "next_short": "Selanjutnya"
+      },
+      "progress": {
+        "mark_done": "Tandai selesai",
+        "marked_done": "Selesai"
       }
     },
     "auth-login": {
       "meta": {
         "title": "Login | Seamt",
-        "description": "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres."
+        "description": "Masuk dengan Google untuk mengelola materi, belajar, dan memantau progres."
       },
       "form": {
         "title": "Login",
-        "description": "Masuk ke akun kamu untuk melanjutkan mengelola materi, belajar bersama tim, dan memantau progres.",
-        "fields": {
-          "email": {
-            "label": "Email",
-            "placeholder": "Masukkan email kamu"
-          },
-          "password": {
-            "label": "Password",
-            "placeholder": "Masukkan password kamu"
-          }
-        }
+        "description": "Masuk dengan akun Google kamu untuk melanjutkan."
       },
       "alert": {
         "title": "Kamu harus login terlebih dahulu jika ingin mengakses halaman tersebut",
         "description": "kamu akan menuju ke halaman {page}"
-      },
-      "toast": {
-        "success": "Berhasil Login",
-        "failure": "Gagal Login"
-      }
-    },
-    "auth-signup": {
-      "meta": {
-        "title": "Signup | Seamt",
-        "description": "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI."
-      },
-      "form": {
-        "title": "Daftar",
-        "description": "Buat akun gratis untuk membangun materi personal, undang kolaborator, dan akses latihan adaptif yang dirancang oleh AI.",
-        "fields": {
-          "name": {
-            "label": "Nama",
-            "placeholder": "Masukkan nama kamu"
-          },
-          "email": {
-            "label": "Email",
-            "placeholder": "Masukkan email kamu"
-          },
-          "password": {
-            "label": "Password",
-            "placeholder": "Masukkan password kamu"
-          },
-          "terms": {
-            "label": "Saya menyetujui syarat dan ketentuan"
-          }
-        }
-      },
-      "toast": {
-        "success": "Berhasil mendaftar",
-        "failure": "Gagal mendaftar"
       }
     },
     "about": {
@@ -334,18 +296,6 @@
       },
       "header": {
         "headline": "Cheatsheet"
-      }
-    },
-    "auth-complete-profile": {
-      "form": {
-        "fields": {
-          "name": {
-            "placeholder": "Masukkan nama Anda",
-            "label": "Nama"
-          }
-        },
-        "description": "Lengkapi profil Anda",
-        "title": "Penyelesaian Profil"
       }
     }
   }

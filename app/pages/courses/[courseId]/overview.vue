@@ -2,8 +2,10 @@
 import type { StepperItem } from "@nuxt/ui"
 import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 
+const { t } = useI18n()
 const route = useTypedLocaleRoute("courses-courseId-overview")
 const localePath = useLocalePath()
+const { loggedIn } = useUserSession()
 
 const { data: course, error: courseError } = await useFetch(
   `/api/courses/${route.params.courseId as NotAnEmptyString}`,
@@ -16,26 +18,36 @@ if (courseError.value) {
   throw createError(courseError.value)
 }
 
+const { data: progress } = await useFetch(() => `/api/courses/${route.params.courseId}/progress`)
+
+const progressByChapterId = computed(() => {
+  const map = new Map<string, boolean>()
+
+  for (const row of progress.value?.chapters ?? []) {
+    map.set(row.chapterId, row.completed)
+  }
+
+  return map
+})
+
+const orderedChapters = computed(() => chapters.value?.sort((a, b) => a.order - b.order) ?? [])
+
 const items = computed(
   () =>
-    chapters.value
-      ?.sort((a, b) => a.order - b.order)
-      .map(
-        (chapter) =>
-          ({
-            title: chapter.title,
-            description: chapter.description,
-            // icon: "solar:book-2-line-duotone",
-            ui: {
-              description: "line-clamp-1 text-sm",
-            },
-            // to: `/courses/${route.params.courseId}/chapters/${chapter.id}`,
-            to: getDynamicLocalePath("courses-courseId-chapters-chapterId", {
-              courseId: route.params.courseId,
-              chapterId: chapter.id,
-            }),
-          }) satisfies StepperItem,
-      ) ?? [],
+    orderedChapters.value.map(
+      (chapter) =>
+        ({
+          title: chapter.title,
+          description: chapter.description,
+          ui: {
+            description: "line-clamp-1 text-sm",
+          },
+          to: getDynamicLocalePath("courses-courseId-chapters-chapterId", {
+            courseId: route.params.courseId,
+            chapterId: chapter.id,
+          }),
+        }) satisfies StepperItem,
+    ) ?? [],
 )
 
 const courseTitle = course.value?.topic
@@ -56,10 +68,38 @@ useSeoMeta({
 <template>
   <UContainer class="space-y-8">
     <UPageHeader :description="courseDescription" headline="Course Overview" :title="courseTitle" />
+
+    <div v-if="loggedIn && progress" class="space-y-2">
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-toned">{{ $t("pages.course-overview.progress.label") }}</span>
+        <span class="font-semibold">
+          {{ progress.completedCount }} / {{ progress.totalChapters }}
+        </span>
+      </div>
+      <UProgress :model-value="progress.percent" size="sm" />
+    </div>
+
     <UPageGrid>
-      <UPageCard v-for="(card, index) in items" :key="index" v-bind="card" spotlight />
+      <UPageCard
+        v-for="(card, index) in items"
+        :key="index"
+        v-bind="card"
+        spotlight
+        :ui="{
+          root: progressByChapterId.get(orderedChapters[index]?.id ?? '')
+            ? 'border-emerald-500/30'
+            : '',
+        }"
+      >
+        <template #footer>
+          <span
+            v-if="loggedIn && progressByChapterId.get(orderedChapters[index]?.id ?? '')"
+            class="text-xs text-success"
+          >
+            ✓ {{ $t("pages.course-overview.progress.done") }}
+          </span>
+        </template>
+      </UPageCard>
     </UPageGrid>
   </UContainer>
 </template>
-
-<style scoped></style>

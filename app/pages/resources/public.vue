@@ -59,7 +59,7 @@ useSeoMeta({
     </template>
 
     <section class="flex flex-col items-center gap-4 text-center">
-      <UButton v-if="!loggedIn" :to="$localePath('auth-signup')" variant="outline">
+      <UButton v-if="!loggedIn" :to="$localePath('auth-login')" variant="outline">
         {{ $t("pages.resources-public.cta.signup") }}
         <span aria-hidden="true">→</span>
       </UButton>

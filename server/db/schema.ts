@@ -91,6 +91,46 @@ export const courseQuizzesTable = sqliteTable("course_quizzes_table", {
   ...timestamps,
 })
 
+export const quizAttemptsTable = sqliteTable("quiz_attempts_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+  courseId: text("course_id")
+    .notNull()
+    .references(() => coursesTable.id, { onDelete: "cascade" }),
+  chapterId: text("chapter_id")
+    .notNull()
+    .references(() => courseChaptersTable.id, { onDelete: "cascade" }),
+  score: integer("score").notNull(),
+  total: integer("total").notNull(),
+  answers: text("answers", { mode: "json" })
+    .$type<{ quizId: string; answer: string }[]>()
+    .notNull(),
+  ...timestamps,
+})
+
+export const chapterProgressTable = sqliteTable("chapter_progress_table", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+  courseId: text("course_id")
+    .notNull()
+    .references(() => coursesTable.id, { onDelete: "cascade" }),
+  chapterId: text("chapter_id")
+    .notNull()
+    .references(() => courseChaptersTable.id, { onDelete: "cascade" }),
+  completedAt: integer("completed_at", { mode: "timestamp" }),
+  lastVisitedAt: integer("last_visited_at", { mode: "timestamp" })
+    .$defaultFn(() => new Date())
+    .$onUpdateFn(() => new Date()),
+})
+
 export const courseAvailabilityTable = sqliteTable("course_availability_table", {
   id: text("id")
     .primaryKey()
@@ -166,6 +206,8 @@ export const relations = defineRelations(
     courseChaptersTable,
     courseSubChaptersTable,
     courseQuizzesTable,
+    quizAttemptsTable,
+    chapterProgressTable,
     courseAvailabilityTable,
     cheatsheetsTable,
     cheatsheetSectionsTable,
@@ -186,6 +228,14 @@ export const relations = defineRelations(
       profile: r.one.profilesTable({
         from: r.usersTable.id,
         to: r.profilesTable.userId,
+      }),
+      quizAttempts: r.many.quizAttemptsTable({
+        from: r.usersTable.id,
+        to: r.quizAttemptsTable.userId,
+      }),
+      chapterProgress: r.many.chapterProgressTable({
+        from: r.usersTable.id,
+        to: r.chapterProgressTable.userId,
       }),
     },
     profilesTable: {
@@ -213,10 +263,42 @@ export const relations = defineRelations(
         from: r.courseChaptersTable.id,
         to: r.courseSubChaptersTable.chapterId,
       }),
+      quizzes: r.many.courseQuizzesTable({
+        from: r.courseChaptersTable.id,
+        to: r.courseQuizzesTable.chapterId,
+      }),
     },
     courseSubChaptersTable: {
       chapter: r.one.courseChaptersTable({
         from: r.courseSubChaptersTable.chapterId,
+        to: r.courseChaptersTable.id,
+      }),
+    },
+    quizAttemptsTable: {
+      user: r.one.usersTable({
+        from: r.quizAttemptsTable.userId,
+        to: r.usersTable.id,
+      }),
+      course: r.one.coursesTable({
+        from: r.quizAttemptsTable.courseId,
+        to: r.coursesTable.id,
+      }),
+      chapter: r.one.courseChaptersTable({
+        from: r.quizAttemptsTable.chapterId,
+        to: r.courseChaptersTable.id,
+      }),
+    },
+    chapterProgressTable: {
+      user: r.one.usersTable({
+        from: r.chapterProgressTable.userId,
+        to: r.usersTable.id,
+      }),
+      course: r.one.coursesTable({
+        from: r.chapterProgressTable.courseId,
+        to: r.coursesTable.id,
+      }),
+      chapter: r.one.courseChaptersTable({
+        from: r.chapterProgressTable.chapterId,
         to: r.courseChaptersTable.id,
       }),
     },
@@ -267,6 +349,10 @@ export type InsertCourseSubChapter = typeof courseSubChaptersTable.$inferInsert
 export type SelectCourseSubChapter = typeof courseSubChaptersTable.$inferSelect
 export type InsertCourseQuiz = typeof courseQuizzesTable.$inferInsert
 export type SelectCourseQuiz = typeof courseQuizzesTable.$inferSelect
+export type InsertQuizAttempt = typeof quizAttemptsTable.$inferInsert
+export type SelectQuizAttempt = typeof quizAttemptsTable.$inferSelect
+export type InsertChapterProgress = typeof chapterProgressTable.$inferInsert
+export type SelectChapterProgress = typeof chapterProgressTable.$inferSelect
 export type InsertCourseAvailability = typeof courseAvailabilityTable.$inferInsert
 export type SelectCourseAvailability = typeof courseAvailabilityTable.$inferSelect
 export type InsertCheatsheet = typeof cheatsheetsTable.$inferInsert

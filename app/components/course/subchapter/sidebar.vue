@@ -3,6 +3,7 @@ import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 
 const { t } = useI18n()
 const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
+const { loggedIn } = useUserSession()
 
 const { data: course } = await useFetch(`/api/courses/${route.params.courseId as NotAnEmptyString}`)
 const { data: chapter } = await useFetch(
@@ -10,11 +11,26 @@ const { data: chapter } = await useFetch(
 )
 const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters`)
 
+const { data: progress } = await useFetch(() => `/api/courses/${route.params.courseId}/progress`)
+
 const orderedChapters = computed(() => {
   return chapters.value?.sort((a, b) => a.order - b.order)
 })
 
 const currentChapterOrder = computed(() => chapter.value?.order)
+
+const progressByChapterId = computed(() => {
+  const map = new Map<string, { completed: boolean }>()
+
+  for (const row of progress.value?.chapters ?? []) {
+    map.set(row.chapterId, { completed: row.completed })
+  }
+
+  return map
+})
+
+const completedCount = computed(() => progress.value?.completedCount ?? 0)
+const totalChapters = computed(() => progress.value?.totalChapters ?? chapters.value?.length ?? 0)
 </script>
 
 <template>
@@ -27,6 +43,9 @@ const currentChapterOrder = computed(() => chapter.value?.order)
         <h2 class="mt-3 text-lg font-semibold">
           {{ course?.topic }}
         </h2>
+        <p v-if="loggedIn" class="mt-2 text-xs text-toned">
+          {{ completedCount }} / {{ totalChapters }} {{ $t("sidebar.chapters_done") }}
+        </p>
       </div>
 
       <nav class="pl-4 pr-4">
@@ -35,7 +54,6 @@ const currentChapterOrder = computed(() => chapter.value?.order)
         </p>
         <ul class="flex flex-col gap-2">
           <li v-for="(chapterData, index) in orderedChapters" :key="chapterData.id">
-            <!-- @vue-expect-error -->
             <NuxtLinkLocale
               class="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold rounded-md hover:border-slate-600 border border-muted"
               :class="{
@@ -52,9 +70,11 @@ const currentChapterOrder = computed(() => chapter.value?.order)
                   >{{ chapterData.title }}</span
                 >
               </span>
-              <!-- <span v-if="chapter.status === 'completed'">✔️</span>
-									<span v-else-if="chapter.status === 'in-progress'">🟡</span>
-									<span v-else>○</span> -->
+              <Icon
+                v-if="loggedIn && progressByChapterId.get(chapterData.id)?.completed"
+                name="i-lucide-check-circle-2"
+                class="h-4 w-4 text-success"
+              />
             </NuxtLinkLocale>
           </li>
         </ul>

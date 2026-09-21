@@ -1,7 +1,7 @@
 import type {
-  CourseChapterInsert,
-  CourseQuizInsert,
-  CourseSubChapterInsert,
+  InsertCourseChapter,
+  InsertCourseQuiz,
+  InsertCourseSubChapter,
 } from "~~/server/db/schema"
 
 import type { GeneratedChapter } from "../../course-creation"
@@ -14,7 +14,7 @@ function collectSubChapterInserts({
 }: {
   chapter: GeneratedChapter
   chapterId: string
-}): CourseSubChapterInsert[] {
+}): InsertCourseSubChapter[] {
   if (!chapter.subChapters || !Array.isArray(chapter.subChapters)) {
     console.warn(`Chapter "${chapter.title}" has no subChapters or invalid subChapters format`)
     throw createError({
@@ -23,7 +23,7 @@ function collectSubChapterInserts({
     })
   }
 
-  return chapter.subChapters.reduce<CourseSubChapterInsert[]>((acc, subChapter) => {
+  return chapter.subChapters.reduce<InsertCourseSubChapter[]>((acc, subChapter) => {
     if (!subChapter.title || !subChapter.content) {
       console.warn(`Invalid subChapter data in chapter "${chapter.title}"`, subChapter)
       return acc
@@ -46,9 +46,9 @@ function buildChapterEntities({
   chapter: GeneratedChapter
   courseId: string
 }): {
-  chapter: CourseChapterInsert
-  subChapters: CourseSubChapterInsert[]
-  quizzes: CourseQuizInsert[]
+  chapter: InsertCourseChapter
+  subChapters: InsertCourseSubChapter[]
+  quizzes: InsertCourseQuiz[]
 } {
   if (!chapter.title || !chapter.description) {
     console.error("Invalid chapter data", chapter)
@@ -77,13 +77,13 @@ export function prepareChapterEntities({
   chapters: Awaited<ReturnType<typeof generateCourse>>["chapters"]
   courseId: string
 }): {
-  chapters: Array<CourseChapterInsert>
-  subChapters: Array<CourseSubChapterInsert>
-  quizzes: Array<CourseQuizInsert>
+  chapters: Array<InsertCourseChapter>
+  subChapters: Array<InsertCourseSubChapter>
+  quizzes: Array<InsertCourseQuiz>
 } {
-  const chapterInserts: Array<CourseChapterInsert> = []
-  const subChapterInserts: Array<CourseSubChapterInsert> = []
-  const quizInserts: Array<CourseQuizInsert> = []
+  const chapterInserts: Array<InsertCourseChapter> = []
+  const subChapterInserts: Array<InsertCourseSubChapter> = []
+  const quizInserts: Array<InsertCourseQuiz> = []
 
   for (const chapter of chapters) {
     const chapterPayload = buildChapterEntities({ chapter, courseId })

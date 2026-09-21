@@ -4,7 +4,6 @@
     "learn_more": "Learn More",
     "login": "Login",
     "logout": "Logout",
-    "signup": "Sign Up",
     "generating": "Generating"
   },
   "nav": {
@@ -17,7 +16,8 @@
   "sidebar": {
     "course_progress": "Course Progress",
     "chapter_navigation": "Chapter Navigation",
-    "chapter": "Chapter"
+    "chapter": "Chapter",
+    "chapters_done": "chapters completed"
   },
   "pages": {
     "resources-mine": {
@@ -46,7 +46,7 @@
         "description": "Learn new topics, strengthen your skill foundations, and share learning experiences with the global community — no account needed."
       },
       "cta": {
-        "signup": "Need an Account? Sign up free",
+        "signup": "Sign in with Google",
         "create_new": "Create New Material"
       },
       "empty": {
@@ -217,8 +217,7 @@
         "title": "You're not logged in yet!",
         "description": "You have to logged in first to generate you own course",
         "buttons": {
-          "login": "Login",
-          "signup": "Signup"
+          "login": "Login"
         }
       },
       "info": "Generation usually takes 2-3 minutes.",
@@ -244,6 +243,10 @@
       },
       "header": {
         "headline": "Course Overview"
+      },
+      "progress": {
+        "label": "Course progress",
+        "done": "Completed"
       }
     },
     "course-chapter": {
@@ -260,65 +263,24 @@
         "all_chapters_short": "All Chapters",
         "next": "Next Chapter",
         "next_short": "Next"
+      },
+      "progress": {
+        "mark_done": "Mark as done",
+        "marked_done": "Done"
       }
     },
     "auth-login": {
       "meta": {
         "title": "Login | Seamt",
-        "description": "Sign in to your account to continue managing materials, learn with your team, and track your progress."
+        "description": "Sign in with Google to manage materials, learn, and track your progress."
       },
       "form": {
         "title": "Login",
-        "description": "Sign in to your account to continue managing materials, learn with your team, and track your progress.",
-        "fields": {
-          "email": {
-            "label": "Email",
-            "placeholder": "Enter your email"
-          },
-          "password": {
-            "label": "Password",
-            "placeholder": "Enter your password"
-          }
-        }
+        "description": "Sign in with your Google account to continue."
       },
       "alert": {
         "title": "You have to login first if you want to access the page",
         "description": "you'll go to page {page}"
-      },
-      "toast": {
-        "success": "Successfully logged in",
-        "failure": "Failed to login"
-      }
-    },
-    "auth-signup": {
-      "meta": {
-        "title": "Signup | Seamt",
-        "description": "Create a free account to build personalized materials, invite collaborators, and access AI-designed adaptive exercises."
-      },
-      "form": {
-        "title": "Sign Up",
-        "description": "Create a free account to build personalized materials, invite collaborators, and access AI-designed adaptive exercises.",
-        "fields": {
-          "name": {
-            "label": "Name",
-            "placeholder": "Enter your name"
-          },
-          "email": {
-            "label": "Email",
-            "placeholder": "Enter your email"
-          },
-          "password": {
-            "label": "Password",
-            "placeholder": "Enter your password"
-          },
-          "terms": {
-            "label": "I agree to the terms and conditions"
-          }
-        }
-      },
-      "toast": {
-        "success": "Successfully registered",
-        "failure": "Failed to register"
       }
     },
     "about": {
@@ -334,18 +296,6 @@
       },
       "header": {
         "headline": "Cheatsheet"
-      }
-    },
-    "auth-complete-profile": {
-      "form": {
-        "description": "Complete your profile",
-        "title": "Profile Completion",
-        "fields": {
-          "name": {
-            "label": "Name",
-            "placeholder": "Enter your name"
-          }
-        }
       }
     }
   }
