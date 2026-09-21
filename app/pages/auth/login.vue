@@ -5,7 +5,7 @@ import type { LocationQueryValue, RouteLocationNormalizedLoaded } from "vue-rout
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { openInPopup, loggedIn } = useUserSession()
-const route = useRoute() as RouteLocationNormalizedLoaded
+const route = useRoute("about___en")
 
 const providers: ButtonProps[] = [
   {

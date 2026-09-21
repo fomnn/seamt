@@ -3,7 +3,7 @@ const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
 const { loggedIn } = useUserSession()
 
 const { data: quizzes } = await useFetch(
-  `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quizzes`,
+  () => `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quizzes`,
 )
 
 const { data: latestAttempt } = await useFetch(
@@ -17,6 +17,15 @@ const isSaving = ref(false)
 
 const userAnswers = ref<Map<string, string>>(
   new Map<string, string>(quizzes.value?.map((quiz) => [quiz.id, ""]) || []),
+)
+
+watch(
+  () => route.params.chapterId,
+  () => {
+    userAnswers.value = new Map<string, string>()
+    showQuiz.value = false
+    showResult.value = false
+  },
 )
 
 const quizCompleted = computed(

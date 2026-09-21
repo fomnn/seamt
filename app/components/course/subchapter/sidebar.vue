@@ -13,11 +13,11 @@ const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}
 
 const { data: progress } = await useFetch(() => `/api/courses/${route.params.courseId}/progress`)
 
-const orderedChapters = computed(() => {
-  return chapters.value?.sort((a, b) => a.order - b.order)
-})
+const orderedChapters = computed(() =>
+  [...(chapters.value ?? [])].sort((a, b) => a.order - b.order),
+)
 
-const currentChapterOrder = computed(() => chapter.value?.order)
+const activeChapterId = computed(() => chapter.value?.id)
 
 const progressByChapterId = computed(() => {
   const map = new Map<string, { completed: boolean }>()
@@ -53,12 +53,12 @@ const totalChapters = computed(() => progress.value?.totalChapters ?? chapters.v
           {{ $t("sidebar.chapter_navigation") }}
         </p>
         <ul class="flex flex-col gap-2">
-          <li v-for="(chapterData, index) in orderedChapters" :key="chapterData.id">
+          <li v-for="chapterData in orderedChapters" :key="chapterData.id">
             <NuxtLinkLocale
               class="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold rounded-md hover:border-slate-600 border border-muted"
               :class="{
                 'border-accented bg-linear-to-br from-transparent from-45% via-s-pink/30 via-70% to-s-purple/55 to-80% text-toned':
-                  index + 1 === currentChapterOrder,
+                  chapterData.id === activeChapterId,
               }"
               :to="`/courses/${route.params.courseId}/chapters/${chapterData.id}`"
             >
@@ -66,7 +66,7 @@ const totalChapters = computed(() => progress.value?.totalChapters ?? chapters.v
                 <span>{{ $t("sidebar.chapter") }} {{ chapterData.order }}</span>
                 <span
                   class="text-[10px] font-normal"
-                  :class="{ 'text-highlighted': index === currentChapterOrder }"
+                  :class="{ 'text-highlighted': chapterData.id === activeChapterId }"
                   >{{ chapterData.title }}</span
                 >
               </span>

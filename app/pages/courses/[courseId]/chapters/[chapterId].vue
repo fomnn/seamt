@@ -4,11 +4,11 @@ const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
 const { loggedIn } = useUserSession()
 
 const { data: chapter, error: chapterError } = await useFetch(
-  `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`,
+  () => `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}`,
 )
 const { data: chapters } = await useFetch(`/api/courses/${route.params.courseId}/chapters`)
 const { data: subChapters } = await useFetch(
-  `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/subchapters`,
+  () => `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/subchapters`,
 )
 
 if (chapterError.value) {
