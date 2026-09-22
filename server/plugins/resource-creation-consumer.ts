@@ -8,34 +8,7 @@ export default defineNitroPlugin((nitroApp) => {
     const db = useDatabase(d1)
 
     for (const message of batch.messages) {
-      const messageBody = message.body as unknown as QueueMessage | Error
-
-      if (messageBody instanceof Error) {
-        console.error(messageBody)
-        break
-      }
-
-      if (messageBody.type === "generate_course") {
-        const { courseId, topic, userId, visibility } = messageBody
-
-        await processCourseCreation({
-          topic,
-          courseId,
-          userId,
-          visibility,
-          db,
-        })
-      } else if (messageBody.type === "generate_cheatsheet") {
-        const { cheatsheetId, topic, userId, visibility } = messageBody
-
-        await processCheatsheetCreation({
-          topic,
-          cheatsheetId,
-          userId,
-          visibility,
-          db,
-        })
-      }
+      await processQueueMessage(message.body as unknown as QueueMessage, { db })
     }
   })
 })

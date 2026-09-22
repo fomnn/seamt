@@ -30,7 +30,7 @@ Nuxt 4 app (Nuxt's `app/`, `server/`, `shared/` layout) deployed as a Cloudflare
 ## Async generation flow
 
 - `POST /api/generate` writes an availability row and enqueues `generate_course` / `generate_cheatsheet` onto `RESOURCE_CREATION_QUEUE`. The consumer is `server/plugins/resource-creation-consumer.ts` (Nitro `cloudflare:queue` hook) → helpers in `server/utils/ai/`. Generation does **not** run inside the request in prod.
-- In dev (`import.meta.dev`) generation is simulated with dummy data ~10s after the request — no queue needed, so `pnpm dev` works without bindings for that path.
+- In dev (`import.meta.dev`) `POST /api/generate` runs the consumer logic inline via `event.waitUntil` (the Nuxt dev server has no queue consumer). With `NUXT_SIMULATE_GENERATION=1` it instead inserts dummy data ~10s after the request. Real queue consumption only happens in the deployed Worker or `pnpm preview` (`wrangler dev`).
 - Reads are cached via `cachedFunction` (KV `cache` storage, names in `server/constants/cache.ts`). Any write/mutation must call `invalidateCachedFunction(...)` with the matching cache name or stale data persists.
 
 ## Conventions

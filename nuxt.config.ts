@@ -22,6 +22,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     deepseekApiKey: "",
+    simulateGeneration: "0",
     session: {
       password: "",
       cookie: {

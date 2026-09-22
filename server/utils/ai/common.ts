@@ -5,16 +5,13 @@ import { AISDKError, generateText, Output } from "ai"
 import { DrizzleError, DrizzleQueryError } from "drizzle-orm"
 import { z } from "zod"
 
-export type GenerateAiResult<T extends z.ZodObject | z.ZodArray = z.ZodObject | z.ZodArray> = [
-  z.infer<T>,
-  ModelMessage[],
-]
+export type GenerateAiResult<T extends z.ZodTypeAny = z.ZodTypeAny> = [z.infer<T>, ModelMessage[]]
 
 const runtimeConfig = useRuntimeConfig()
 
 const deepseek = createDeepSeek({ apiKey: runtimeConfig.deepseekApiKey })
 
-export async function generateAI<T extends z.ZodObject | z.ZodArray>({
+export async function generateAI<T extends z.ZodTypeAny = z.ZodTypeAny>({
   objectSchema,
   userMessage,
   systemMessage,
@@ -39,28 +36,75 @@ export async function generateAI<T extends z.ZodObject | z.ZodArray>({
     },
   ]
 
-  const outputSchema =
-    objectSchema instanceof z.ZodObject
-      ? Output.object({ schema: objectSchema })
-      : objectSchema instanceof z.ZodArray
-        ? Output.array({ element: objectSchema.unwrap() })
-        : undefined
-
-  const { output } = await generateText({
+  const modelOptions = {
     model: deepseek("deepseek-chat"),
     temperature: 0.7,
     maxOutputTokens: 8000,
     messages,
-    output: outputSchema,
-  })
+  }
 
-  const validatedOutput = objectSchema.parse(output)
+  let validatedOutput: z.infer<T>
+
+  if (objectSchema instanceof z.ZodArray) {
+    // DeepSeek only enables `json_object` mode and never enforces the JSON schema,
+    // so it returns a bare array (which is what the prompts request). The AI SDK
+    // array output expects `{ elements: [...] }` and rejects the bare array, so
+    // read the raw text and validate it against the schema ourselves.
+    const { text } = await generateText(modelOptions)
+
+    validatedOutput = objectSchema.parse(unwrapArrayOutput(parseJsonResponse(text))) as z.infer<T>
+  } else {
+    const { output } = await generateText({
+      ...modelOptions,
+      output: Output.object({ schema: objectSchema }),
+    })
+
+    validatedOutput = objectSchema.parse(output) as z.infer<T>
+  }
 
   if (label) {
     console.log(`Generated ${label} for ${userMessage}`)
   }
 
-  return [validatedOutput, messages] as [z.infer<typeof objectSchema>, ModelMessage[]]
+  return [validatedOutput, messages] as [z.infer<T>, ModelMessage[]]
+}
+
+function parseJsonResponse(text: string): unknown {
+  const withoutFence = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim()
+
+  try {
+    return JSON.parse(withoutFence)
+  } catch {
+    const start = withoutFence.search(/[[{]/)
+    const end = Math.max(withoutFence.lastIndexOf("]"), withoutFence.lastIndexOf("}"))
+
+    if (start === -1 || end === -1) {
+      throw createError({
+        statusCode: 500,
+        statusMessage: "AI response did not contain valid JSON",
+      })
+    }
+
+    return JSON.parse(withoutFence.slice(start, end + 1))
+  }
+}
+
+function unwrapArrayOutput(value: unknown): unknown {
+  if (
+    value !== null &&
+    value !== undefined &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Array.isArray((value as { elements?: unknown }).elements)
+  ) {
+    return (value as { elements: unknown[] }).elements
+  }
+
+  return value
 }
 
 export function handleGenerationProcessingError(error: unknown) {

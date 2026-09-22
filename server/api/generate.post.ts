@@ -1,3 +1,5 @@
+import type { H3Event } from "h3"
+
 import {
   courseAvailabilityTable,
   cheatsheetAvailabilityTable,
@@ -8,7 +10,7 @@ import { GenerationBodySchema } from "~~/shared/validations/course-creation"
 
 import type { QueueMessage } from "../types/queue"
 import type { GeneratedCourse } from "../utils/ai"
-import type { GeneratedSubChapter } from "../utils/ai/types"
+import type { GeneratedCheatsheet, GeneratedSubChapter } from "../utils/ai/types"
 
 export default eventHandler(async (event) => {
   const { topic, type, visibility } = await readValidatedBody(event, GenerationBodySchema.parse)
@@ -21,11 +23,6 @@ export default eventHandler(async (event) => {
 
   let courseAvailability: InsertCourseAvailability | null = null
   let cheatsheetAvailability: InsertCheatsheetAvailability | null = null
-
-  if (import.meta.dev) {
-    const courseAvailability2 = await simulateResourceCreationForDev(db, topic, user.id, isPublic)
-    return { courseAvailability: courseAvailability2, cheatsheetAvailability }
-  }
 
   if (type === "course") {
     const courseId = crypto.randomUUID()
@@ -50,7 +47,7 @@ export default eventHandler(async (event) => {
 
     courseAvailability = insertedCourseAvailability
 
-    await sendToQueue(queue, {
+    await sendToQueue(event, queue, db, {
       courseId,
       topic,
       type: "generate_course",
@@ -80,7 +77,7 @@ export default eventHandler(async (event) => {
 
     cheatsheetAvailability = insertedCheatsheetAvailability
 
-    await sendToQueue(queue, {
+    await sendToQueue(event, queue, db, {
       cheatsheetId,
       topic,
       type: "generate_cheatsheet",
@@ -94,46 +91,56 @@ export default eventHandler(async (event) => {
   return { courseAvailability, cheatsheetAvailability }
 })
 
-async function sendToQueue(queue: Queue, message: QueueMessage) {
+async function sendToQueue(event: H3Event, queue: Queue, db: Database, message: QueueMessage) {
+  if (import.meta.dev) {
+    // The Nuxt dev server is not a Cloudflare Worker runtime: it has no queue
+    // consumer, so run the consumer logic inline (or simulate it) instead of
+    // enqueueing.
+    const shouldSimulate = Number.parseInt(useRuntimeConfig().simulateGeneration, 10) === 1
+
+    if (shouldSimulate) {
+      simulateResourceCreationForDev(db, message)
+    } else {
+      event.waitUntil(processQueueMessage(message, { db }))
+    }
+
+    return
+  }
+
   await queue.send(message, { contentType: "json" })
 }
 
-async function simulateResourceCreationForDev(
-  db: Database,
-  topic: string,
-  userId: string,
-  isPublic: boolean,
-) {
-  const courseId = crypto.randomUUID()
-  const [insertedCourseAvailability] = await db
-    .insert(courseAvailabilityTable)
-    .values({
-      id: crypto.randomUUID(),
-      courseId,
-      status: "in_progress",
-      topic,
-      userId,
-      isPublic,
-    })
-    .returning()
-
-  console.info(`Simulated resource creation for topic: ${topic}, course ID: ${courseId}`)
-
-  const dummyCourse = createDummyCourse()
+function simulateResourceCreationForDev(db: Database, message: QueueMessage) {
+  console.info(`Simulated resource creation for topic: ${message.topic}`)
 
   setTimeout(async () => {
-    await insertGeneratedCourseDataToDb({
-      courseId,
-      userId,
-      data: dummyCourse,
-      db,
-      visibility: isPublic ? "public" : "private",
-    })
+    switch (message.type) {
+      case "generate_course": {
+        await insertGeneratedCourseDataToDb({
+          courseId: message.courseId,
+          userId: message.userId,
+          data: createDummyCourse(),
+          db,
+          visibility: message.visibility,
+        })
 
-    console.log("Dummy course inserted")
+        console.log("Dummy course inserted")
+        break
+      }
+      case "generate_cheatsheet": {
+        await insertGeneratedCheatsheetDataToDb({
+          cheatsheetId: message.cheatsheetId,
+          userId: message.userId,
+          data: createDummyCheatsheet(),
+          db,
+          visibility: message.visibility,
+        })
+
+        console.log("Dummy cheatsheet inserted")
+        break
+      }
+    }
   }, 10_000)
-
-  return insertedCourseAvailability
 }
 
 function createDummyCourse(): GeneratedCourse {
@@ -167,5 +174,26 @@ function createDummyCourse(): GeneratedCourse {
       description: "Dummy Description",
     },
     chapters,
+  }
+}
+
+function createDummyCheatsheet(): GeneratedCheatsheet {
+  const uuid = crypto.randomUUID()
+
+  return {
+    cheatsheet: {
+      title: `Dummy Cheatsheet ${uuid}`,
+      description: "Dummy Description",
+    },
+    sections: Array.from({ length: 2 }, (_, i) => ({
+      order: i + 1,
+      title: `Dummy section ${i + 1}`,
+      description: `Dummy section description ${i + 1}`,
+      entries: Array.from({ length: 3 }, (__, j) => ({
+        order: j + 1,
+        title: `Dummy entry ${j + 1}`,
+        content: `Dummy content for entry ${j + 1}`,
+      })),
+    })),
   }
 }

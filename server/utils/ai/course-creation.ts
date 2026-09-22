@@ -176,7 +176,7 @@ async function generateChapterContent({
     previousMessages,
   })
 
-  const [subChapters, subChapterMessages] = await generateUniqueSubChapters({
+  const [subChapters] = await generateUniqueSubChapters({
     chapterTitle: chapterTitle.subject,
     previousMessages: chapterDescriptionResult[1],
     seenTitleSet,
@@ -184,9 +184,11 @@ async function generateChapterContent({
     previousTitlesHistory,
   })
 
+  // Do not pass the chapter-contents context here: its large example dominates the
+  // prompt and makes the model echo `{ title, content }` sections instead of quizzes.
   const quizzesResult = await generateChapterQuizzes({
     subChapters,
-    previousMessages: subChapterMessages,
+    previousMessages: chapterDescriptionResult[1],
   })
 
   console.log(`Generated chapter ${chapterIndex + 1} of ${totalChapters}`)
