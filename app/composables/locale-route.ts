@@ -12,7 +12,7 @@ export function useCurrentUnLocaleRouteName() {
   const route = useRoute()
   const routeBaseName = useRouteBaseName()
 
-  return routeBaseName(route.name)
+  return typeof route.name === "string" ? routeBaseName(route.name) : undefined
 }
 
 export function getDynamicLocalePath<

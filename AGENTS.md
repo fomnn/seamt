@@ -2,49 +2,86 @@
 
 ## Product
 
-Seamt is an AI platform: type any topic and it generates structured learning materials (courses with chapters/subchapters) plus practice quizzes and cheatsheets. Browsing doesn't require an account; generating does. New Google users get a profile auto-created from their OAuth identity — there is no profile-completion step.
+Seamt is an AI platform: type any topic and it generates structured learning materials (courses with chapters/subchapters and quizzes) plus cheatsheets. Browsing is public; generating requires an account. New Google users get a profile auto-created from their OAuth identity — there is no profile-completion step.
 
 ## Stack
 
-Nuxt 4 app (Nuxt's `app/`, `server/`, `shared/` layout) deployed as a Cloudflare Worker via the `cloudflare-module` Nitro preset. Data is Cloudflare D1 (SQLite, via `drizzle-orm/d1`); caching via KV (`KV_CACHE`); AI generation runs async through Cloudflare Queues. Styling is Tailwind CSS 4 wired through the `@tailwindcss/vite` plugin (not the Nuxt module). Auth is `nuxt-auth-utils` (**Google OAuth only** — no email/password). i18n locales are `en` + `id`.
+- **Nuxt 4** app (Nuxt's `app/`, `server/`, `shared/` layout) deployed as a **Cloudflare Worker** via the `cloudflare-module` Nitro preset (`nodejs_compat`).
+- **Cloudflare**: D1 (SQLite) via `drizzle-orm/d1`; KV (`KV_CACHE`) for caching; Queues (`RESOURCE_CREATION_QUEUE`) for async AI generation.
+- **drizzle-orm is `1.0.0-beta`**: relations use the new `defineRelations(...)` API and reads use the new `db.query.*` shape. Don't copy classic `relations()` / old query-builder examples from the docs.
+- **UI**: Nuxt UI `v4` (`U*` components, `useToast`, `TableColumn` types) + Tailwind CSS 4 wired through the `@tailwindcss/vite` plugin (**not** the Nuxt module). Also `@nuxt/fonts`, `@nuxt/icon`, `@nuxt/image`, `@vueuse`, `@formkit/auto-animate`.
+- **State**: Pinia (`@pinia/nuxt`) — e.g. `app/stores/recently-queued-resources.ts`.
+- **Auth**: `nuxt-auth-utils`, **Google OAuth only** — no email/password.
+- **i18n**: `@nuxtjs/i18n` with locales `en` (default) + `id`.
+- **AI**: Vercel AI SDK v6 + `@ai-sdk/deepseek` (`deepseek-chat`).
+- **Sentry**: CI passes `SENTRY_DSN` / `SENTRY_AUTH_TOKEN`, but no Sentry SDK or plugin is currently wired in the app — don't assume error reporting exists.
 
 ## Commands
 
-- Install: `pnpm install` (runs `nuxt prepare` via postinstall, generating `.nuxt` — required before typecheck).
-- Dev: `pnpm dev` — port **3100**, not the Nuxt default.
-- Local Cloudflare runtime: `pnpm preview` (build + `wrangler dev`). Use this for real D1/KV/queue bindings. Note: `nitro.cloudflare.deployConfig: true` means Nitro rewrites `wrangler.jsonc` during build.
-- Deploy: `pnpm deploy` (build + `wrangler deploy`). CI also deploys on every push to `main`.
-- Lint: `pnpm lint` / `pnpm lint:fix` (**oxlint**, not ESLint).
-- Format: `pnpm fmt` / `pnpm fmt:check` (**oxfmt**, not Prettier). Style: no semicolons, 2-space indent, imports auto-sorted. Existing code is oxfmt-formatted — keep it that way.
-- Typecheck: `pnpm typecheck` (`tsc --noEmit`, needs `.nuxt` present).
+- Install: `pnpm install` (pnpm 10 pinned via `packageManager`, CI uses Node 22; runs `nuxt prepare` via postinstall, generating `.nuxt` — required before typecheck).
+- Dev: `pnpm dev` — port **3100**, not the Nuxt default. It proxies local D1/KV from `wrangler.jsonc` through Wrangler (`getPlatformProxy`, state in `.wrangler/state`), but the Nuxt dev server has no queue consumer.
+- Local Cloudflare runtime: `pnpm preview` (full build + `wrangler dev`). This runs the actual Worker, including the queue consumer, against the same local D1/KV state.
+- Build: `pnpm build`. Deploy: `pnpm deploy` (build + `wrangler deploy` from the repo root, using root `wrangler.jsonc`). Nitro also emits a generated `.output/server/wrangler.json`; it does not modify the root file.
+- CI: `.github/workflows/deploy.yml` runs only on push to `main` (install → build → deploy). There are no CI lint/typecheck/tests, so run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` yourself before pushing.
+- Lint: `pnpm lint` / `pnpm lint:fix` (**oxlint**, not ESLint). `max-lines` is an **error at 600 lines** — split files rather than growing them.
+- Format: `pnpm fmt` / `pnpm fmt:check` (**oxfmt**, not Prettier). Style: no semicolons, 2-space indent, imports auto-sorted. Existing code is oxfmt-formatted — keep it that way. `*.md` and generated/migration files are ignored by oxfmt.
+- Typecheck: `pnpm typecheck` (`nuxt typecheck`, needs `.nuxt` present).
 - Tests: none exist (`pnpm test` echoes a placeholder). Do not invent a test setup.
-- Commits: `pnpm commit` (commitizen, conventional commits). `main` is semantic-release-managed (angular preset; `feat` → minor, `fix` → patch, breaking → major, `chore` → no release). Keep commit types intentional.
-- Worker types: `pnpm cf-typegen` regenerates `shared/worker-configuration.d.ts` from `wrangler.jsonc`. Re-run after changing bindings.
+- Commits: `pnpm commit` (commitizen, conventional commits). `.releaserc.json` and the semantic-release deps remain, but the release workflow was removed — CI only deploys, so releases are currently manual/none. Use conventional types anyway.
+- Worker types: `pnpm cf-typegen` regenerates `shared/worker-configuration.d.ts` from `wrangler.jsonc`. Re-run after changing bindings; don't hand-edit that file.
+
+## Where things live
+
+- `server/api/**` — file-based Nitro routes (`*.get.ts` / `*.post.ts` / `*.put.ts` / `*.delete.ts`).
+- `server/db/schema.ts` — single-file Drizzle schema + `defineRelations`; `server/db/queries/*` — `cachedFunction`-wrapped read helpers; `server/db/migrations/<ts>_<name>/` — one folder per migration.
+- `server/utils/**` — auto-imported helpers (`db`, `cache`, `queue`, `validation`, `logger`, `ai/`).
+- `server/plugins/resource-creation-consumer.ts` — queue consumer. `server/constants/` — cache names + generation constants. `server/types/queue.ts` — queue message union.
+- `shared/validations/**` — zod schemas reused by both server and client; `shared/types/**` — cross-boundary types.
+- Cloudflare bindings arrive as `event.context.cloudflare.env` (`DB`, `RESOURCE_CREATION_QUEUE`); KV is reached indirectly via `useStorage("cache")`. That context type is hand-written in `shared/env.d.ts`.
+- `app/pages/`, `app/components/`, `app/composables/`, `app/stores/`, `app/middleware/`, `app/layouts/` — standard Nuxt auto-import layout.
+- Path aliases: `~~/` = repo root, `~/` = `app/` (Nuxt 4 layout), plus `#server/` and `#shared/`. All resolve — match the file's existing style when editing.
 
 ## DB / migrations (biggest gotcha)
 
 - Schema lives in `server/db/schema.ts`; `pnpm db:generate` (drizzle-kit) writes folder-per-migration under `server/db/migrations/<ts>_<name>/`.
 - Wrangler D1 needs flat `.sql` files, so **never run `wrangler d1 migrations apply` directly**. Use `pnpm db:migrate` (local) or `pnpm db:migrate:remote` (prod): `.dev-scripts/migrate-db.ts` copies each folder's `migration.sql` into a temp `d1-migrations/`, applies via wrangler, then cleans up.
-- Don't hand-edit already-applied migrations.
+- Don't hand-edit already-applied migrations. Some folders (e.g. `20260321161000_profile_owner_unique/`) intentionally have no `snapshot.json` — that is fine.
+- `useDatabase(...)` accepts either an `H3Event` or a raw `D1Database` and returns a Drizzle instance with relations bound. Both forms appear in the codebase.
+- Run `pnpm db:migrate` before `pnpm dev`/`pnpm preview` on a fresh checkout. `pnpm deploy` and CI do **not** apply migrations, so schema changes need `pnpm db:migrate:remote` run manually before (or right after) deploying.
+- Course visibility is `isPublic`; private courses are only readable by their owner (`GET /api/courses/:courseId` returns 403). Toggles live at `POST /api/courses/:courseId/update-to-public` and `update-to-private`. Cheatsheet routes have no equivalent visibility/auth check yet, and `GET /api/cheatsheets` lists every cheatsheet.
+
+## Caching
+
+- Course reads go through the `cachedFunction` wrappers in `server/db/queries/*` (`cachedCourse`, `cachedChaptersByCourseId`, `cachedChapter`, `cachedQuizzesByChapterId`, `cachedSubChaptersByChapterId`), backed by KV `cache` storage; cache names live in `server/constants/cache.ts`. List endpoints are not cached.
+- `maxAge` is **1 second in dev** and 30 days in prod, so stale-cache bugs are much easier to reproduce in `pnpm preview` than in `pnpm dev`.
+- Course mutations call `invalidateCachedFunction(...)`; chapter/quiz/subchapter caches are never invalidated because generated content is immutable. If you start editing those tables, invalidate their caches too.
+- The cheatsheet detail route uses its own `defineCachedEventHandler` (`name: "cheatsheet"`, 30 days) keyed only by ID, and there is no invalidation helper for it.
+- Per-user data (quiz attempts, chapter progress) is deliberately **not** cached — per-user reads bypass KV.
 
 ## Async generation flow
 
-- `POST /api/generate` writes an availability row and enqueues `generate_course` / `generate_cheatsheet` onto `RESOURCE_CREATION_QUEUE`. The consumer is `server/plugins/resource-creation-consumer.ts` (Nitro `cloudflare:queue` hook) → helpers in `server/utils/ai/`. Generation does **not** run inside the request in prod.
+- `POST /api/generate` validates the body, writes an availability row (`course_availability_table` / `cheatsheet_availability_table`, status `in_progress`) and enqueues `generate_course` / `generate_cheatsheet` onto `RESOURCE_CREATION_QUEUE`. The consumer is `server/plugins/resource-creation-consumer.ts` (Nitro `cloudflare:queue` hook) → `processQueueMessage` → helpers in `server/utils/ai/`. Generation does **not** run inside the request in prod.
 - In dev (`import.meta.dev`) `POST /api/generate` runs the consumer logic inline via `event.waitUntil` (the Nuxt dev server has no queue consumer). With `NUXT_SIMULATE_GENERATION=1` it instead inserts dummy data ~10s after the request. Real queue consumption only happens in the deployed Worker or `pnpm preview` (`wrangler dev`).
-- Reads are cached via `cachedFunction` (KV `cache` storage, names in `server/constants/cache.ts`). Any write/mutation must call `invalidateCachedFunction(...)` with the matching cache name or stale data persists.
+- `generateAI` (`server/utils/ai/common.ts`) calls DeepSeek through the AI SDK. Object schemas go through `Output.object`; `z.ZodArray` schemas skip schema enforcement, so the raw text (code fences stripped) is parsed and validated manually — prompts must ask for a bare JSON array.
+- Client-side progress: `app/components/floating-section.global.vue` polls `GET /api/check-queued-resources` and drives the Pinia `RecentlyQueuedResources` store; `GET /api/queued-resources` backs `app/pages/resources/queued.vue`.
 
 ## Conventions
 
-- Server utils are auto-imported in server code (Nitro default + `~/utils/*/index.ts`). `useDatabase(event)` returns a drizzle instance bound to D1.
-- `app/components/sections/*` get an `S` prefix (e.g. `SHomePageHero`); `*.global.vue` components are global. Component naming follows Nuxt auto-import.
+- Server utils in `server/utils/**` are auto-imported by Nitro. No explicit imports needed for `useDatabase`, `cachedFunction`, `invalidateCachedFunction`, `processQueueMessage`, etc.
+- `app/components/sections/*` get an `S` prefix (e.g. `sections/home-page/hero.vue` → `SHomePageHero`); `*.global.vue` components are global. Component naming follows Nuxt auto-import.
 - Frontend routes come from `app/pages` via Nuxt's built-in file-based routing (`vue-router` v5, typed pages enabled).
-- Auth middleware: `guest-only.global.ts` and `auth-only.ts`. Google OAuth auto-creates user + profile on first login (`server/routes/auth/google.get.ts`).
-- i18n: keep `i18n/locales/en.json` and `id.json` in sync; use `useLocalePath()` / `localePath()` for internal links.
-- Shared validation lives in `shared/validations/` (zod) and is reused by both server and client.
-- Per-user features (quiz attempts, chapter progress) live in `quiz_attempts_table` / `chapter_progress_table` and are **not** `cachedFunction`-cached (per-user reads bypass KV cache). Progress updates go through `PUT /api/courses/:courseId/chapters/:chapterId/progress` (`visit`/`complete`/`uncomplete`); quiz results via `POST .../quiz-attempts`.
-- Design direction: simple but polished, aesthetic and modern. Primary color `blue` (see `app/app.config.ts`).
+- Auth middleware: `guest-only.global.ts` (redirects logged-in users away from `auth-*`) and `auth-only.ts` (redirects guests to login with `?redirect=`).
+- Google OAuth auto-creates user + profile on first login (`server/routes/auth/google.get.ts`).
+- i18n: keep `i18n/locales/en.json` and `id.json` in sync (same keys). Default locale `en` uses unprefixed URLs, `id` is prefixed; no custom strategy is set. Use `useLocalePath()` / `localePath()` for internal links, and the typed helpers in `app/composables/locale-route.ts` (`getDynamicLocalePath`, `useTypedLocaleRoute`, `useCurrentUnLocaleRouteName`) when you need typed route names/params.
+- Shared validation lives in `shared/validations/` (zod v4) and is reused by both server and client. Both `zod` and `zod/v4` import styles appear; they resolve to the same v4 API, so don't "fix" one into the other wholesale.
+- Per-user features (quiz attempts, chapter progress) live in `quiz_attempts_table` / `chapter_progress_table` and are **not** `cachedFunction`-cached. Progress updates go through `PUT /api/courses/:courseId/chapters/:chapterId/progress` (`visit`/`complete`/`uncomplete`); quiz results via `POST .../quiz-attempts` (which also marks the chapter complete).
+- Design direction: simple but polished, aesthetic and modern. Primary color `blue`, secondary `purple`, neutral `zinc` (`app/app.config.ts`); dark mode is the default preference.
 
 ## Environment / secrets
 
-- Local dev needs `.env` at minimum with `NUXT_SESSION_PASSWORD` (session encryption). Google login needs `NUXT_OAUTH_GOOGLE_CLIENT_ID`/`_SECRET`; AI generation needs `NUXT_DEEPSEEK_API_KEY`.
-- Prod secrets (`NUXT_DEEPSEEK_API_KEY`, `NUXT_SESSION_PASSWORD`, OAuth keys, Sentry) are set in CI via `wrangler-action` secrets — never commit them.
+- Local dev needs `.env` at minimum with `NUXT_SESSION_PASSWORD` (session encryption). Google login needs `NUXT_OAUTH_GOOGLE_CLIENT_ID` / `NUXT_OAUTH_GOOGLE_CLIENT_SECRET`; AI generation needs `NUXT_DEEPSEEK_API_KEY`; `NUXT_SIMULATE_GENERATION=1` fakes generation. Copy `.env.example` to start.
+- Prod secrets (`NUXT_DEEPSEEK_API_KEY`, `NUXT_SESSION_PASSWORD`, OAuth keys, and the currently-unused Sentry pair) are set in CI via `wrangler-action` secrets — never commit them.
+
+## Repo caveats
+
+- `.output/`, `.nuxt/`, `.wrangler/`, `d1-migrations/`, `node_modules/`, and `.env` are gitignored build/state dirs; don't edit generated files by hand. `.output/server/wrangler.json` and `shared/worker-configuration.d.ts` are generated.
