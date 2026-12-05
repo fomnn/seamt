@@ -70,11 +70,11 @@ Local D1 and KV are proxied from `wrangler.jsonc` through Wrangler, so no extern
 | `pnpm cf-typegen` | Regenerate `shared/worker-configuration.d.ts` |
 | `pnpm commit` | Commitizen conventional commit |
 
-Run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` before pushing — CI only builds and deploys on push to `main`.
+Run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` before pushing — CI does not run them; on push to `main` it checks for missing migrations, applies pending ones to remote D1, then builds and deploys.
 
 ### Database migrations
 
-Schema lives in `server/db/schema.ts`. Generate a migration with `pnpm db:generate`, then apply it with `pnpm db:migrate` (local) or `pnpm db:migrate:remote` (production). Wrangler D1 needs flat `.sql` files, so the migration script copies each migration into a temporary `d1-migrations/` directory — don't call `wrangler d1 migrations apply` directly. Deploys do not run migrations; apply them yourself.
+Schema lives in `server/db/schema.ts`. Generate a migration with `pnpm db:generate`, then apply it with `pnpm db:migrate` (local) or `pnpm db:migrate:remote` (production). Wrangler D1 needs flat `.sql` files, so the migration script copies each migration into a temporary `d1-migrations/` directory — don't call `wrangler d1 migrations apply` directly. On push to `main`, CI fails if the schema changed without a committed migration, otherwise applies pending migrations to remote D1 before deploying and prints a Time Travel restore bookmark in the job summary. Local `pnpm deploy` does not run migrations; apply them yourself.
 
 ## Project structure
 
