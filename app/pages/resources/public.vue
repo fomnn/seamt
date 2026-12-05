@@ -1,4 +1,12 @@
 <script lang="ts" setup>
+type CourseListItem = {
+  id: string
+  topic: string
+  description: string
+  user?: { profile?: { name?: string | null } | null } | null
+}
+
+const PAGE_SIZE = 24
 const { t } = useI18n()
 
 type ResourceType = "courses" | "cheatsheets"
@@ -6,18 +14,45 @@ type ResourceType = "courses" | "cheatsheets"
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
 
 const { loggedIn } = useUserSession()
+const requestFetch = useRequestFetch()
 
-const { data: courses } = await useFetch("/api/courses", {
-  key: "courses",
-})
+const { data: firstPage } = await useAsyncData("public-courses", () =>
+  requestFetch<CourseListItem[]>("/api/courses", {
+    query: { limit: PAGE_SIZE, offset: 0 },
+  }),
+)
+
+const extraCourses = ref<CourseListItem[]>([])
+const courses = computed(() => [...(firstPage.value ?? []), ...extraCourses.value])
+const hasMore = ref((firstPage.value?.length ?? 0) === PAGE_SIZE)
+const isLoadingMore = ref(false)
+
+async function loadMore() {
+  if (isLoadingMore.value || !hasMore.value) {
+    return
+  }
+
+  isLoadingMore.value = true
+
+  try {
+    const page = await requestFetch<CourseListItem[]>("/api/courses", {
+      query: { limit: PAGE_SIZE, offset: courses.value.length },
+    })
+
+    extraCourses.value.push(...page)
+    hasMore.value = page.length === PAGE_SIZE
+  } finally {
+    isLoadingMore.value = false
+  }
+}
 
 const coursesGrids = computed(() =>
-  courses.value?.map((course) => ({
+  courses.value.map((course) => ({
     title: course.topic,
     description: course.description,
     courseId: course.id,
     to: getDynamicLocalePath("courses-courseId-overview", { courseId: course.id }),
-    author: course.user?.profile?.name,
+    author: course.user?.profile?.name ?? undefined,
   })),
 )
 
@@ -56,6 +91,12 @@ useSeoMeta({
           v-bind="course"
         />
       </UPageGrid>
+
+      <div v-if="hasMore" class="flex justify-center">
+        <UButton variant="outline" :loading="isLoadingMore" @click="loadMore">
+          {{ $t("common.load_more") }}
+        </UButton>
+      </div>
     </template>
 
     <section class="flex flex-col items-center gap-4 text-center">

@@ -50,11 +50,13 @@ const items = computed(
     ) ?? [],
 )
 
-const courseTitle = course.value?.topic
-const courseDescription = course.value?.description
+const courseTitle = computed(() => course.value?.topic)
+const courseDescription = computed(() => course.value?.description)
 
 useSeoMeta({
-  title: "Course Overview | Seamt",
+  title: computed(() =>
+    courseTitle.value ? `${courseTitle.value} | Seamt` : "Course Overview | Seamt",
+  ),
   description:
     "Pelajari topik baru, perkuat dasar skill kamu, dan bagikan pengalaman belajar dengan komunitas global — tanpa perlu akun.",
   viewport: "width=device-width, initial-scale=1.0",

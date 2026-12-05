@@ -35,7 +35,7 @@ const { refresh, execute, status } = await useFetch("/api/check-queued-resources
         setAsFailed(storedCourse.courseId)
         toast.add({
           title: "Course generation failed",
-          description: `The course ${storedCourse.topic} failed to generate. Please try again.`,
+          description: `The course ${storedCourse.topic} failed to generate: ${resource.errorMessage ?? "please try again."}`,
           color: "error",
         })
       } else if (!resource) {

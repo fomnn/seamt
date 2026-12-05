@@ -2,8 +2,9 @@
 import type { TableColumn } from "@nuxt/ui"
 
 const { t } = useI18n()
+const toast = useToast()
 
-const { data: queuedResources } = await useFetch("/api/queued-resources", {
+const { data: queuedResources, refresh } = await useFetch("/api/queued-resources", {
   transform: (resources) =>
     resources.map((resource) => ({
       ...resource,
@@ -14,6 +15,41 @@ const { data: queuedResources } = await useFetch("/api/queued-resources", {
 type QueuedResourcesRow = NonNullable<typeof queuedResources.value>[number]
 const UBadge = resolveComponent("UBadge")
 const UButton = resolveComponent("UButton")
+
+const retryingId = ref<string | null>(null)
+
+async function retryResource(row: QueuedResourcesRow) {
+  const resource = row as any
+  const type = resource.courseId ? "course" : "cheatsheet"
+
+  retryingId.value = resource.id
+
+  try {
+    await $fetch("/api/generate", {
+      method: "POST",
+      body: {
+        topic: resource.topic,
+        type,
+        visibility: resource.isPublic ? "public" : "private",
+      },
+    })
+
+    await refresh()
+    toast.add({
+      title: "Retry queued",
+      description: `Generating "${resource.topic}" again.`,
+      color: "info",
+    })
+  } catch (error) {
+    toast.add({
+      title: "Retry failed",
+      description: error instanceof Error ? error.message : "Please try again.",
+      color: "error",
+    })
+  } finally {
+    retryingId.value = null
+  }
+}
 
 const columns: TableColumn<QueuedResourcesRow>[] = [
   {
@@ -53,19 +89,37 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
     accessorKey: "status",
     header: t("pages.resources-queued.table.status"),
     cell: ({ row }) => {
+      const status = row.getValue("status") as string
       const color = {
         in_progress: "secondary" as const,
         failed: "error" as const,
         generated: "success" as const,
-      }[row.getValue("status") as string]
+      }[status]
 
       const text = {
         in_progress: "In Progress",
         failed: "Failed",
         generated: "Generated",
-      }[row.getValue("status") as string]
+      }[status]
 
-      return h(UBadge, { class: "capitalize", variant: "subtle", color }, () => text)
+      const badge = h(UBadge, { class: "capitalize", variant: "subtle", color }, () => text)
+      const errorMessage = (row.original as any).errorMessage as string | undefined
+
+      if (status === "failed" && errorMessage) {
+        return h("div", { class: "flex flex-col gap-1" }, [
+          badge,
+          h(
+            "span",
+            {
+              class: "max-w-64 truncate text-xs text-error",
+              title: errorMessage,
+            },
+            errorMessage,
+          ),
+        ])
+      }
+
+      return badge
     },
   },
   {
@@ -76,6 +130,28 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
         dateStyle: "medium",
         timeStyle: "short",
       }),
+  },
+  {
+    id: "actions",
+    header: "",
+    cell: ({ row }) => {
+      const status = row.getValue("status") as string
+
+      if (status !== "failed") {
+        return null
+      }
+
+      const resource = row.original as any
+
+      return h(UButton, {
+        label: "Retry",
+        size: "xs",
+        variant: "soft",
+        color: "primary",
+        loading: retryingId.value === resource.id,
+        onClick: () => retryResource(row.original),
+      })
+    },
   },
 ]
 

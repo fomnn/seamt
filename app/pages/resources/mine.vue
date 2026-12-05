@@ -1,19 +1,51 @@
 <script lang="ts" setup>
+type CourseListItem = {
+  id: string
+  topic: string
+  description: string
+  isPublic: boolean
+}
+
+const PAGE_SIZE = 24
 const { t } = useI18n()
 
 type ResourceType = "courses" | "cheatsheets"
 
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
+const requestFetch = useRequestFetch()
 
-const { data: courses } = await useFetch("/api/courses", {
-  query: {
-    mine: "1",
-  },
-  key: "my-courses",
-})
+const { data: firstPage } = await useAsyncData("my-courses", () =>
+  requestFetch<CourseListItem[]>("/api/courses", {
+    query: { mine: "1", limit: PAGE_SIZE, offset: 0 },
+  }),
+)
+
+const extraCourses = ref<CourseListItem[]>([])
+const courses = computed(() => [...(firstPage.value ?? []), ...extraCourses.value])
+const hasMore = ref((firstPage.value?.length ?? 0) === PAGE_SIZE)
+const isLoadingMore = ref(false)
+
+async function loadMore() {
+  if (isLoadingMore.value || !hasMore.value) {
+    return
+  }
+
+  isLoadingMore.value = true
+
+  try {
+    const page = await requestFetch<CourseListItem[]>("/api/courses", {
+      query: { mine: "1", limit: PAGE_SIZE, offset: courses.value.length },
+    })
+
+    extraCourses.value.push(...page)
+    hasMore.value = page.length === PAGE_SIZE
+  } finally {
+    isLoadingMore.value = false
+  }
+}
 
 const coursesGrids = computed(() =>
-  courses.value?.map((course) => ({
+  courses.value.map((course) => ({
     title: course.topic,
     description: course.description,
     to: getDynamicLocalePath("courses-courseId-overview", { courseId: course.id }),
@@ -28,7 +60,7 @@ useSeoMeta({
   viewport: "width=device-width, initial-scale=1.0",
   robots: "index, follow",
   ogTitle: "Seamt - AI-powered Learning Platform",
-  ogDescription: t("pages.resources-mine.meta.description"),
+  ogDescription: "Platform pembelajaran modern untuk Kamu yang ingin bergerak cepat.",
   ogImage: "https://seamt.fomnn.org/illustration.png",
 })
 
@@ -44,37 +76,6 @@ definePageMeta({
       :headline="$t('pages.resources-mine.header.headline')"
       :title="$t('pages.resources-mine.header.title')"
     />
-
-    <!-- <div class="flex items-center gap-2">
-      <UButton
-        as="label"
-        color="secondary"
-        :variant="resourceType === 'courses' ? 'solid' : 'outline'"
-      >
-        <input
-          id="resource-type-course"
-          v-model="resourceType"
-          class="hidden"
-          type="radio"
-          value="courses"
-        />
-        Course
-      </UButton>
-      <UButton
-        as="label"
-        color="secondary"
-        :variant="resourceType === 'cheatsheets' ? 'solid' : 'outline'"
-      >
-        <input
-          id="resource-type-cheatsheet"
-          v-model="resourceType"
-          class="hidden"
-          type="radio"
-          value="cheatsheets"
-        />
-        Cheatsheet
-      </UButton>
-    </div> -->
 
     <template v-if="resourceType === 'courses'">
       <UEmpty
@@ -93,19 +94,13 @@ definePageMeta({
           editable
         />
       </UPageGrid>
+
+      <div v-if="hasMore" class="flex justify-center">
+        <UButton variant="outline" :loading="isLoadingMore" @click="loadMore">
+          {{ $t("common.load_more") }}
+        </UButton>
+      </div>
     </template>
-    <!-- <template v-else>
-      <UPageGrid>
-        <ResourceCard
-          v-for="(cheatsheet, index) in cheatsheetsGrids"
-          :key="index"
-          icon="i-solar-document-text-line-duotone"
-          v-bind="cheatsheet"
-          @update-visibility="handleUpdateVisibility(cheatsheet)"
-          @delete="handleDelete(cheatsheet)"
-        />
-      </UPageGrid>
-    </template> -->
   </UContainer>
 </template>
 

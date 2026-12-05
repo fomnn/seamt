@@ -73,7 +73,7 @@ async function submitQuiz() {
 </script>
 
 <template>
-  <section class="py-8">
+  <section v-if="quizzes?.length" class="py-8">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 class="text-xl font-semibold">Quiz</h2>
