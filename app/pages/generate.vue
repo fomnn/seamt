@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { z } from "zod"
+import type { InferOutput } from "valibot"
 import type { GenerationBodySchema } from "~~/shared/validations/course-creation"
 
 const { t } = useI18n()
@@ -10,7 +10,7 @@ const { addResource } = useRecentlyQueuedResourcesStore()
 const localePath = useLocalePath()
 
 const topic = ref("")
-const visibility = ref<"public" | "private">("public")
+const visibility = ref<"public" | "private">("private")
 
 const isLoading = ref(false)
 let generationType: GenerationType
@@ -23,35 +23,42 @@ function submitGenerateCourseButtonClicked(type: GenerationType) {
 async function generateCourse() {
   isLoading.value = true
 
-  const body: z.infer<typeof GenerationBodySchema> = {
+  const body: InferOutput<typeof GenerationBodySchema> = {
     topic: topic.value,
     type: generationType,
     visibility: visibility.value,
   }
 
-  const { courseAvailability } = await $fetch("/api/generate", {
-    method: "POST",
-    body,
-    onResponse: () => {
-      isLoading.value = false
-    },
-  })
+  try {
+    const { courseAvailability } = await $fetch("/api/generate", {
+      method: "POST",
+      body,
+    })
 
-  if (courseAvailability) {
-    addResource(courseAvailability.courseId, topic.value)
+    if (courseAvailability) {
+      addResource(courseAvailability.courseId, topic.value)
+    }
+
+    toast.add({
+      title:
+        generationType === "course"
+          ? t("pages.generate.toast.generating_course.title")
+          : t("pages.generate.toast.generating_cheatsheet.title"),
+      description:
+        generationType === "course"
+          ? t("pages.generate.toast.generating_course.description")
+          : t("pages.generate.toast.generating_cheatsheet.description"),
+      color: "info",
+    })
+  } catch (error) {
+    toast.add({
+      title: "Generation failed",
+      description: error instanceof Error ? error.message : "Please try again.",
+      color: "error",
+    })
+  } finally {
+    isLoading.value = false
   }
-
-  toast.add({
-    title:
-      generationType === "course"
-        ? t("pages.generate.toast.generating_course.title")
-        : t("pages.generate.toast.generating_cheatsheet.title"),
-    description:
-      generationType === "course"
-        ? t("pages.generate.toast.generating_course.description")
-        : t("pages.generate.toast.generating_cheatsheet.description"),
-    color: "info",
-  })
 }
 
 useSeoMeta({
@@ -80,12 +87,6 @@ useSeoMeta({
           variant: 'soft',
           color: 'primary',
           to: `${localePath('auth-login')}?redirect=${localePath('generate')}`,
-        },
-        {
-          label: $t('pages.generate.alert.buttons.signup'),
-          variant: 'soft',
-          color: 'secondary',
-          to: `${localePath('auth-signup')}?redirect=${localePath('generate')}`,
         },
       ]"
       color="warning"

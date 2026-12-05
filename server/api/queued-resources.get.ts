@@ -1,3 +1,7 @@
+import { inArray } from "drizzle-orm"
+import { STALE_GENERATION_TIMEOUT_MS } from "~~/server/constants/resource-creation"
+import { cheatsheetAvailabilityTable, courseAvailabilityTable } from "~~/server/db/schema"
+
 export default eventHandler(async (event) => {
   const db = useDatabase(event.context.cloudflare.env.DB)
   const session = await requireUserSession(event)
@@ -9,7 +13,9 @@ export default eventHandler(async (event) => {
           status: "in_progress",
         },
         {
-          status: "generated",
+          status: {
+            in: ["generated", "failed"],
+          },
           createdAt: {
             gte: new Date(Date.now() - 1000 * 60 * 60 * 24),
           },
@@ -26,7 +32,9 @@ export default eventHandler(async (event) => {
           status: "in_progress",
         },
         {
-          status: "generated",
+          status: {
+            in: ["generated", "failed"],
+          },
           createdAt: {
             gte: new Date(Date.now() - 1000 * 60 * 60 * 24),
           },
@@ -36,14 +44,67 @@ export default eventHandler(async (event) => {
     },
   })
 
-  const resourcesAvailability = [...coursesAvailability, ...cheatsheetsAvailability].toSorted(
-    (a, b) => {
-      if (!a.createdAt || !b.createdAt) {
-        return 0
-      }
-      return b.createdAt.getTime() - a.createdAt.getTime()
-    },
+  const staleBefore = Date.now() - STALE_GENERATION_TIMEOUT_MS
+
+  const staleCourses = coursesAvailability.filter(
+    (resource) =>
+      resource.status === "in_progress" &&
+      resource.createdAt !== null &&
+      resource.createdAt.getTime() < staleBefore,
   )
+  const staleCheatsheets = cheatsheetsAvailability.filter(
+    (resource) =>
+      resource.status === "in_progress" &&
+      resource.createdAt !== null &&
+      resource.createdAt.getTime() < staleBefore,
+  )
+
+  if (staleCourses.length > 0) {
+    await db
+      .update(courseAvailabilityTable)
+      .set({ status: "failed", errorMessage: "Generation timed out" })
+      .where(
+        inArray(
+          courseAvailabilityTable.id,
+          staleCourses.map((resource) => resource.id),
+        ),
+      )
+  }
+
+  if (staleCheatsheets.length > 0) {
+    await db
+      .update(cheatsheetAvailabilityTable)
+      .set({ status: "failed", errorMessage: "Generation timed out" })
+      .where(
+        inArray(
+          cheatsheetAvailabilityTable.id,
+          staleCheatsheets.map((resource) => resource.id),
+        ),
+      )
+  }
+
+  const staleIds = new Set([
+    ...staleCourses.map((resource) => resource.id),
+    ...staleCheatsheets.map((resource) => resource.id),
+  ])
+
+  const resourcesAvailability = [
+    ...coursesAvailability.map((resource) =>
+      staleIds.has(resource.id)
+        ? { ...resource, status: "failed" as const, errorMessage: "Generation timed out" }
+        : resource,
+    ),
+    ...cheatsheetsAvailability.map((resource) =>
+      staleIds.has(resource.id)
+        ? { ...resource, status: "failed" as const, errorMessage: "Generation timed out" }
+        : resource,
+    ),
+  ].toSorted((a, b) => {
+    if (!a.createdAt || !b.createdAt) {
+      return 0
+    }
+    return b.createdAt.getTime() - a.createdAt.getTime()
+  })
 
   return resourcesAvailability
 })

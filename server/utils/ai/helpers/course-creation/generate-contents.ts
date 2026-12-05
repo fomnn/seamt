@@ -1,19 +1,33 @@
-import type { ModelMessage } from "ai"
+import { MAX_QUIZ_CONTEXT_CHARS_PER_SUBCHAPTER } from "~~/server/constants/resource-creation"
 
 import type { GeneratedSubChapter } from "../../types"
 
+const htmlTagRegex = /<[^>]+>/gu
+const whitespaceRegex = /\s+/gu
+
+function toQuizContext(content: string) {
+  const plainText = content.replace(htmlTagRegex, " ").replace(whitespaceRegex, " ").trim()
+
+  return plainText.length > MAX_QUIZ_CONTEXT_CHARS_PER_SUBCHAPTER
+    ? `${plainText.slice(0, MAX_QUIZ_CONTEXT_CHARS_PER_SUBCHAPTER)}…`
+    : plainText
+}
+
 export async function generateChapterQuizzes({
   subChapters,
-  previousMessages,
 }: {
   subChapters: GeneratedSubChapter[]
-  previousMessages: ModelMessage[]
 }) {
+  const userMessage = subChapters
+    .map(
+      (subChapter) => `title: ${subChapter.title}\ncontent: ${toQuizContext(subChapter.content)}`,
+    )
+    .join("\n\n")
+
   return await generateAI({
     objectSchema: GenerateChapterQuizzesOutputSchema,
     systemMessage: generateChapterQuizzesPrompt,
-    userMessage: subChapters.map((subChapter) => `title: ${subChapter.title}`).join(", "),
-    previousMessages,
+    userMessage,
     label: "chapter quizzes",
   })
 }
@@ -21,19 +35,16 @@ export async function generateChapterQuizzes({
 export async function generateSubChapter({
   userMessage,
   systemMessage,
-  previousMessages,
   attempt,
 }: {
   userMessage: string
   systemMessage: string
-  previousMessages: ModelMessage[]
   attempt: number
 }) {
   const subChaptersResult = await generateAI({
     objectSchema: GenerateChapterContentsOutputSchema,
     userMessage,
     systemMessage,
-    previousMessages,
     label: attempt === 0 ? "chapter contents" : `chapter contents retry ${attempt}`,
   })
 
@@ -52,7 +63,6 @@ export async function generateCourseMetadata(topic: string) {
     objectSchema: GenerateChapterListOutputSchema,
     userMessage: topic,
     systemMessage: generateChapterListPrompt,
-    previousMessages: courseDescriptionResult[1],
     label: "chapter list",
   })
 
@@ -63,22 +73,14 @@ export async function generateCourseMetadata(topic: string) {
   return {
     description: courseDescriptionResult[0].description,
     chapterTitles: chapterTitlesResult[0],
-    messages: chapterTitlesResult[1],
   }
 }
 
-export async function generateChapterDescription({
-  chapterTitle,
-  previousMessages,
-}: {
-  chapterTitle: string
-  previousMessages: ModelMessage[]
-}) {
+export async function generateChapterDescription({ chapterTitle }: { chapterTitle: string }) {
   return await generateAI({
     objectSchema: GenerateChapterDescriptionOutputSchema,
     userMessage: chapterTitle,
     systemMessage: generateChapterDescriptionPrompt,
-    previousMessages,
     label: "chapter description",
   })
 }

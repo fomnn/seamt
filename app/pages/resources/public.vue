@@ -1,4 +1,12 @@
 <script lang="ts" setup>
+type CourseListItem = {
+  id: string
+  topic: string
+  description: string
+  user?: { profile?: { name?: string | null } | null } | null
+}
+
+const PAGE_SIZE = 24
 const { t } = useI18n()
 
 type ResourceType = "courses" | "cheatsheets"
@@ -6,18 +14,45 @@ type ResourceType = "courses" | "cheatsheets"
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
 
 const { loggedIn } = useUserSession()
+const requestFetch = useRequestFetch()
 
-const { data: courses } = await useFetch("/api/courses", {
-  key: "courses",
-})
+const { data: firstPage } = await useAsyncData("public-courses", () =>
+  requestFetch<CourseListItem[]>("/api/courses", {
+    query: { limit: PAGE_SIZE, offset: 0 },
+  }),
+)
+
+const extraCourses = ref<CourseListItem[]>([])
+const courses = computed(() => [...(firstPage.value ?? []), ...extraCourses.value])
+const hasMore = ref((firstPage.value?.length ?? 0) === PAGE_SIZE)
+const isLoadingMore = ref(false)
+
+async function loadMore() {
+  if (isLoadingMore.value || !hasMore.value) {
+    return
+  }
+
+  isLoadingMore.value = true
+
+  try {
+    const page = await requestFetch<CourseListItem[]>("/api/courses", {
+      query: { limit: PAGE_SIZE, offset: courses.value.length },
+    })
+
+    extraCourses.value.push(...page)
+    hasMore.value = page.length === PAGE_SIZE
+  } finally {
+    isLoadingMore.value = false
+  }
+}
 
 const coursesGrids = computed(() =>
-  courses.value?.map((course) => ({
+  courses.value.map((course) => ({
     title: course.topic,
     description: course.description,
     courseId: course.id,
     to: getDynamicLocalePath("courses-courseId-overview", { courseId: course.id }),
-    author: course.user?.profile?.name,
+    author: course.user?.profile?.name ?? undefined,
   })),
 )
 
@@ -40,39 +75,15 @@ useSeoMeta({
       :title="$t('pages.resources-public.header.title')"
     />
 
-    <!-- <div class="flex items-center gap-2">
-      <UButton
-        as="label"
-        color="secondary"
-        :variant="resourceType === 'courses' ? 'solid' : 'outline'"
-      >
-        <input
-          id="resource-type-course"
-          v-model="resourceType"
-          class="hidden"
-          type="radio"
-          value="courses"
-        />
-        Course
-      </UButton>
-      <UButton
-        as="label"
-        color="secondary"
-        :variant="resourceType === 'cheatsheets' ? 'solid' : 'outline'"
-      >
-        <input
-          id="resource-type-cheatsheet"
-          v-model="resourceType"
-          class="hidden"
-          type="radio"
-          value="cheatsheets"
-        />
-        Cheatsheet
-      </UButton>
-    </div> -->
-
     <template v-if="resourceType === 'courses'">
-      <UPageGrid>
+      <UEmpty
+        v-if="!coursesGrids?.length"
+        icon="i-solar-book-2-line-duotone"
+        :title="$t('pages.resources-public.empty.title')"
+        :description="$t('pages.resources-public.empty.description')"
+        class="py-16"
+      />
+      <UPageGrid v-else>
         <ResourceCard
           v-for="(course, index) in coursesGrids"
           :key="index"
@@ -80,33 +91,16 @@ useSeoMeta({
           v-bind="course"
         />
       </UPageGrid>
+
+      <div v-if="hasMore" class="flex justify-center">
+        <UButton variant="outline" :loading="isLoadingMore" @click="loadMore">
+          {{ $t("common.load_more") }}
+        </UButton>
+      </div>
     </template>
-    <!-- <template v-else>
-      <UPageGrid>
-        <UPageCard
-          v-for="(cheatsheet, index) in cheatsheetsGrids"
-          :key="index"
-          icon="solar:document-text-line-duotone"
-          spotlight
-          variant="subtle"
-          v-bind="cheatsheet"
-        >
-          <template #title>
-            <h3 class="text-xl">
-              {{ cheatsheet.title }}
-            </h3>
-          </template>
-          <template #description>
-            <p class="line-clamp-3">
-              {{ cheatsheet.description }}
-            </p>
-          </template>
-        </UPageCard>
-      </UPageGrid>
-    </template> -->
 
     <section class="flex flex-col items-center gap-4 text-center">
-      <UButton v-if="!loggedIn" :to="$localePath('auth-signup')" variant="outline">
+      <UButton v-if="!loggedIn" :to="$localePath('auth-login')" variant="outline">
         {{ $t("pages.resources-public.cta.signup") }}
         <span aria-hidden="true">→</span>
       </UButton>

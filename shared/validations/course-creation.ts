@@ -1,7 +1,7 @@
-import { z } from "zod"
+import * as v from "valibot"
 
-export const GenerationBodySchema = z.object({
-  topic: z.string().min(3).max(100),
-  type: z.enum(["course", "cheatsheet"]),
-  visibility: z.enum(["public", "private"]).default("public"),
+export const GenerationBodySchema = v.object({
+  topic: v.pipe(v.string(), v.minLength(3), v.maxLength(100)),
+  type: v.picklist(["course", "cheatsheet"]),
+  visibility: v.optional(v.picklist(["public", "private"]), "private"),
 })

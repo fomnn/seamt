@@ -1,26 +1,29 @@
-import { z } from "zod"
+import * as v from "valibot"
 
-export const GenerateCheatsheetDescriptionOutputSchema = z
-  .object({
-    title: z.string().describe("The cheatsheet title"),
-    description: z.string().describe("The cheatsheet content"),
-  })
-  .describe("The cheatsheet description, contains title and description")
+export const GenerateCheatsheetDescriptionOutputSchema = v.pipe(
+  v.object({
+    title: v.pipe(v.string(), v.description("The cheatsheet title")),
+    description: v.pipe(v.string(), v.description("The cheatsheet content")),
+  }),
+  v.description("The cheatsheet description, contains title and description"),
+)
 
-export const GenerateCheatsheetSectionsOutputSchema = z
-  .array(
-    z.object({
-      title: z.string().describe("The section title"),
-      description: z.string().describe("The section description"),
+export const GenerateCheatsheetSectionsOutputSchema = v.pipe(
+  v.array(
+    v.object({
+      title: v.pipe(v.string(), v.description("The section title")),
+      description: v.pipe(v.string(), v.description("The section description")),
     }),
-  )
-  .describe("The cheatsheet sections, contains title and description")
+  ),
+  v.description("The cheatsheet sections, contains title and description"),
+)
 
-export const GenerateCheatsheetSectionEntriesOutputSchema = z
-  .array(
-    z.object({
-      title: z.string().describe("The section entry title"),
-      content: z.string().describe("The section entry content"),
+export const GenerateCheatsheetSectionEntriesOutputSchema = v.pipe(
+  v.array(
+    v.object({
+      title: v.pipe(v.string(), v.description("The section entry title")),
+      content: v.pipe(v.string(), v.description("The section entry content")),
     }),
-  )
-  .describe("The cheatsheet section entries, contains title and content")
+  ),
+  v.description("The cheatsheet section entries, contains title and content"),
+)

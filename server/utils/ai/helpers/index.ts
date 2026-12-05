@@ -1,5 +1,5 @@
-const whitespaceRegex = /\s+/g
-const htmlTagRegex = /<[^>]+>/g
+const whitespaceRegex = /\s+/gu
+const htmlTagRegex = /<[^>]+>/gu
 
 export function normalizeText(value: string) {
   return value.replace(whitespaceRegex, " ").trim().toLowerCase()

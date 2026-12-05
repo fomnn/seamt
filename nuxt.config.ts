@@ -22,6 +22,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     deepseekApiKey: "",
+    simulateGeneration: "0",
     session: {
       password: "",
       cookie: {
@@ -65,7 +66,7 @@ export default defineNuxtConfig({
     // @ts-ignore
     plugins: [tailwindcss()],
     optimizeDeps: {
-      include: ["animejs", "zod"],
+      include: ["animejs", "valibot"],
     },
   },
 

@@ -6,6 +6,14 @@ export interface GenerateCourseMessage {
   visibility: "public" | "private"
 }
 
+export interface GenerateCourseChapterMessage {
+  type: "generate_course_chapter"
+  courseId: string
+  order: number
+  userId: string
+  visibility: "public" | "private"
+}
+
 export interface GenerateCheatsheetMessage {
   type: "generate_cheatsheet"
   topic: string
@@ -14,4 +22,9 @@ export interface GenerateCheatsheetMessage {
   visibility: "public" | "private"
 }
 
-export type QueueMessage = GenerateCourseMessage | GenerateCheatsheetMessage
+export type QueueMessage =
+  | GenerateCourseMessage
+  | GenerateCourseChapterMessage
+  | GenerateCheatsheetMessage
+
+export type QueueDispatcher = (message: QueueMessage) => Promise<void>

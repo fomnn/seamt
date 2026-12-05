@@ -4,5 +4,12 @@
   "semi": false,
   "insertFinalNewline": true,
   "experimentalSortImports": {},
-  "ignorePatterns": ["api-collection/*", "migrations/*", "*.md"]
+  "ignorePatterns": [
+    ".kilo/**",
+    "api-collection/*",
+    "migrations/*",
+    "server/db/migrations/**",
+    "shared/worker-configuration.d.ts",
+    "*.md"
+  ]
 }

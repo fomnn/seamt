@@ -1,11 +1,13 @@
 import { defineStore } from "pinia"
 
+type QueuedResourceStatus = "loading" | "completed" | "failed"
+
 export const useRecentlyQueuedResourcesStore = defineStore("RecentlyQueuedResources", () => {
   const _recentlyQueuedCourses = ref<
     {
       courseId: string
       topic: string
-      status: "loading" | "completed"
+      status: QueuedResourceStatus
       timeout?: ReturnType<typeof setTimeout>
     }[]
   >([])
@@ -19,6 +21,24 @@ export const useRecentlyQueuedResourcesStore = defineStore("RecentlyQueuedResour
       clearTimeout(resource.timeout)
       resource.timeout = undefined
     }
+  }
+
+  function scheduleRemoval(courseId: string) {
+    const resource = _recentlyQueuedCourses.value.find((item) => item.courseId === courseId)
+
+    if (!resource) {
+      return
+    }
+
+    resource.timeout = setTimeout(() => {
+      const currentIndex = _recentlyQueuedCourses.value.findIndex(
+        (item) => item.courseId === courseId,
+      )
+
+      if (currentIndex !== -1) {
+        _recentlyQueuedCourses.value.splice(currentIndex, 1)
+      }
+    }, 10_000)
   }
 
   function addResource(courseId: string, topic: string) {
@@ -43,22 +63,19 @@ export const useRecentlyQueuedResourcesStore = defineStore("RecentlyQueuedResour
 
     clearResourceTimeout(courseId)
     resource.status = "completed"
+    scheduleRemoval(courseId)
+  }
 
-    resource.timeout = setTimeout(() => {
-      const currentIndex = _recentlyQueuedCourses.value.findIndex(
-        (item) => item.courseId === courseId,
-      )
+  function setAsFailed(courseId: string) {
+    const resource = _recentlyQueuedCourses.value.find((item) => item.courseId === courseId)
 
-      if (currentIndex !== -1) {
-        const currentResource = _recentlyQueuedCourses.value[currentIndex]
+    if (!resource) {
+      return
+    }
 
-        if (currentResource?.timeout) {
-          clearTimeout(currentResource.timeout)
-        }
-
-        _recentlyQueuedCourses.value.splice(currentIndex, 1)
-      }
-    }, 10_000)
+    clearResourceTimeout(courseId)
+    resource.status = "failed"
+    scheduleRemoval(courseId)
   }
 
   function clearAllResources() {
@@ -76,5 +93,6 @@ export const useRecentlyQueuedResourcesStore = defineStore("RecentlyQueuedResour
     addResource,
     clearAllResources,
     setAsCompleted,
+    setAsFailed,
   }
 })

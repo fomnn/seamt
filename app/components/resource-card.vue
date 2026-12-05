@@ -128,6 +128,5 @@ onClickOutside(menuRef, () => {
         <span class="font-medium capitalize">{{ author }}</span>
       </div>
     </div>
-  </NuxtLink
-    :to>
+  </NuxtLink>
 </template>

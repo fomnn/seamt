@@ -1,15 +1,31 @@
 <script lang="ts" setup>
 const route = useTypedLocaleRoute("courses-courseId-chapters-chapterId")
+const { loggedIn } = useUserSession()
 
 const { data: quizzes } = await useFetch(
-  `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quizzes`,
+  () => `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quizzes`,
+)
+
+const { data: latestAttempt } = await useFetch(
+  () =>
+    `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quiz-attempts/latest`,
 )
 
 const showQuiz = ref(false)
 const showResult = ref(false)
+const isSaving = ref(false)
 
 const userAnswers = ref<Map<string, string>>(
   new Map<string, string>(quizzes.value?.map((quiz) => [quiz.id, ""]) || []),
+)
+
+watch(
+  () => route.params.chapterId,
+  () => {
+    userAnswers.value = new Map<string, string>()
+    showQuiz.value = false
+    showResult.value = false
+  },
 )
 
 const quizCompleted = computed(
@@ -23,10 +39,41 @@ const quizCompleted = computed(
 const correctAnswersCount = computed(
   () => quizzes.value?.filter((quiz) => quiz.answer === userAnswers.value.get(quiz.id)).length || 0,
 )
+
+async function submitQuiz() {
+  showResult.value = true
+
+  if (!loggedIn.value) {
+    return
+  }
+
+  isSaving.value = true
+
+  try {
+    const answers = [...userAnswers.value.entries()].map(([quizId, answer]) => ({
+      quizId,
+      answer,
+    }))
+
+    await $fetch(
+      `/api/courses/${route.params.courseId}/chapters/${route.params.chapterId}/quiz-attempts`,
+      {
+        method: "POST",
+        body: { answers },
+      },
+    )
+
+    await refreshNuxtData()
+  } catch (error) {
+    console.error("Failed to save quiz attempt:", error)
+  } finally {
+    isSaving.value = false
+  }
+}
 </script>
 
 <template>
-  <section class="py-8">
+  <section v-if="quizzes?.length" class="py-8">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 class="text-xl font-semibold">Quiz</h2>
@@ -36,11 +83,20 @@ const correctAnswersCount = computed(
       </div>
     </header>
 
-    <UButton v-if="!showQuiz" class="mt-4" variant="soft" @click="showQuiz = true">
+    <UButton
+      v-if="!showQuiz"
+      class="mt-4"
+      variant="soft"
+      @click="
+        () => {
+          showQuiz = true
+        }
+      "
+    >
       Lihat Quiz
     </UButton>
 
-    <form v-if="showQuiz" class="mt-6 space-y-12" @submit.prevent="showResult = true">
+    <form v-if="showQuiz" class="mt-6 space-y-12" @submit.prevent="submitQuiz">
       <div v-for="(question, index) in quizzes" :key="question.id" class="">
         <p class="text-xs font-semibold uppercase tracking-[0.25em] text-toned">
           Soal {{ index + 1 }}
@@ -87,16 +143,34 @@ const correctAnswersCount = computed(
         Correct answers: {{ correctAnswersCount }} / {{ quizzes.length }}
       </div>
 
+      <div
+        v-if="latestAttempt && !showResult"
+        class="rounded-2xl border border-muted bg-elevated px-4 py-3 text-sm text-toned"
+      >
+        Skor terakhir: {{ latestAttempt.score }} / {{ latestAttempt.total }}
+      </div>
+
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <UButton
           v-if="quizzes"
           :disabled="!(quizCompleted && !showResult) || showResult"
+          :loading="isSaving"
           type="submit"
         >
           Lihat hasil
         </UButton>
 
-        <UButton class="mt-4" variant="soft" @click="showQuiz = false"> Tutup Quiz </UButton>
+        <UButton
+          class="mt-4"
+          variant="soft"
+          @click="
+            () => {
+              showQuiz = false
+            }
+          "
+        >
+          Tutup Quiz
+        </UButton>
       </div>
     </form>
   </section>

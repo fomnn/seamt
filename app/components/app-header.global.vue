@@ -70,8 +70,7 @@ async function logout() {
       />
 
       <template v-if="!loggedIn">
-        <UButton :to="localePath('auth-login')" variant="link"> {{ $t("common.login") }} </UButton>
-        <UButton :to="localePath('auth-signup')"> {{ $t("common.signup") }} </UButton>
+        <UButton :to="localePath('auth-login')"> {{ $t("common.login") }} </UButton>
       </template>
       <template v-else>
         <UPopover v-model:open="isOpenMenu">

@@ -1,12 +1,14 @@
-import { coursesTable, InsertCourse } from "#server/db/schema"
+import { coursesTable, type InsertCourse } from "#server/db/schema"
 import { UpdateCourseSchema } from "#shared/validations/course"
 import { eq } from "drizzle-orm"
-import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
+import * as v from "valibot"
 
 export default defineEventHandler(async (event) => {
   const db = useDatabase(event)
   const { courseId } = getValidatedRouterParamsByNames(event, "courseId")
-  const { topic, description, isPublic } = await readValidatedBody(event, UpdateCourseSchema.parse)
+  const { topic, description, isPublic } = await readValidatedBody(event, (body) =>
+    v.parse(UpdateCourseSchema, body),
+  )
 
   const session = await requireUserSession(event)
   const userId = session.user.id
@@ -41,13 +43,21 @@ export default defineEventHandler(async (event) => {
     userId,
   }
 
+  const chapters = await db.query.courseChaptersTable.findMany({
+    where: { courseId },
+    columns: { id: true },
+  })
+
   const [updatedCourse] = await db
     .update(coursesTable)
     .set(data)
     .where(eq(coursesTable.id, courseId))
     .returning()
 
-  await invalidateCachedHandler(CACHED_FUNCTION_NAMES.COURSE, courseId)
+  await invalidateCourseCaches(
+    courseId,
+    chapters.map((chapter) => chapter.id),
+  )
 
   return updatedCourse
 })

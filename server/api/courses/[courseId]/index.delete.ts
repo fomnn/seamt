@@ -1,6 +1,5 @@
 import { eq } from "drizzle-orm"
-import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
-import { coursesTable } from "~~/server/db/schema"
+import { courseAvailabilityTable, coursesTable } from "~~/server/db/schema"
 
 export default defineEventHandler(async (event) => {
   const { courseId } = getValidatedRouterParamsByNames(event, "courseId")
@@ -19,9 +18,20 @@ export default defineEventHandler(async (event) => {
     return null
   }
 
-  await db.delete(coursesTable).where(eq(coursesTable.id, courseId))
+  const chapters = await db.query.courseChaptersTable.findMany({
+    where: { courseId },
+    columns: { id: true },
+  })
 
-  await invalidateCachedFunction(CACHED_FUNCTION_NAMES.COURSE, courseId)
+  await db.batch([
+    db.delete(coursesTable).where(eq(coursesTable.id, courseId)),
+    db.delete(courseAvailabilityTable).where(eq(courseAvailabilityTable.courseId, courseId)),
+  ])
+
+  await invalidateCourseCaches(
+    courseId,
+    chapters.map((chapter) => chapter.id),
+  )
 
   setResponseStatus(event, 204)
 })

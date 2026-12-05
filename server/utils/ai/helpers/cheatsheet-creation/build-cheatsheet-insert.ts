@@ -1,4 +1,4 @@
-import type { CheatsheetInsert } from "~~/server/db/schema"
+import type { InsertCheatsheet } from "~~/server/db/schema"
 
 export function buildCheatsheetInsert({
   cheatsheetId,
@@ -8,7 +8,7 @@ export function buildCheatsheetInsert({
   cheatsheetId: string
   userId: string
   cheatsheet: { title: string; description: string }
-}): CheatsheetInsert {
+}): InsertCheatsheet {
   return {
     id: cheatsheetId,
     title: cheatsheet.title,

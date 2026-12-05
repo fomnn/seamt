@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { vAutoAnimate } from "@formkit/auto-animate"
 
-const { clearAllResources, setAsCompleted } = useRecentlyQueuedResourcesStore()
+const { clearAllResources, setAsCompleted, setAsFailed } = useRecentlyQueuedResourcesStore()
 const { recentlyQueuedCourses } = storeToRefs(useRecentlyQueuedResourcesStore())
 const { loggedIn } = useUserSession()
 const toast = useToast()
@@ -22,12 +22,23 @@ const { refresh, execute, status } = await useFetch("/api/check-queued-resources
     }
 
     const queuedResources = response._data
-    const courseIds = queuedResources.map((course) => course.courseId)
+    const queuedResourcesById = new Map(
+      queuedResources.map((resource) => [resource.courseId, resource]),
+    )
 
     for (const storedCourse of recentlyQueuedCourses.value.filter(
       (course) => course.status === "loading",
     )) {
-      if (!courseIds?.includes(storedCourse.courseId)) {
+      const resource = queuedResourcesById.get(storedCourse.courseId)
+
+      if (resource?.status === "failed") {
+        setAsFailed(storedCourse.courseId)
+        toast.add({
+          title: "Course generation failed",
+          description: `The course ${storedCourse.topic} failed to generate: ${resource.errorMessage ?? "please try again."}`,
+          color: "error",
+        })
+      } else if (!resource) {
         setAsCompleted(storedCourse.courseId)
         toast.add({
           title: "Course completed",
@@ -135,6 +146,7 @@ onUnmounted(() => {
               {{ course.topic }}
             </span>
             <span v-if="course.status === 'completed'" class="text-green-500"> ✓ </span>
+            <span v-else-if="course.status === 'failed'" class="text-red-500"> ✗ </span>
           </li>
         </ul>
       </div>

@@ -1,16 +1,37 @@
-import type { ModelMessage } from "ai"
+// oxlint-disable no-await-in-loop
+import type { QueueDispatcher } from "~~/server/types/queue"
 import type { Database } from "~~/server/utils/db"
 
-import { eq } from "drizzle-orm"
-import { MAX_SUBCHAPTER_GENERATION_ATTEMPTS } from "~~/server/constants/resource-creation"
-import * as prompts from "~~/server/utils/ai/prompts/course-creation-prompts"
-
-import type { SubChapterAttemptParams, SubChapterAttemptResult } from "./types"
-
-import { courseAvailabilityTable } from "../../db/schema"
-import { handleGenerationProcessingError } from "./common"
+import { and, eq, ne } from "drizzle-orm"
 import {
-  isGenerationSucceeded,
+  COURSE_GENERATION_DEADLINE_MS,
+  MAX_CHAPTERS_PER_COURSE,
+  MAX_SUBCHAPTERS_PER_CHAPTER,
+  MAX_SUBCHAPTER_GENERATION_ATTEMPTS,
+  MAX_SUBCHAPTER_HISTORY_FOR_PROMPT,
+  MIN_SUBCHAPTERS_PER_CHAPTER,
+} from "~~/server/constants/resource-creation"
+import * as prompts from "~~/server/utils/ai/prompts/course-creation-prompts"
+import { invalidateCourseCaches } from "~~/server/utils/course-cache"
+import { isRetryableGenerationError } from "~~/server/utils/generation-error"
+import {
+  markCourseChapterFailed,
+  markCourseGenerationFailed,
+} from "~~/server/utils/generation-status"
+
+import type { CreateCourseInput, GeneratedSubChapter } from "./types"
+
+import {
+  courseAvailabilityTable,
+  courseChaptersTable,
+  courseGenerationChaptersTable,
+  coursesTable,
+  courseSubChaptersTable,
+} from "../../db/schema"
+import { handleGenerationProcessingError } from "./common"
+import { normalizeHtmlContent, normalizeText } from "./helpers"
+import {
+  buildCourseInsert,
   buildSubChapterUserMessage,
   finalizeSuccessfulGeneration,
   generateChapterDescription,
@@ -18,256 +39,238 @@ import {
   generateCourseMetadata,
   generateSubChapter,
   handleGenerationFailure,
-  insertGeneratedCourseDataToDb,
+  insertGeneratedChapterDataToDb,
   partitionUniqueSubChapters,
 } from "./helpers/course-creation"
 
 globalThis.AI_SDK_LOG_WARNINGS = false
 
-async function getSubChapterGeneration({
-  chapterTitle,
-  previousTitlesHistory,
-  retryInstruction,
-  lastMessages,
-  attempt,
-  seenTitleSet,
-  seenContentSet,
-}: {
-  chapterTitle: string
-  previousTitlesHistory: string[]
-  retryInstruction: string
-  lastMessages: ModelMessage[]
-  attempt: number
-  seenTitleSet: Set<string>
-  seenContentSet: Set<string>
-}) {
-  const userMessage = buildSubChapterUserMessage({
-    chapterSubject: chapterTitle,
-    previousTitles: previousTitlesHistory,
-    retryInstruction: retryInstruction || undefined,
-  })
-
-  const subChaptersResult = await generateSubChapter({
-    userMessage,
-    systemMessage: prompts.generateChapterContentsPrompt,
-    previousMessages: lastMessages,
-    attempt,
-  })
-
-  const { unique, duplicates } = partitionUniqueSubChapters({
-    generated: subChaptersResult[0],
-    seenTitleSet,
-    seenContentSet,
-  })
-
-  return { unique, duplicates, messages: subChaptersResult[1] }
-}
-
-async function runSubChapterAttempt({
-  chapterTitle,
-  previousTitlesHistory,
-  retryInstruction,
-  lastMessages,
-  attempt,
-  seenTitleSet,
-  seenContentSet,
-}: SubChapterAttemptParams): Promise<SubChapterAttemptResult> {
-  const { unique, duplicates, messages } = await getSubChapterGeneration({
-    chapterTitle,
-    previousTitlesHistory,
-    retryInstruction,
-    lastMessages,
-    attempt,
-    seenTitleSet,
-    seenContentSet,
-  })
-
-  const payload = finalizeSuccessfulGeneration({
-    unique,
-    seenTitleSet,
-    seenContentSet,
-    previousTitlesHistory,
-    messages,
-  })
-
-  if (isGenerationSucceeded(unique, duplicates)) {
-    return {
-      success: true as const,
-      payload,
-    }
-  }
-
-  return {
-    success: false as const,
-    messages,
-    retryInstruction: handleGenerationFailure({
-      chapterTitle,
-      attempt,
-      duplicates,
-      unique,
-    }),
+function assertWithinDeadline(deadline: number) {
+  if (Date.now() > deadline) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: `Chapter generation exceeded its ${COURSE_GENERATION_DEADLINE_MS / 60_000} minute budget`,
+      data: { retryable: false },
+    })
   }
 }
 
 async function generateUniqueSubChapters({
   chapterTitle,
-  previousMessages,
   seenTitleSet,
   seenContentSet,
   previousTitlesHistory,
+  deadline,
 }: {
   chapterTitle: string
-  previousMessages: ModelMessage[]
   seenTitleSet: Set<string>
   seenContentSet: Set<string>
   previousTitlesHistory: string[]
+  deadline: number
 }) {
-  const attemptGeneration = async (
-    attempt: number,
-    retryInstruction: string,
-    lastMessages: ModelMessage[],
-  ): Promise<ReturnType<typeof finalizeSuccessfulGeneration>> => {
-    if (attempt >= MAX_SUBCHAPTER_GENERATION_ATTEMPTS) {
-      throw createError({
-        statusCode: 500,
-        message: `Failed to generate unique subchapters for chapter "${chapterTitle}" after ${MAX_SUBCHAPTER_GENERATION_ATTEMPTS} attempts`,
-      })
-    }
+  const acceptedSubChapters: GeneratedSubChapter[] = []
+  const acceptedTitleSet = new Set<string>()
+  const acceptedContentSet = new Set<string>()
+  let retryInstruction = ""
 
-    const result = await runSubChapterAttempt({
-      chapterTitle,
-      previousTitlesHistory,
-      retryInstruction,
-      lastMessages,
+  for (let attempt = 0; attempt < MAX_SUBCHAPTER_GENERATION_ATTEMPTS; attempt++) {
+    assertWithinDeadline(deadline)
+
+    const userMessage = buildSubChapterUserMessage({
+      chapterSubject: chapterTitle,
+      previousTitles: previousTitlesHistory,
+      retryInstruction: retryInstruction || undefined,
+    })
+
+    const [generated] = await generateSubChapter({
+      userMessage,
+      systemMessage: prompts.generateChapterContentsPrompt,
       attempt,
+    })
+
+    const { unique, duplicates } = partitionUniqueSubChapters({
+      generated,
       seenTitleSet,
       seenContentSet,
     })
 
-    if (result.success) {
-      return result.payload
+    const rejected = [...duplicates]
+
+    for (const subChapter of unique) {
+      const normalizedTitle = normalizeText(subChapter.title)
+      const normalizedContent = normalizeHtmlContent(subChapter.content)
+
+      if (acceptedTitleSet.has(normalizedTitle) || acceptedContentSet.has(normalizedContent)) {
+        rejected.push(subChapter)
+        continue
+      }
+
+      acceptedSubChapters.push(subChapter)
+      acceptedTitleSet.add(normalizedTitle)
+      acceptedContentSet.add(normalizedContent)
     }
 
-    return attemptGeneration(attempt + 1, result.retryInstruction, result.messages)
+    if (acceptedSubChapters.length >= MIN_SUBCHAPTERS_PER_CHAPTER) {
+      // Only register subchapters once the chapter is actually good enough, so a
+      // failed attempt does not poison the dedup sets for the retry.
+      const finalSubChapters = acceptedSubChapters.slice(0, MAX_SUBCHAPTERS_PER_CHAPTER)
+
+      finalizeSuccessfulGeneration({
+        acceptedSubChapters: finalSubChapters,
+        seenTitleSet,
+        seenContentSet,
+        previousTitlesHistory,
+      })
+
+      return finalSubChapters
+    }
+
+    retryInstruction = handleGenerationFailure({
+      chapterTitle,
+      attempt,
+      duplicates: rejected,
+      unique: acceptedSubChapters,
+    })
   }
 
-  return await attemptGeneration(0, "", previousMessages)
+  throw createError({
+    statusCode: 500,
+    statusMessage: `Failed to generate enough unique subchapters for chapter "${chapterTitle}" after ${MAX_SUBCHAPTER_GENERATION_ATTEMPTS} attempts`,
+    data: { retryable: false },
+  })
 }
 
 async function generateChapterContent({
   chapterTitle,
   chapterIndex,
-  totalChapters,
-  previousMessages,
   seenTitleSet,
   seenContentSet,
   previousTitlesHistory,
+  deadline,
 }: {
   chapterTitle: { subject: string }
   chapterIndex: number
-  totalChapters: number
-  previousMessages: ModelMessage[]
   seenTitleSet: Set<string>
   seenContentSet: Set<string>
   previousTitlesHistory: string[]
+  deadline: number
 }) {
+  assertWithinDeadline(deadline)
+
   const chapterDescriptionResult = await generateChapterDescription({
     chapterTitle: chapterTitle.subject,
-    previousMessages,
   })
 
-  const [subChapters, subChapterMessages] = await generateUniqueSubChapters({
+  const subChapters = await generateUniqueSubChapters({
     chapterTitle: chapterTitle.subject,
-    previousMessages: chapterDescriptionResult[1],
     seenTitleSet,
     seenContentSet,
     previousTitlesHistory,
+    deadline,
   })
 
-  const quizzesResult = await generateChapterQuizzes({
-    subChapters,
-    previousMessages: subChapterMessages,
-  })
-
-  console.log(`Generated chapter ${chapterIndex + 1} of ${totalChapters}`)
+  const quizzesResult = await generateChapterQuizzes({ subChapters })
 
   return {
-    chapter: {
-      order: chapterIndex + 1,
-      description: chapterDescriptionResult[0].description,
-      title: chapterTitle.subject,
-      subChapters,
-      quizzes: quizzesResult[0],
-    },
-    messages: quizzesResult[1],
+    order: chapterIndex + 1,
+    title: chapterTitle.subject,
+    description: chapterDescriptionResult[0].description,
+    subChapters,
+    quizzes: quizzesResult[0],
   }
 }
 
-export type GeneratedChapter = Awaited<ReturnType<typeof generateChapterContent>>["chapter"]
+export type GeneratedChapter = Awaited<ReturnType<typeof generateChapterContent>>
 export type GeneratedCourse = {
   course: { topic: string; description: string }
   chapters: GeneratedChapter[]
 }
 
-async function generateAllChapters({
-  chapterTitles,
-  initialMessages,
-}: {
-  chapterTitles: Array<{ subject: string }>
-  initialMessages: ModelMessage[]
-}): Promise<GeneratedChapter[]> {
-  const chapters: GeneratedChapter[] = []
-  const seenTitleSet = new Set<string>()
-  const seenContentSet = new Set<string>()
-  const previousTitlesHistory: string[] = []
-
-  await chapterTitles.reduce<Promise<ModelMessage[]>>(
-    async (messagesPromise, chapterTitle, index) => {
-      const previousMessages = await messagesPromise
-
-      if (!chapterTitle) {
-        console.error(`Chapter title ${index + 1} is missing`)
-        return previousMessages
-      }
-
-      try {
-        const result = await generateChapterContent({
-          chapterTitle,
-          chapterIndex: index,
-          totalChapters: chapterTitles.length,
-          previousMessages,
-          seenTitleSet,
-          seenContentSet,
-          previousTitlesHistory,
-        })
-
-        chapters.push(result.chapter)
-        return result.messages
-      } catch (error) {
-        console.error(`Failed to generate chapter ${index + 1}: ${chapterTitle?.subject}`, error)
-        throw error
-      }
-    },
-    Promise.resolve(initialMessages),
-  )
+function dedupeChapterTitles(chapters: Array<{ order: number; subject: string }>) {
+  const seen = new Set<string>()
 
   return chapters
+    .toSorted((a, b) => a.order - b.order)
+    .filter((chapter) => {
+      const subject = chapter.subject?.trim()
+
+      if (!subject) {
+        return false
+      }
+
+      const key = normalizeText(subject)
+
+      if (seen.has(key)) {
+        return false
+      }
+
+      seen.add(key)
+      return true
+    })
+    .map((chapter) => ({ subject: chapter.subject.trim() }))
 }
 
-export async function generateCourse(topic: string): Promise<GeneratedCourse> {
-  const metadata = await generateCourseMetadata(topic)
+async function finalizeCourse(db: Database, courseId: string, chapterIds: string[]) {
+  const now = new Date()
 
-  const chapters = await generateAllChapters({
-    chapterTitles: metadata.chapterTitles,
-    initialMessages: metadata.messages,
+  await db.batch([
+    db
+      .update(courseAvailabilityTable)
+      .set({ status: "generated", errorMessage: null })
+      .where(eq(courseAvailabilityTable.courseId, courseId)),
+    db.update(coursesTable).set({ publishedAt: now }).where(eq(coursesTable.id, courseId)),
+  ])
+
+  await invalidateCourseCaches(courseId, chapterIds)
+  console.log(`Generated course with id ${courseId}`)
+}
+
+async function continueCourseGeneration({
+  courseId,
+  order,
+  userId,
+  visibility,
+  db,
+  dispatch,
+}: {
+  courseId: string
+  order: number
+  userId: string
+  visibility: "public" | "private"
+  db: Database
+  dispatch: QueueDispatcher
+}) {
+  const generationChapters = await db.query.courseGenerationChaptersTable.findMany({
+    where: { courseId },
+    orderBy: { order: "asc" },
   })
 
-  return {
-    course: {
-      topic,
-      description: metadata.description,
-    },
-    chapters,
+  const nextChapter = generationChapters.find(
+    (chapter) => chapter.order > order && chapter.status !== "generated",
+  )
+
+  if (nextChapter) {
+    await dispatch({
+      type: "generate_course_chapter",
+      courseId,
+      order: nextChapter.order,
+      userId,
+      visibility,
+    })
+    return
+  }
+
+  if (generationChapters.every((chapter) => chapter.status === "generated")) {
+    await finalizeCourse(
+      db,
+      courseId,
+      generationChapters.map((chapter) => chapter.id),
+    )
+    return
+  }
+
+  if (generationChapters.some((chapter) => chapter.status === "failed")) {
+    await markCourseGenerationFailed(db, courseId, "One or more chapters failed to generate")
   }
 }
 
@@ -277,36 +280,213 @@ export async function processCourseCreation({
   userId,
   visibility,
   db,
-}: CreateCourseInput & { db: Database }) {
+  dispatch,
+}: CreateCourseInput & { db: Database; dispatch: QueueDispatcher }) {
   try {
-    console.info(`Processing course creation for topic ${topic}`)
-    const generatedCourseData = await generateCourse(topic)
-    console.log(`Generated ${generatedCourseData.chapters.length} chapters with subchapters`)
-
-    if (!generatedCourseData.chapters || generatedCourseData.chapters.length === 0) {
-      throw createError({ statusCode: 500, message: "No chapters generated" })
-    }
-
-    await insertGeneratedCourseDataToDb({
-      courseId,
-      userId,
-      data: generatedCourseData,
-      db,
-      visibility,
+    const availability = await db.query.courseAvailabilityTable.findFirst({
+      where: { courseId },
     })
 
-    console.log(`Generated course with id ${courseId} and topic ${topic}`)
-  } catch (error) {
-    try {
-      await db
-        .update(courseAvailabilityTable)
-        .set({
-          status: "failed",
+    if (!availability || availability.status !== "in_progress") {
+      return
+    }
+
+    const existingCourse = await db.query.coursesTable.findFirst({
+      where: { id: courseId },
+      columns: { id: true },
+    })
+
+    if (existingCourse) {
+      // Metadata was committed before a crash/retry. Duplicate chapter messages
+      // are idempotent, so (re)queueing the first chapter is safe.
+      await dispatch({
+        type: "generate_course_chapter",
+        courseId,
+        order: 1,
+        userId,
+        visibility,
+      })
+      return
+    }
+
+    console.info(`Processing course metadata for topic ${topic}`)
+    const metadata = await generateCourseMetadata(topic)
+    const chapterTitles = dedupeChapterTitles(metadata.chapterTitles).slice(
+      0,
+      MAX_CHAPTERS_PER_COURSE,
+    )
+
+    if (chapterTitles.length === 0) {
+      throw createError({
+        statusCode: 500,
+        statusMessage: "No chapters generated",
+        data: { retryable: false },
+      })
+    }
+
+    const generationChapters = chapterTitles.map((chapter, index) => ({
+      id: crypto.randomUUID(),
+      courseId,
+      order: index + 1,
+      title: chapter.subject,
+      status: "in_progress" as const,
+    }))
+    const courseDataToInsert = buildCourseInsert({
+      courseId,
+      userId,
+      course: { topic, description: metadata.description },
+    })
+
+    await db.batch([
+      db
+        .insert(coursesTable)
+        .values({
+          ...courseDataToInsert,
+          isPublic: visibility === "public",
+          publishedAt: null,
         })
-        .where(eq(courseAvailabilityTable.courseId, courseId))
-      console.error(`Updated course ${courseId} status to failed`)
-    } catch (updateError) {
-      console.error("Failed to update course availability status", updateError)
+        .onConflictDoNothing(),
+      ...generationChapters.map((chapter) =>
+        db.insert(courseGenerationChaptersTable).values(chapter).onConflictDoNothing(),
+      ),
+      db
+        .update(courseAvailabilityTable)
+        .set({ status: "in_progress", errorMessage: null })
+        .where(eq(courseAvailabilityTable.courseId, courseId)),
+    ])
+
+    console.log(`Queued ${generationChapters.length} chapters for course ${courseId}`)
+
+    await dispatch({
+      type: "generate_course_chapter",
+      courseId,
+      order: 1,
+      userId,
+      visibility,
+    })
+  } catch (error) {
+    if (!isRetryableGenerationError(error)) {
+      await markCourseGenerationFailed(db, courseId, error)
+    }
+
+    handleGenerationProcessingError(error)
+  }
+}
+
+export async function processCourseChapterCreation({
+  courseId,
+  order,
+  userId,
+  visibility,
+  db,
+  dispatch,
+}: {
+  courseId: string
+  order: number
+  userId: string
+  visibility: "public" | "private"
+  db: Database
+  dispatch: QueueDispatcher
+}) {
+  try {
+    const availability = await db.query.courseAvailabilityTable.findFirst({
+      where: { courseId },
+    })
+
+    if (!availability || availability.status !== "in_progress") {
+      return
+    }
+
+    const generationChapters = await db.query.courseGenerationChaptersTable.findMany({
+      where: { courseId },
+      orderBy: { order: "asc" },
+    })
+    const generationChapter = generationChapters.find((chapter) => chapter.order === order)
+
+    if (!generationChapter) {
+      console.warn(`Generation chapter ${order} not found for course ${courseId}`)
+      return
+    }
+
+    if (generationChapter.status === "failed") {
+      await markCourseGenerationFailed(
+        db,
+        courseId,
+        generationChapter.errorMessage ?? "Chapter generation failed",
+      )
+      return
+    }
+
+    const course = await db.query.coursesTable.findFirst({
+      where: { id: courseId },
+    })
+
+    if (!course) {
+      await markCourseGenerationFailed(db, courseId, "Course row not found")
+      return
+    }
+
+    if (generationChapter.status !== "generated") {
+      const deadline = Date.now() + COURSE_GENERATION_DEADLINE_MS
+      const existingSubChapters = await db
+        .select({
+          title: courseSubChaptersTable.title,
+          content: courseSubChaptersTable.content,
+        })
+        .from(courseSubChaptersTable)
+        .innerJoin(
+          courseChaptersTable,
+          eq(courseSubChaptersTable.chapterId, courseChaptersTable.id),
+        )
+        .where(
+          and(
+            eq(courseChaptersTable.courseId, courseId),
+            ne(courseChaptersTable.id, generationChapter.id),
+          ),
+        )
+
+      const seenTitleSet = new Set(
+        existingSubChapters.map((subChapter) => normalizeText(subChapter.title)),
+      )
+      const seenContentSet = new Set(
+        existingSubChapters.map((subChapter) => normalizeHtmlContent(subChapter.content)),
+      )
+      const previousTitlesHistory = existingSubChapters
+        .slice(-MAX_SUBCHAPTER_HISTORY_FOR_PROMPT)
+        .map((subChapter) => subChapter.title)
+
+      const chapter = await generateChapterContent({
+        chapterTitle: { subject: generationChapter.title },
+        chapterIndex: order - 1,
+        seenTitleSet,
+        seenContentSet,
+        previousTitlesHistory,
+        deadline,
+      })
+
+      await insertGeneratedChapterDataToDb({
+        chapterId: generationChapter.id,
+        courseId,
+        chapter,
+        db,
+      })
+
+      console.log(
+        `Generated chapter ${order} of ${generationChapters.length} for course ${courseId}`,
+      )
+    }
+
+    await continueCourseGeneration({
+      courseId,
+      order,
+      userId,
+      visibility,
+      db,
+      dispatch,
+    })
+  } catch (error) {
+    if (!isRetryableGenerationError(error)) {
+      await markCourseChapterFailed(db, courseId, order, error)
     }
 
     handleGenerationProcessingError(error)

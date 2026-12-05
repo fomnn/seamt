@@ -12,12 +12,12 @@ const { content, title } = defineProps<{
     <h2 class="text-xl font-semibold mb-4">
       {{ title }}
     </h2>
-    <div id="content-container" v-html="content" />
+    <div class="content-container" v-html="content" />
   </article>
 </template>
 
 <style lang="scss">
-#content-container {
+.content-container {
   h1 {
     font-size: 1.5rem;
     line-height: 1.2;

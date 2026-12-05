@@ -1,4 +1,4 @@
-import type { CheatsheetSectionEntryInsert } from "~~/server/db/schema"
+import type { InsertCheatsheetSectionEntry } from "~~/server/db/schema"
 
 export function collectSectionEntriesInserts({
   section,
@@ -15,7 +15,7 @@ export function collectSectionEntriesInserts({
     }>
   }
   sectionId: string
-}): CheatsheetSectionEntryInsert[] {
+}): InsertCheatsheetSectionEntry[] {
   if (!section.entries || !Array.isArray(section.entries)) {
     console.error(`Section ${section.order} has no entries or invalid entries format`)
     throw createError({
@@ -24,7 +24,7 @@ export function collectSectionEntriesInserts({
     })
   }
 
-  return section.entries.reduce<CheatsheetSectionEntryInsert[]>((acc, entry) => {
+  return section.entries.reduce<InsertCheatsheetSectionEntry[]>((acc, entry) => {
     if (!entry.title || !entry.content) {
       console.error(`Entry ${entry.order} in section ${section.order} is missing title or content`)
       return acc
