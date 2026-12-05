@@ -9,7 +9,6 @@
     "preview": "pnpm run build && wrangler dev",
     "deploy": "pnpm run build && wrangler deploy",
     "postinstall": "nuxt prepare",
-    "commit": "cz",
     "test": "echo 'No tests yet'",
     "cf-typegen": "wrangler types ./shared/worker-configuration.d.ts",
     "lint": "oxlint",
@@ -22,7 +21,7 @@
     "db:migrate:remote": "pnpm run db:migrate --remote"
   },
   "dependencies": {
-    "@ai-sdk/deepseek": "^2.0.20",
+    "@ai-sdk/deepseek": "^2.0.84",
     "@formkit/auto-animate": "^0.9.0",
     "@nuxt/fonts": "1.2.2",
     "@nuxt/icon": "2.6.5",
@@ -34,40 +33,33 @@
     "@pinia/nuxt": "0.11.3",
     "@tailwindcss/vite": "^4.3.5",
     "@valibot/to-json-schema": "^1.8.1",
-    "@vueuse/core": "^14.2.1",
+    "@vueuse/core": "^14.4.0",
     "@vueuse/nuxt": "14.2.0",
-    "@vueuse/router": "^14.2.1",
-    "ai": "^6.0.89",
-    "animejs": "^4.3.6",
+    "@vueuse/router": "^14.4.0",
+    "ai": "^6.0.343",
+    "animejs": "^4.5.0",
     "consola": "^3.4.2",
     "drizzle-orm": "1.0.0-rc.6",
     "nuxt": "^4.7.1",
     "nuxt-auth-utils": "0.5.28",
     "pinia": "^3.0.4",
     "valibot": "^1.6.0",
-    "vue": "^3.5.28",
+    "vue": "^3.5.47",
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "^1.2.91",
-    "@types/node": "^25.2.3",
-    "commitizen": "^4.3.1",
-    "cz-conventional-changelog": "^3.3.0",
+    "@iconify-json/lucide": "^1.2.164",
+    "@types/node": "^25.9.12",
     "drizzle-kit": "1.0.0-rc.6",
     "oxfmt": "^0.32.0",
-    "oxlint": "^1.48.0",
+    "oxlint": "^1.96.0",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.21.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "vue-tsc": "^3.3.11",
-    "wrangler": "^4.69.0"
+    "vue-tsc": "^3.3.14",
+    "wrangler": "^4.171.0"
   },
-  "config": {
-    "commitizen": {
-      "path": "./node_modules/cz-conventional-changelog"
-    }
-  },
-  "packageManager": "pnpm@10.30.2+sha512.36cdc707e7b7940a988c9c1ecf88d084f8514b5c3f085f53a2e244c2921d3b2545bc20dd4ebe1fc245feec463bb298aecea7a63ed1f7680b877dc6379d8d0cb4",
+  "packageManager": "pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32",
   "pnpm": {
     "overrides": {
       "citty": "0.1.6"

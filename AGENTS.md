@@ -26,7 +26,7 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 - Format: `pnpm fmt` / `pnpm fmt:check` (**oxfmt**, not Prettier). Style: no semicolons, 2-space indent, imports auto-sorted. Existing code is oxfmt-formatted — keep it that way. `*.md` and generated/migration files are ignored by oxfmt.
 - Typecheck: `pnpm typecheck` (`nuxt typecheck`, needs `.nuxt` present).
 - Tests: none exist (`pnpm test` echoes a placeholder). Do not invent a test setup.
-- Commits: `pnpm commit` (commitizen, conventional commits). The release workflow was removed — CI only deploys, so releases are currently manual/none. Use conventional types anyway.
+- Commits: use conventional commit types (`feat`, `fix`, `chore`, ...). The release workflow was removed — CI only deploys, so releases are currently manual/none.
 - Worker types: `pnpm cf-typegen` regenerates `shared/worker-configuration.d.ts` from `wrangler.jsonc`. Re-run after changing bindings; don't hand-edit that file.
 
 ## Where things live

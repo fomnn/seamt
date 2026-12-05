@@ -21,7 +21,7 @@ watch(
         opacity: [0, 1],
         translateX: [-16, 0],
         duration: 500,
-        delay: (_, i) => 300 + i * 80,
+        delay: (_, i) => 300 + (i ?? 0) * 80,
         ease: "outQuad",
       })
     }

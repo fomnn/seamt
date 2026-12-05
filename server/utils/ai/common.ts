@@ -118,14 +118,14 @@ function addAdditionalProperties(value: unknown): unknown {
 function parseJsonResponse(text: string): unknown {
   const withoutFence = text
     .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "")
+    .replace(/^```(?:json)?\s*/iu, "")
+    .replace(/\s*```$/u, "")
     .trim()
 
   try {
     return JSON.parse(withoutFence)
   } catch {
-    const start = withoutFence.search(/[[{]/)
+    const start = withoutFence.search(/[[{]/u)
     const end = Math.max(withoutFence.lastIndexOf("]"), withoutFence.lastIndexOf("}"))
 
     if (start === -1 || end === -1) {
