@@ -29,14 +29,10 @@ jobs:
           secrets: |
             NUXT_DEEPSEEK_API_KEY
             NUXT_SESSION_PASSWORD
-            SENTRY_DSN
-            SENTRY_AUTH_TOKEN
             NUXT_OAUTH_GOOGLE_CLIENT_ID
             NUXT_OAUTH_GOOGLE_CLIENT_SECRET
         env:
           NUXT_DEEPSEEK_API_KEY: ${{ secrets.NUXT_DEEPSEEK_API_KEY }}
           NUXT_SESSION_PASSWORD: ${{ secrets.NUXT_SESSION_PASSWORD }}
-          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           NUXT_OAUTH_GOOGLE_CLIENT_ID: ${{ secrets.NUXT_OAUTH_GOOGLE_CLIENT_ID }}
           NUXT_OAUTH_GOOGLE_CLIENT_SECRET: ${{ secrets.NUXT_OAUTH_GOOGLE_CLIENT_SECRET }}

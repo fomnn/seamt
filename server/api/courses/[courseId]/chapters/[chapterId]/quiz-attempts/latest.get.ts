@@ -1,13 +1,15 @@
-import { z } from "zod"
+import * as v from "valibot"
 
-const QuizAttemptParamsSchema = z.object({
-  courseId: z.string(),
-  chapterId: z.string(),
+const QuizAttemptParamsSchema = v.object({
+  courseId: v.string(),
+  chapterId: v.string(),
 })
 
 export default eventHandler(async (event) => {
   const db = useDatabase(event)
-  const { chapterId } = await getValidatedRouterParams(event, QuizAttemptParamsSchema.parse)
+  const { chapterId } = await getValidatedRouterParams(event, (params) =>
+    v.parse(QuizAttemptParamsSchema, params),
+  )
   const { user } = await getUserSession(event)
 
   if (!user) {

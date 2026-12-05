@@ -66,7 +66,7 @@ export default defineNuxtConfig({
     // @ts-ignore
     plugins: [tailwindcss()],
     optimizeDeps: {
-      include: ["animejs", "zod"],
+      include: ["animejs", "valibot"],
     },
   },
 

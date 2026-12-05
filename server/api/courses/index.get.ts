@@ -1,16 +1,15 @@
-import z from "zod/v4"
+import * as v from "valibot"
 
-const getCoursesQuerySchema = z.object({
-  mine: z
-    .enum(["true", "false", "1", "0"])
-    .optional()
-    .default("false")
-    .transform((value) => value === "true" || value === "1"),
+const getCoursesQuerySchema = v.object({
+  mine: v.pipe(
+    v.optional(v.picklist(["true", "false", "1", "0"]), "false"),
+    v.transform((value) => value === "true" || value === "1"),
+  ),
 })
 
 export default eventHandler(async (event) => {
   const db = useDatabase(event.context.cloudflare.env.DB)
-  const { mine } = await getValidatedQuery(event, getCoursesQuerySchema.parse)
+  const { mine } = await getValidatedQuery(event, (query) => v.parse(getCoursesQuerySchema, query))
 
   const session = await getUserSession(event)
 

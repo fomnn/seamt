@@ -1,17 +1,21 @@
 import type { ModelMessage } from "ai"
 
 import { createDeepSeek } from "@ai-sdk/deepseek"
-import { AISDKError, generateText, Output } from "ai"
+import { toJsonSchema } from "@valibot/to-json-schema"
+import { AISDKError, generateText, jsonSchema, Output } from "ai"
 import { DrizzleError, DrizzleQueryError } from "drizzle-orm"
-import { z } from "zod"
+import * as v from "valibot"
 
-export type GenerateAiResult<T extends z.ZodTypeAny = z.ZodTypeAny> = [z.infer<T>, ModelMessage[]]
+export type GenerateAiResult<T extends v.GenericSchema = v.GenericSchema> = [
+  v.InferOutput<T>,
+  ModelMessage[],
+]
 
 const runtimeConfig = useRuntimeConfig()
 
 const deepseek = createDeepSeek({ apiKey: runtimeConfig.deepseekApiKey })
 
-export async function generateAI<T extends z.ZodTypeAny = z.ZodTypeAny>({
+export async function generateAI<T extends v.GenericSchema = v.GenericSchema>({
   objectSchema,
   userMessage,
   systemMessage,
@@ -43,30 +47,72 @@ export async function generateAI<T extends z.ZodTypeAny = z.ZodTypeAny>({
     messages,
   }
 
-  let validatedOutput: z.infer<T>
+  let validatedOutput: v.InferOutput<T>
 
-  if (objectSchema instanceof z.ZodArray) {
+  if (v.isOfType("array", objectSchema)) {
     // DeepSeek only enables `json_object` mode and never enforces the JSON schema,
     // so it returns a bare array (which is what the prompts request). The AI SDK
     // array output expects `{ elements: [...] }` and rejects the bare array, so
     // read the raw text and validate it against the schema ourselves.
     const { text } = await generateText(modelOptions)
 
-    validatedOutput = objectSchema.parse(unwrapArrayOutput(parseJsonResponse(text))) as z.infer<T>
+    validatedOutput = parseOutput(objectSchema, unwrapArrayOutput(parseJsonResponse(text)))
   } else {
+    // The AI SDK requires a JSON Schema for structured output, which valibot
+    // schemas do not provide on their own, so convert it at this boundary.
     const { output } = await generateText({
       ...modelOptions,
-      output: Output.object({ schema: objectSchema }),
+      output: Output.object({
+        schema: jsonSchema(() => toOutputJsonSchema(objectSchema)),
+      }),
     })
 
-    validatedOutput = objectSchema.parse(output) as z.infer<T>
+    validatedOutput = parseOutput(objectSchema, output)
   }
 
   if (label) {
     console.log(`Generated ${label} for ${userMessage}`)
   }
 
-  return [validatedOutput, messages] as [z.infer<T>, ModelMessage[]]
+  return [validatedOutput, messages] as [v.InferOutput<T>, ModelMessage[]]
+}
+
+function parseOutput<T extends v.GenericSchema>(schema: T, value: unknown): v.InferOutput<T> {
+  const result = v.safeParse(schema, value)
+
+  if (!result.success) {
+    throw new v.ValiError(result.issues)
+  }
+
+  return result.output
+}
+
+function toOutputJsonSchema<T extends v.GenericSchema>(schema: T): ReturnType<typeof toJsonSchema> {
+  // The zod schemas this replaced converted to JSON Schema with
+  // `additionalProperties: false` on every object; keep the model prompt identical.
+  return addAdditionalProperties(toJsonSchema(schema, { target: "draft-07" })) as ReturnType<
+    typeof toJsonSchema
+  >
+}
+
+function addAdditionalProperties(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => addAdditionalProperties(item))
+  }
+
+  if (value !== null && typeof value === "object") {
+    const result = Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, addAdditionalProperties(item)]),
+    )
+
+    if (result.type === "object" && !("additionalProperties" in result)) {
+      result.additionalProperties = false
+    }
+
+    return result
+  }
+
+  return value
 }
 
 function parseJsonResponse(text: string): unknown {

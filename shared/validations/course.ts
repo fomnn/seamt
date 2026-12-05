@@ -1,9 +1,11 @@
-import { z } from "zod"
+import * as v from "valibot"
 
-export const CreateCourseSchema = z.object({
-  topic: z.string().min(3).max(100),
-  description: z.string().min(3).max(1000),
-  isPublic: z.boolean(),
-})
+const courseFields = {
+  topic: v.pipe(v.string(), v.minLength(3), v.maxLength(100)),
+  description: v.pipe(v.string(), v.minLength(3), v.maxLength(1000)),
+  isPublic: v.boolean(),
+}
 
-export const UpdateCourseSchema = CreateCourseSchema.clone()
+export const CreateCourseSchema = v.object(courseFields)
+
+export const UpdateCourseSchema = v.object(courseFields)

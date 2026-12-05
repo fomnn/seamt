@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { z } from "zod"
+import type { InferOutput } from "valibot"
 import type { GenerationBodySchema } from "~~/shared/validations/course-creation"
 
 const { t } = useI18n()
@@ -23,7 +23,7 @@ function submitGenerateCourseButtonClicked(type: GenerationType) {
 async function generateCourse() {
   isLoading.value = true
 
-  const body: z.infer<typeof GenerationBodySchema> = {
+  const body: InferOutput<typeof GenerationBodySchema> = {
     topic: topic.value,
     type: generationType,
     visibility: visibility.value,

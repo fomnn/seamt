@@ -1,5 +1,6 @@
 import type { H3Event } from "h3"
 
+import * as v from "valibot"
 import {
   courseAvailabilityTable,
   cheatsheetAvailabilityTable,
@@ -13,7 +14,9 @@ import type { GeneratedCourse } from "../utils/ai"
 import type { GeneratedCheatsheet, GeneratedSubChapter } from "../utils/ai/types"
 
 export default eventHandler(async (event) => {
-  const { topic, type, visibility } = await readValidatedBody(event, GenerationBodySchema.parse)
+  const { topic, type, visibility } = await readValidatedBody(event, (body) =>
+    v.parse(GenerationBodySchema, body),
+  )
   const { user } = await requireUserSession(event)
 
   const db = useDatabase(event.context.cloudflare.env.DB)

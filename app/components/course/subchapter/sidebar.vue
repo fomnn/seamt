@@ -60,7 +60,10 @@ const totalChapters = computed(() => progress.value?.totalChapters ?? chapters.v
                 'border-accented bg-linear-to-br from-transparent from-45% via-s-pink/30 via-70% to-s-purple/55 to-80% text-toned':
                   chapterData.id === activeChapterId,
               }"
-              :to="`/courses/${route.params.courseId}/chapters/${chapterData.id}`"
+              :to="{
+                name: 'courses-courseId-chapters-chapterId',
+                params: { courseId: route.params.courseId, chapterId: chapterData.id },
+              }"
             >
               <span class="flex flex-col gap-1">
                 <span>{{ $t("sidebar.chapter") }} {{ chapterData.order }}</span>

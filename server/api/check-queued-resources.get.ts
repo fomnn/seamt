@@ -1,7 +1,7 @@
-import { z } from "zod"
+import * as v from "valibot"
 
-const querySchema = z.object({
-  courseIds: z.union([z.string(), z.array(z.string())]).optional(),
+const querySchema = v.object({
+  courseIds: v.optional(v.union([v.string(), v.array(v.string())])),
 })
 
 export default defineEventHandler(async (event) => {
@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
 
   const session = await requireUserSession(event)
 
-  const { courseIds } = await getValidatedQuery(event, querySchema.parse)
+  const { courseIds } = await getValidatedQuery(event, (query) => v.parse(querySchema, query))
 
   if (!courseIds) {
     return []

@@ -1,14 +1,13 @@
-import { z } from "zod"
+import * as v from "valibot"
 import { cachedQuizzesByChapterId } from "~~/server/db/queries/quiz"
 
-const CourseChapterQuizzesParamsSchema = z.object({
-  chapterId: z.string(),
+const CourseChapterQuizzesParamsSchema = v.object({
+  chapterId: v.string(),
 })
 
 export default eventHandler(async (event) => {
-  const { chapterId } = await getValidatedRouterParams(
-    event,
-    CourseChapterQuizzesParamsSchema.parse,
+  const { chapterId } = await getValidatedRouterParams(event, (params) =>
+    v.parse(CourseChapterQuizzesParamsSchema, params),
   )
 
   const quizzes = await cachedQuizzesByChapterId(event, chapterId)

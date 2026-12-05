@@ -5,6 +5,7 @@
   "insertFinalNewline": true,
   "experimentalSortImports": {},
   "ignorePatterns": [
+    ".kilo/**",
     "api-collection/*",
     "migrations/*",
     "server/db/migrations/**",

@@ -1,12 +1,14 @@
-import { z } from "zod"
+import * as v from "valibot"
 
-const CourseProgressParamsSchema = z.object({
-  courseId: z.string(),
+const CourseProgressParamsSchema = v.object({
+  courseId: v.string(),
 })
 
 export default eventHandler(async (event) => {
   const db = useDatabase(event)
-  const { courseId } = await getValidatedRouterParams(event, CourseProgressParamsSchema.parse)
+  const { courseId } = await getValidatedRouterParams(event, (params) =>
+    v.parse(CourseProgressParamsSchema, params),
+  )
   const { user } = await getUserSession(event)
 
   if (!user) {

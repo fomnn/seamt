@@ -1,28 +1,27 @@
 import { chapterProgressTable, quizAttemptsTable } from "#server/db/schema"
 import { eq } from "drizzle-orm"
-import { z } from "zod"
+import * as v from "valibot"
 
-const QuizAttemptParamsSchema = z.object({
-  courseId: z.string(),
-  chapterId: z.string(),
+const QuizAttemptParamsSchema = v.object({
+  courseId: v.string(),
+  chapterId: v.string(),
 })
 
-const QuizAttemptBodySchema = z.object({
-  answers: z.array(
-    z.object({
-      quizId: z.string(),
-      answer: z.string(),
+const QuizAttemptBodySchema = v.object({
+  answers: v.array(
+    v.object({
+      quizId: v.string(),
+      answer: v.string(),
     }),
   ),
 })
 
 export default eventHandler(async (event) => {
   const db = useDatabase(event)
-  const { courseId, chapterId } = await getValidatedRouterParams(
-    event,
-    QuizAttemptParamsSchema.parse,
+  const { courseId, chapterId } = await getValidatedRouterParams(event, (params) =>
+    v.parse(QuizAttemptParamsSchema, params),
   )
-  const { answers } = await readValidatedBody(event, QuizAttemptBodySchema.parse)
+  const { answers } = await readValidatedBody(event, (body) => v.parse(QuizAttemptBodySchema, body))
   const { user } = await requireUserSession(event)
 
   const quizzes = await db.query.courseQuizzesTable.findMany({

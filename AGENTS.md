@@ -14,7 +14,6 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 - **Auth**: `nuxt-auth-utils`, **Google OAuth only** — no email/password.
 - **i18n**: `@nuxtjs/i18n` with locales `en` (default) + `id`.
 - **AI**: Vercel AI SDK v6 + `@ai-sdk/deepseek` (`deepseek-chat`).
-- **Sentry**: CI passes `SENTRY_DSN` / `SENTRY_AUTH_TOKEN`, but no Sentry SDK or plugin is currently wired in the app — don't assume error reporting exists.
 
 ## Commands
 
@@ -27,7 +26,7 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 - Format: `pnpm fmt` / `pnpm fmt:check` (**oxfmt**, not Prettier). Style: no semicolons, 2-space indent, imports auto-sorted. Existing code is oxfmt-formatted — keep it that way. `*.md` and generated/migration files are ignored by oxfmt.
 - Typecheck: `pnpm typecheck` (`nuxt typecheck`, needs `.nuxt` present).
 - Tests: none exist (`pnpm test` echoes a placeholder). Do not invent a test setup.
-- Commits: `pnpm commit` (commitizen, conventional commits). `.releaserc.json` and the semantic-release deps remain, but the release workflow was removed — CI only deploys, so releases are currently manual/none. Use conventional types anyway.
+- Commits: `pnpm commit` (commitizen, conventional commits). The release workflow was removed — CI only deploys, so releases are currently manual/none. Use conventional types anyway.
 - Worker types: `pnpm cf-typegen` regenerates `shared/worker-configuration.d.ts` from `wrangler.jsonc`. Re-run after changing bindings; don't hand-edit that file.
 
 ## Where things live
@@ -36,7 +35,7 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 - `server/db/schema.ts` — single-file Drizzle schema + `defineRelations`; `server/db/queries/*` — `cachedFunction`-wrapped read helpers; `server/db/migrations/<ts>_<name>/` — one folder per migration.
 - `server/utils/**` — auto-imported helpers (`db`, `cache`, `queue`, `validation`, `logger`, `ai/`).
 - `server/plugins/resource-creation-consumer.ts` — queue consumer. `server/constants/` — cache names + generation constants. `server/types/queue.ts` — queue message union.
-- `shared/validations/**` — zod schemas reused by both server and client; `shared/types/**` — cross-boundary types.
+- `shared/validations/**` — valibot schemas reused by both server and client; `shared/types/**` — cross-boundary types.
 - Cloudflare bindings arrive as `event.context.cloudflare.env` (`DB`, `RESOURCE_CREATION_QUEUE`); KV is reached indirectly via `useStorage("cache")`. That context type is hand-written in `shared/env.d.ts`.
 - `app/pages/`, `app/components/`, `app/composables/`, `app/stores/`, `app/middleware/`, `app/layouts/` — standard Nuxt auto-import layout.
 - Path aliases: `~~/` = repo root, `~/` = `app/` (Nuxt 4 layout), plus `#server/` and `#shared/`. All resolve — match the file's existing style when editing.
@@ -62,7 +61,7 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 
 - `POST /api/generate` validates the body, writes an availability row (`course_availability_table` / `cheatsheet_availability_table`, status `in_progress`) and enqueues `generate_course` / `generate_cheatsheet` onto `RESOURCE_CREATION_QUEUE`. The consumer is `server/plugins/resource-creation-consumer.ts` (Nitro `cloudflare:queue` hook) → `processQueueMessage` → helpers in `server/utils/ai/`. Generation does **not** run inside the request in prod.
 - In dev (`import.meta.dev`) `POST /api/generate` runs the consumer logic inline via `event.waitUntil` (the Nuxt dev server has no queue consumer). With `NUXT_SIMULATE_GENERATION=1` it instead inserts dummy data ~10s after the request. Real queue consumption only happens in the deployed Worker or `pnpm preview` (`wrangler dev`).
-- `generateAI` (`server/utils/ai/common.ts`) calls DeepSeek through the AI SDK. Object schemas go through `Output.object`; `z.ZodArray` schemas skip schema enforcement, so the raw text (code fences stripped) is parsed and validated manually — prompts must ask for a bare JSON array.
+- `generateAI` (`server/utils/ai/common.ts`) calls DeepSeek through the AI SDK. Object schemas go through `Output.object`, so valibot schemas are converted to JSON Schema with `toJsonSchema` and wrapped in the AI SDK's `jsonSchema()` helper at that boundary, then the result is validated with valibot. Array schemas skip `Output.object`: the raw text (code fences stripped) is parsed and validated manually with `v.safeParse`, because the AI SDK array output expects `{ elements: [...] }` and rejects the bare JSON array — prompts must ask for a bare JSON array.
 - Client-side progress: `app/components/floating-section.global.vue` polls `GET /api/check-queued-resources` and drives the Pinia `RecentlyQueuedResources` store; `GET /api/queued-resources` backs `app/pages/resources/queued.vue`.
 
 ## Conventions
@@ -73,14 +72,14 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 - Auth middleware: `guest-only.global.ts` (redirects logged-in users away from `auth-*`) and `auth-only.ts` (redirects guests to login with `?redirect=`).
 - Google OAuth auto-creates user + profile on first login (`server/routes/auth/google.get.ts`).
 - i18n: keep `i18n/locales/en.json` and `id.json` in sync (same keys). Default locale `en` uses unprefixed URLs, `id` is prefixed; no custom strategy is set. Use `useLocalePath()` / `localePath()` for internal links, and the typed helpers in `app/composables/locale-route.ts` (`getDynamicLocalePath`, `useTypedLocaleRoute`, `useCurrentUnLocaleRouteName`) when you need typed route names/params.
-- Shared validation lives in `shared/validations/` (zod v4) and is reused by both server and client. Both `zod` and `zod/v4` import styles appear; they resolve to the same v4 API, so don't "fix" one into the other wholesale.
+- Shared validation lives in `shared/validations/` (valibot v1) and is reused by both server and client. Use `import * as v from "valibot"`; valibot has no method-style `.parse`, so wrap it in a callback (e.g. `readValidatedBody(event, (body) => v.parse(Schema, body))`).
 - Per-user features (quiz attempts, chapter progress) live in `quiz_attempts_table` / `chapter_progress_table` and are **not** `cachedFunction`-cached. Progress updates go through `PUT /api/courses/:courseId/chapters/:chapterId/progress` (`visit`/`complete`/`uncomplete`); quiz results via `POST .../quiz-attempts` (which also marks the chapter complete).
 - Design direction: simple but polished, aesthetic and modern. Primary color `blue`, secondary `purple`, neutral `zinc` (`app/app.config.ts`); dark mode is the default preference.
 
 ## Environment / secrets
 
 - Local dev needs `.env` at minimum with `NUXT_SESSION_PASSWORD` (session encryption). Google login needs `NUXT_OAUTH_GOOGLE_CLIENT_ID` / `NUXT_OAUTH_GOOGLE_CLIENT_SECRET`; AI generation needs `NUXT_DEEPSEEK_API_KEY`; `NUXT_SIMULATE_GENERATION=1` fakes generation. Copy `.env.example` to start.
-- Prod secrets (`NUXT_DEEPSEEK_API_KEY`, `NUXT_SESSION_PASSWORD`, OAuth keys, and the currently-unused Sentry pair) are set in CI via `wrangler-action` secrets — never commit them.
+- Prod secrets (`NUXT_DEEPSEEK_API_KEY`, `NUXT_SESSION_PASSWORD`, OAuth keys) are set in CI via `wrangler-action` secrets — never commit them.
 
 ## Repo caveats
 

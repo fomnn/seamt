@@ -1,3 +1,4 @@
+import type { RouteLocationNamedI18n, RouteMap } from "vue-router"
 import type { RouteNamedMapI18n } from "vue-router/auto-routes"
 
 export function useTypedLocaleRoute<T extends keyof RouteNamedMapI18n>(_t: T) {
@@ -12,7 +13,7 @@ export function useCurrentUnLocaleRouteName() {
   const route = useRoute()
   const routeBaseName = useRouteBaseName()
 
-  return typeof route.name === "string" ? routeBaseName(route.name) : undefined
+  return typeof route.name === "string" ? routeBaseName(route.name as keyof RouteMap) : undefined
 }
 
 export function getDynamicLocalePath<
@@ -21,5 +22,5 @@ export function getDynamicLocalePath<
 >(pathname: T, params: U): string {
   const localePath = useLocalePath()
 
-  return localePath({ name: pathname, params })
+  return localePath({ name: pathname, params } as RouteLocationNamedI18n)
 }

@@ -1,13 +1,15 @@
-import { z } from "zod"
+import * as v from "valibot"
 import { cachedChaptersByCourseId } from "~~/server/db/queries/chapter"
 import { cachedCourse } from "~~/server/db/queries/course"
 
-const CourseChaptersParamsSchema = z.object({
-  courseId: z.string(),
+const CourseChaptersParamsSchema = v.object({
+  courseId: v.string(),
 })
 
 export default eventHandler(async (event) => {
-  const { courseId } = await getValidatedRouterParams(event, CourseChaptersParamsSchema.parse)
+  const { courseId } = await getValidatedRouterParams(event, (params) =>
+    v.parse(CourseChaptersParamsSchema, params),
+  )
 
   const session = await getUserSession(event)
 

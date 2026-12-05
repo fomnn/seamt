@@ -70,6 +70,17 @@ const previousChapterId = currentChapterOrder
   : undefined
 const nextChapterId = currentChapterOrder ? chapters.value?.[currentChapterOrder]?.id : undefined
 
+const chapterRoute = (chapterId: string) => ({
+  name: "courses-courseId-chapters-chapterId" as const,
+  params: { courseId: route.params.courseId, chapterId },
+})
+const previousChapterRoute = previousChapterId ? chapterRoute(previousChapterId) : undefined
+const nextChapterRoute = nextChapterId ? chapterRoute(nextChapterId) : undefined
+const overviewRoute = {
+  name: "courses-courseId-overview" as const,
+  params: { courseId: route.params.courseId },
+}
+
 definePageMeta({
   layout: "detail-course",
 })
@@ -134,7 +145,7 @@ useSeoMeta({
             v-if="previousChapterId && currentChapterOrder > 1"
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 px-3 sm:px-4 py-2 font-semibold transition hover:border-white/40"
             prefetch
-            :to="`/courses/${route.params.courseId}/chapters/${previousChapterId}`"
+            :to="previousChapterRoute"
           >
             <span class="hidden sm:inline">←</span>
             <span class="sm:hidden">←</span>
@@ -148,7 +159,7 @@ useSeoMeta({
           <div v-else class="" />
           <NuxtLinkLocale
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 px-3 sm:px-4 py-2 font-semibold transition hover:border-white/40"
-            :to="`/courses/${route.params.courseId}/overview`"
+            :to="overviewRoute"
           >
             <span class="hidden sm:inline">{{
               $t("pages.course-chapter.navigation.all_chapters")
@@ -157,12 +168,11 @@ useSeoMeta({
               $t("pages.course-chapter.navigation.all_chapters_short")
             }}</span>
           </NuxtLinkLocale>
-          <!-- @vue-ignore RouteNamedMapI18n is not typed correctly, idk why -->
           <NuxtLinkLocale
             v-if="currentChapterOrder < totalChapters && nextChapterId"
             class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white px-3 sm:px-4 py-2 font-semibold text-slate-900 transition hover:bg-slate-200"
             prefetch
-            :to="`/courses/${route.params.courseId}/chapters/${nextChapterId}`"
+            :to="nextChapterRoute"
           >
             <span class="hidden sm:inline">{{ $t("pages.course-chapter.navigation.next") }} →</span>
             <span class="sm:hidden">{{ $t("pages.course-chapter.navigation.next_short") }} →</span>

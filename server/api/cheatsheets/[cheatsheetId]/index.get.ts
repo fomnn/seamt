@@ -1,17 +1,16 @@
 import type { EventHandlerRequest, H3Event } from "h3"
 
-import { z } from "zod"
+import * as v from "valibot"
 
-const DetailCheatsheetParamsSchema = z.object({
-  cheatsheetId: z.string(),
+const DetailCheatsheetParamsSchema = v.object({
+  cheatsheetId: v.string(),
 })
 
 export default defineCachedEventHandler(
   async (event) => {
     const db = useDatabase(event.context.cloudflare.env.DB)
-    const { cheatsheetId } = await getValidatedRouterParams(
-      event,
-      DetailCheatsheetParamsSchema.parse,
+    const { cheatsheetId } = await getValidatedRouterParams(event, (params) =>
+      v.parse(DetailCheatsheetParamsSchema, params),
     )
 
     const cheatsheet = await db.query.cheatsheetsTable.findFirst({

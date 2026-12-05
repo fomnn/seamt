@@ -1,23 +1,24 @@
 import { chapterProgressTable } from "#server/db/schema"
 import { eq } from "drizzle-orm"
-import { z } from "zod"
+import * as v from "valibot"
 
-const ChapterProgressParamsSchema = z.object({
-  courseId: z.string(),
-  chapterId: z.string(),
+const ChapterProgressParamsSchema = v.object({
+  courseId: v.string(),
+  chapterId: v.string(),
 })
 
-const ChapterProgressBodySchema = z.object({
-  action: z.enum(["visit", "complete", "uncomplete"]),
+const ChapterProgressBodySchema = v.object({
+  action: v.picklist(["visit", "complete", "uncomplete"]),
 })
 
 export default eventHandler(async (event) => {
   const db = useDatabase(event)
-  const { courseId, chapterId } = await getValidatedRouterParams(
-    event,
-    ChapterProgressParamsSchema.parse,
+  const { courseId, chapterId } = await getValidatedRouterParams(event, (params) =>
+    v.parse(ChapterProgressParamsSchema, params),
   )
-  const { action } = await readValidatedBody(event, ChapterProgressBodySchema.parse)
+  const { action } = await readValidatedBody(event, (body) =>
+    v.parse(ChapterProgressBodySchema, body),
+  )
   const { user } = await requireUserSession(event)
 
   const existing = await db.query.chapterProgressTable.findFirst({
