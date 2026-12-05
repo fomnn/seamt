@@ -1,45 +1,28 @@
-import type { EventHandlerRequest, H3Event } from "h3"
-
 import * as v from "valibot"
+import { cachedCheatsheet } from "~~/server/db/queries/cheatsheet"
 
 const DetailCheatsheetParamsSchema = v.object({
   cheatsheetId: v.string(),
 })
 
-export default defineCachedEventHandler(
-  async (event) => {
-    const db = useDatabase(event.context.cloudflare.env.DB)
-    const { cheatsheetId } = await getValidatedRouterParams(event, (params) =>
-      v.parse(DetailCheatsheetParamsSchema, params),
-    )
+export default eventHandler(async (event) => {
+  const { cheatsheetId } = await getValidatedRouterParams(event, (params) =>
+    v.parse(DetailCheatsheetParamsSchema, params),
+  )
+  const session = await getUserSession(event)
 
-    const cheatsheet = await db.query.cheatsheetsTable.findFirst({
-      where: {
-        id: cheatsheetId,
-      },
-      with: {
-        sections: {
-          with: {
-            entries: true,
-          },
-        },
-      },
+  const cheatsheet = await cachedCheatsheet(event, cheatsheetId)
+
+  if (!cheatsheet) {
+    throw createError({ statusCode: 404, statusMessage: "Cheatsheet not found" })
+  }
+
+  if (!cheatsheet.isPublic && session.user?.id !== cheatsheet.userId) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: "You are not allowed to access this cheatsheet",
     })
+  }
 
-    if (!cheatsheet) {
-      throw createError({ statusCode: 404, statusMessage: "Cheatsheet not found" })
-    }
-
-    return cheatsheet
-  },
-  {
-    name: "cheatsheet",
-    getKey: (event: H3Event<EventHandlerRequest>) => {
-      const cheatsheetId = getRouterParam(event, "cheatsheetId")!
-      return cheatsheetId
-    },
-    // 30 days
-    maxAge: 60 * 60 * 24 * 30,
-    swr: false,
-  },
-)
+  return cheatsheet
+})

@@ -1,6 +1,5 @@
-import { chapterProgressTable } from "#server/db/schema"
-import { eq } from "drizzle-orm"
 import * as v from "valibot"
+import { cachedChapter } from "~~/server/db/queries/chapter"
 
 const ChapterProgressParamsSchema = v.object({
   courseId: v.string(),
@@ -21,32 +20,21 @@ export default eventHandler(async (event) => {
   )
   const { user } = await requireUserSession(event)
 
-  const existing = await db.query.chapterProgressTable.findFirst({
-    where: {
-      userId: user.id,
-      courseId,
-      chapterId,
-    },
-  })
+  const chapter = await cachedChapter(event, chapterId)
 
-  if (existing) {
-    await db
-      .update(chapterProgressTable)
-      .set({
-        lastVisitedAt: new Date(),
-        ...(action === "complete" ? { completedAt: existing.completedAt ?? new Date() } : {}),
-        ...(action === "uncomplete" ? { completedAt: null } : {}),
-      })
-      .where(eq(chapterProgressTable.id, existing.id))
-  } else {
-    await db.insert(chapterProgressTable).values({
-      userId: user.id,
-      courseId,
-      chapterId,
-      lastVisitedAt: new Date(),
-      completedAt: action === "complete" ? new Date() : null,
-    })
+  if (!chapter || chapter.courseId !== courseId) {
+    throw createError({ statusCode: 404, statusMessage: "Chapter not found" })
   }
+
+  await requireVisibleCourse(event, courseId)
+
+  await upsertChapterProgress({
+    db,
+    userId: user.id,
+    courseId,
+    chapterId,
+    action,
+  })
 
   return sendNoContent(event)
 })

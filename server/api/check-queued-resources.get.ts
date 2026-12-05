@@ -35,6 +35,7 @@ export default defineEventHandler(async (event) => {
       courseId: true,
       topic: true,
       status: true,
+      errorMessage: true,
       createdAt: true,
     },
   })
@@ -53,7 +54,7 @@ export default defineEventHandler(async (event) => {
   if (staleResources.length > 0) {
     await db
       .update(courseAvailabilityTable)
-      .set({ status: "failed" })
+      .set({ status: "failed", errorMessage: "Generation timed out" })
       .where(
         inArray(
           courseAvailabilityTable.id,
@@ -64,8 +65,9 @@ export default defineEventHandler(async (event) => {
 
   const staleIds = new Set(staleResources.map((resource) => resource.id))
 
-  return queuedResources.map((resource) => ({
-    ...resource,
-    status: staleIds.has(resource.id) ? ("failed" as const) : resource.status,
-  }))
+  return queuedResources.map((resource) =>
+    staleIds.has(resource.id)
+      ? { ...resource, status: "failed" as const, errorMessage: "Generation timed out" }
+      : resource,
+  )
 })

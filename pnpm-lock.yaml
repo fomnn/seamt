@@ -86,6 +86,9 @@ importers:
       vue-router:
         specifier: ^5.6.1
         version: 5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@3.0.4(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.98.0)(sass@1.98.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.47(typescript@5.9.3))
+      xss:
+        specifier: ^1.0.17
+        version: 1.0.17
     devDependencies:
       '@iconify-json/lucide':
         specifier: ^1.2.164
@@ -6445,8 +6448,8 @@ packages:
     resolution: {integrity: sha512-c16PKLIRxBYpR3jSWsdS7SFp0COm5SOQdiFjY818dYFHJbMGuLBszpF07LBWmOS1uzrHa9VGdynsEgoeKy0oOQ==}
     engines: {node: '>=20'}
 
-  xss@1.0.15:
-    resolution: {integrity: sha512-FVdlVVC67WOIPvfOwhoMETV72f6GbW7aOabBC3WxN/oUdoEMDyLz4OgRv5/gck2ZeNqEQu+Tb0kloovXOfpYVg==}
+  xss@1.0.17:
+    resolution: {integrity: sha512-+SEr5IDSgTBnhT6bnnf0mVRHT91+HU517zkahLNhkWLz8retCgeR1YDT4OknLiExA5+chn2Wy7z3KyjvnD8A2w==}
     engines: {node: '>= 0.10.0'}
     hasBin: true
 
@@ -10105,8 +10108,7 @@ snapshots:
   css-what@7.0.0:
     optional: true
 
-  cssfilter@0.0.10:
-    optional: true
+  cssfilter@0.0.10: {}
 
   cssnano@9.9.0(postcss@8.5.34):
     dependencies:
@@ -10868,7 +10870,7 @@ snapshots:
       svgo: 4.1.0
       ufo: 1.6.4
       unstorage: 1.17.5(@azure/identity@4.14.1)(db0@0.3.4(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.10.0)(mssql@11.0.1)(valibot@1.6.0(typescript@5.9.3))(zod@4.3.6)))(ioredis@5.10.1)
-      xss: 1.0.15
+      xss: 1.0.17
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -13297,11 +13299,10 @@ snapshots:
       is-wsl: 3.1.1
       powershell-utils: 0.2.1
 
-  xss@1.0.15:
+  xss@1.0.17:
     dependencies:
       commander: 2.20.3
       cssfilter: 0.0.10
-    optional: true
 
   y-protocols@1.0.7(yjs@13.6.30):
     dependencies:

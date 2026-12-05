@@ -1,5 +1,7 @@
 import type { InsertCourseQuiz } from "~~/server/db/schema"
 
+import { MAX_QUIZZES_PER_CHAPTER } from "~~/server/constants/resource-creation"
+
 import type { GeneratedChapter } from "../../course-creation"
 
 export function collectQuizInserts({
@@ -17,13 +19,23 @@ export function collectQuizInserts({
     })
   }
 
-  return chapter.quizzes.reduce<InsertCourseQuiz[]>((acc, quiz) => {
-    if (!quiz.question || !quiz.options || !quiz.answer || !quiz.explanation) {
-      console.warn(`Invalid quiz data in chapter "${chapter.title}"`, quiz)
-      return acc
+  const quizzes: InsertCourseQuiz[] = []
+
+  for (const quiz of chapter.quizzes) {
+    const hasValidShape =
+      quiz.question &&
+      quiz.explanation &&
+      typeof quiz.answer === "string" &&
+      Array.isArray(quiz.options) &&
+      quiz.options.length === 4 &&
+      quiz.options.includes(quiz.answer)
+
+    if (!hasValidShape) {
+      console.warn(`Skipping invalid quiz in chapter "${chapter.title}"`, quiz)
+      continue
     }
 
-    acc.push({
+    quizzes.push({
       chapterId,
       question: quiz.question,
       options: quiz.options,
@@ -31,6 +43,14 @@ export function collectQuizInserts({
       explanation: quiz.explanation,
     })
 
-    return acc
-  }, [])
+    if (quizzes.length >= MAX_QUIZZES_PER_CHAPTER) {
+      break
+    }
+  }
+
+  if (quizzes.length === 0) {
+    console.warn(`Chapter "${chapter.title}" produced no valid quizzes`)
+  }
+
+  return quizzes
 }

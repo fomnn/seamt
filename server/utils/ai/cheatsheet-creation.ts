@@ -3,6 +3,8 @@ import type { Database } from "~~/server/utils/db"
 import { eq } from "drizzle-orm"
 import { createError } from "h3"
 import { cheatsheetAvailabilityTable } from "~~/server/db/schema"
+import { isRetryableGenerationError } from "~~/server/utils/generation-error"
+import { markCheatsheetGenerationFailed } from "~~/server/utils/generation-status"
 
 import type { CreateCheatsheetInput, GeneratedCheatsheet } from "./types"
 
@@ -48,6 +50,27 @@ export async function processCheatsheetCreation({
   db,
 }: CreateCheatsheetInput & { db: Database }) {
   try {
+    const availability = await db.query.cheatsheetAvailabilityTable.findFirst({
+      where: { cheatsheetId },
+    })
+
+    if (!availability || availability.status !== "in_progress") {
+      return
+    }
+
+    const existingCheatsheet = await db.query.cheatsheetsTable.findFirst({
+      where: { id: cheatsheetId },
+      columns: { id: true },
+    })
+
+    if (existingCheatsheet) {
+      await db
+        .update(cheatsheetAvailabilityTable)
+        .set({ status: "generated", errorMessage: null })
+        .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId))
+      return
+    }
+
     const generatedCheatsheetData = await generateCheatsheet(topic)
     console.log(`Generated ${generatedCheatsheetData.sections.length} sections with entries`)
 
@@ -64,16 +87,8 @@ export async function processCheatsheetCreation({
     })
     console.log(`Generated cheatsheet with id ${cheatsheetId} and topic ${topic}`)
   } catch (error) {
-    try {
-      await db
-        .update(cheatsheetAvailabilityTable)
-        .set({
-          status: "failed",
-        })
-        .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId))
-      console.log(`Updated cheatsheet ${cheatsheetId} status to failed`)
-    } catch (updateError) {
-      console.error("Failed to update cheatsheet availability status", updateError)
+    if (!isRetryableGenerationError(error)) {
+      await markCheatsheetGenerationFailed(db, cheatsheetId, error)
     }
 
     handleGenerationProcessingError(error)

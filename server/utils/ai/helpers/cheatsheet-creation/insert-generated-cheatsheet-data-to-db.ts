@@ -39,31 +39,23 @@ export async function insertGeneratedCheatsheetDataToDb({
     cheatsheetId,
   })
 
-  // Update status first to ensure we track the attempt
-  await db
-    .update(cheatsheetAvailabilityTable)
-    .set({
-      status: "generated",
-    })
-    .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId))
-
-  // Insert the cheatsheet
-  await db.insert(cheatsheetsTable).values({
-    ...cheatsheetDataToInsert,
-    isPublic: visibility === "public",
-  })
-
-  // Insert all sections in parallel
-  await Promise.all(
-    sectionEntities.sections.map((sectionData) =>
+  // D1 runs the batch as one transaction. Deleting first makes a retry after an
+  // interrupted insert idempotent (the delete cascades to sections/entries).
+  await db.batch([
+    db.delete(cheatsheetsTable).where(eq(cheatsheetsTable.id, cheatsheetId)),
+    db.insert(cheatsheetsTable).values({
+      ...cheatsheetDataToInsert,
+      isPublic: visibility === "public",
+    }),
+    ...sectionEntities.sections.map((sectionData) =>
       db.insert(cheatsheetSectionsTable).values(sectionData),
     ),
-  )
-
-  // Insert all section entries in parallel
-  await Promise.all(
-    sectionEntities.sectionEntries.map((entryData) =>
+    ...sectionEntities.sectionEntries.map((entryData) =>
       db.insert(cheatsheetSectionEntriesTable).values(entryData),
     ),
-  )
+    db
+      .update(cheatsheetAvailabilityTable)
+      .set({ status: "generated", errorMessage: null })
+      .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId)),
+  ])
 }

@@ -11,6 +11,8 @@ export default eventHandler(async (event) => {
   )
   const { user } = await getUserSession(event)
 
+  await requireVisibleCourse(event, courseId)
+
   if (!user) {
     return null
   }

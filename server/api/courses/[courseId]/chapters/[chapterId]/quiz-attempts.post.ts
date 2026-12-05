@@ -1,6 +1,6 @@
-import { chapterProgressTable, quizAttemptsTable } from "#server/db/schema"
-import { eq } from "drizzle-orm"
+import { quizAttemptsTable } from "#server/db/schema"
 import * as v from "valibot"
+import { cachedChapter } from "~~/server/db/queries/chapter"
 
 const QuizAttemptParamsSchema = v.object({
   courseId: v.string(),
@@ -24,6 +24,14 @@ export default eventHandler(async (event) => {
   const { answers } = await readValidatedBody(event, (body) => v.parse(QuizAttemptBodySchema, body))
   const { user } = await requireUserSession(event)
 
+  const chapter = await cachedChapter(event, chapterId)
+
+  if (!chapter || chapter.courseId !== courseId) {
+    throw createError({ statusCode: 404, statusMessage: "Chapter not found" })
+  }
+
+  await requireVisibleCourse(event, courseId)
+
   const quizzes = await db.query.courseQuizzesTable.findMany({
     where: {
       chapterId,
@@ -37,20 +45,22 @@ export default eventHandler(async (event) => {
     })
   }
 
-  const quizzesById = new Map(quizzes.map((quiz) => [quiz.id, quiz]))
+  const answersByQuizId = new Map(answers.map(({ quizId, answer }) => [quizId, answer]))
 
-  const results = answers.map(({ quizId, answer }) => {
-    const quiz = quizzesById.get(quizId)
-
-    return {
-      quizId,
-      correct: quiz ? quiz.answer === answer : false,
-      correctAnswer: quiz?.answer ?? null,
-      explanation: quiz?.explanation ?? null,
-    }
-  })
+  const results = quizzes.map((quiz) => ({
+    quizId: quiz.id,
+    correct: answersByQuizId.get(quiz.id) === quiz.answer,
+    correctAnswer: quiz.answer,
+    explanation: quiz.explanation,
+  }))
 
   const score = results.filter((result) => result.correct).length
+  const submittedAnswers = quizzes
+    .filter((quiz) => answersByQuizId.has(quiz.id))
+    .map((quiz) => ({
+      quizId: quiz.id,
+      answer: answersByQuizId.get(quiz.id) ?? "",
+    }))
 
   const [attempt] = await db
     .insert(quizAttemptsTable)
@@ -60,11 +70,17 @@ export default eventHandler(async (event) => {
       chapterId,
       score,
       total: quizzes.length,
-      answers,
+      answers: submittedAnswers,
     })
     .returning()
 
-  await markChapterComplete(db, courseId, chapterId, user.id)
+  await upsertChapterProgress({
+    db,
+    userId: user.id,
+    courseId,
+    chapterId,
+    action: "complete",
+  })
 
   return {
     score,
@@ -73,33 +89,3 @@ export default eventHandler(async (event) => {
     attempt,
   }
 })
-
-async function markChapterComplete(
-  db: Database,
-  courseId: string,
-  chapterId: string,
-  userId: string,
-) {
-  const existing = await db.query.chapterProgressTable.findFirst({
-    where: {
-      userId,
-      courseId,
-      chapterId,
-    },
-  })
-
-  if (existing) {
-    await db
-      .update(chapterProgressTable)
-      .set({ completedAt: existing.completedAt ?? new Date() })
-      .where(eq(chapterProgressTable.id, existing.id))
-    return
-  }
-
-  await db.insert(chapterProgressTable).values({
-    userId,
-    courseId,
-    chapterId,
-    completedAt: new Date(),
-  })
-}

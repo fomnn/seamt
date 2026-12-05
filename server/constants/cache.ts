@@ -4,4 +4,5 @@ export enum CACHED_FUNCTION_NAMES {
   COURSE_CHAPTER = "courseChapter",
   COURSE_CHAPTER_QUIZZES = "courseChapterQuizzes",
   COURSE_CHAPTER_SUBCHAPTERS = "courseChapterSubChapters",
+  CHEATSHEET = "cheatsheet",
 }

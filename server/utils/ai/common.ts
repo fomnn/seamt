@@ -6,6 +6,7 @@ import { AISDKError, generateText, jsonSchema, Output } from "ai"
 import { DrizzleError, DrizzleQueryError } from "drizzle-orm"
 import * as v from "valibot"
 import { AI_CALL_TIMEOUT_MS } from "~~/server/constants/resource-creation"
+import { isRetryableGenerationError } from "~~/server/utils/generation-error"
 
 export type GenerateAiResult<T extends v.GenericSchema = v.GenericSchema> = [
   v.InferOutput<T>,
@@ -178,7 +179,6 @@ function unwrapArrayOutput(value: unknown): unknown {
 }
 
 export function handleGenerationProcessingError(error: unknown) {
-  // retry if error is AISDKError or unknown error, if the error is DrizzleQueryError, do not retry
   if (error instanceof AISDKError) {
     console.log("AI SDK Error", {
       message: error.message,
@@ -186,7 +186,6 @@ export function handleGenerationProcessingError(error: unknown) {
       stack: error.stack,
       cause: error.cause,
     })
-    throw error
   } else if (error instanceof DrizzleQueryError) {
     console.log("Drizzle Query Error", {
       message: error.message,
@@ -203,7 +202,7 @@ export function handleGenerationProcessingError(error: unknown) {
       stack: error.stack,
     })
   } else if (error instanceof v.ValiError) {
-    // A malformed AI response is not transient: retrying the whole course would
+    // A malformed AI response is not transient: retrying the whole job would
     // regenerate everything and likely fail the same way. Leave the availability
     // row as failed instead of asking the queue to retry it.
     console.log("AI output validation error", {
@@ -211,6 +210,9 @@ export function handleGenerationProcessingError(error: unknown) {
     })
   } else {
     console.error("Unknown error", error)
+  }
+
+  if (isRetryableGenerationError(error)) {
     throw error
   }
 }

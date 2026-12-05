@@ -13,7 +13,9 @@ export default eventHandler(async (event) => {
           status: "in_progress",
         },
         {
-          status: "generated",
+          status: {
+            in: ["generated", "failed"],
+          },
           createdAt: {
             gte: new Date(Date.now() - 1000 * 60 * 60 * 24),
           },
@@ -30,7 +32,9 @@ export default eventHandler(async (event) => {
           status: "in_progress",
         },
         {
-          status: "generated",
+          status: {
+            in: ["generated", "failed"],
+          },
           createdAt: {
             gte: new Date(Date.now() - 1000 * 60 * 60 * 24),
           },
@@ -58,7 +62,7 @@ export default eventHandler(async (event) => {
   if (staleCourses.length > 0) {
     await db
       .update(courseAvailabilityTable)
-      .set({ status: "failed" })
+      .set({ status: "failed", errorMessage: "Generation timed out" })
       .where(
         inArray(
           courseAvailabilityTable.id,
@@ -70,7 +74,7 @@ export default eventHandler(async (event) => {
   if (staleCheatsheets.length > 0) {
     await db
       .update(cheatsheetAvailabilityTable)
-      .set({ status: "failed" })
+      .set({ status: "failed", errorMessage: "Generation timed out" })
       .where(
         inArray(
           cheatsheetAvailabilityTable.id,
@@ -86,10 +90,14 @@ export default eventHandler(async (event) => {
 
   const resourcesAvailability = [
     ...coursesAvailability.map((resource) =>
-      staleIds.has(resource.id) ? { ...resource, status: "failed" as const } : resource,
+      staleIds.has(resource.id)
+        ? { ...resource, status: "failed" as const, errorMessage: "Generation timed out" }
+        : resource,
     ),
     ...cheatsheetsAvailability.map((resource) =>
-      staleIds.has(resource.id) ? { ...resource, status: "failed" as const } : resource,
+      staleIds.has(resource.id)
+        ? { ...resource, status: "failed" as const, errorMessage: "Generation timed out" }
+        : resource,
     ),
   ].toSorted((a, b) => {
     if (!a.createdAt || !b.createdAt) {

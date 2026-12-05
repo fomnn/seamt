@@ -1,6 +1,7 @@
 import type { H3Event } from "h3"
 
 import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
+import { sanitizeGeneratedHtml } from "~~/server/utils/sanitize-html"
 
 export const cachedSubChaptersByChapterId = cachedFunction(
   async (event: H3Event, chapterId: string) => {
@@ -10,9 +11,17 @@ export const cachedSubChaptersByChapterId = cachedFunction(
       where: {
         chapterId,
       },
+      orderBy: {
+        order: "asc",
+      },
     })
 
-    return subChapters
+    // Sanitize before caching so legacy rows generated before the sanitizer
+    // existed are also stored in a safe form.
+    return subChapters.map((subChapter) => ({
+      ...subChapter,
+      content: sanitizeGeneratedHtml(subChapter.content),
+    }))
   },
   {
     name: CACHED_FUNCTION_NAMES.COURSE_CHAPTER_SUBCHAPTERS,

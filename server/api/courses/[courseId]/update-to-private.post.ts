@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm"
-import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
 import { coursesTable } from "~~/server/db/schema"
 
 export default defineEventHandler(async (event) => {
@@ -22,6 +21,11 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  const chapters = await db.query.courseChaptersTable.findMany({
+    where: { courseId },
+    columns: { id: true },
+  })
+
   await db
     .update(coursesTable)
     .set({
@@ -29,7 +33,10 @@ export default defineEventHandler(async (event) => {
     })
     .where(eq(coursesTable.id, courseId))
 
-  await invalidateCachedFunction(CACHED_FUNCTION_NAMES.COURSE, courseId)
+  await invalidateCourseCaches(
+    courseId,
+    chapters.map((chapter) => chapter.id),
+  )
 
   setResponseStatus(event, 204)
 })

@@ -1,14 +1,33 @@
+import { MAX_QUIZ_CONTEXT_CHARS_PER_SUBCHAPTER } from "~~/server/constants/resource-creation"
+
 import type { GeneratedSubChapter } from "../../types"
+
+const htmlTagRegex = /<[^>]+>/gu
+const whitespaceRegex = /\s+/gu
+
+function toQuizContext(content: string) {
+  const plainText = content.replace(htmlTagRegex, " ").replace(whitespaceRegex, " ").trim()
+
+  return plainText.length > MAX_QUIZ_CONTEXT_CHARS_PER_SUBCHAPTER
+    ? `${plainText.slice(0, MAX_QUIZ_CONTEXT_CHARS_PER_SUBCHAPTER)}…`
+    : plainText
+}
 
 export async function generateChapterQuizzes({
   subChapters,
 }: {
   subChapters: GeneratedSubChapter[]
 }) {
+  const userMessage = subChapters
+    .map(
+      (subChapter) => `title: ${subChapter.title}\ncontent: ${toQuizContext(subChapter.content)}`,
+    )
+    .join("\n\n")
+
   return await generateAI({
     objectSchema: GenerateChapterQuizzesOutputSchema,
     systemMessage: generateChapterQuizzesPrompt,
-    userMessage: subChapters.map((subChapter) => `title: ${subChapter.title}`).join(", "),
+    userMessage,
     label: "chapter quizzes",
   })
 }
