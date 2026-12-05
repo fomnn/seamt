@@ -1,19 +1,14 @@
-import type { ModelMessage } from "ai"
-
 import type { GeneratedSubChapter } from "../../types"
 
 export async function generateChapterQuizzes({
   subChapters,
-  previousMessages,
 }: {
   subChapters: GeneratedSubChapter[]
-  previousMessages: ModelMessage[]
 }) {
   return await generateAI({
     objectSchema: GenerateChapterQuizzesOutputSchema,
     systemMessage: generateChapterQuizzesPrompt,
     userMessage: subChapters.map((subChapter) => `title: ${subChapter.title}`).join(", "),
-    previousMessages,
     label: "chapter quizzes",
   })
 }
@@ -21,19 +16,16 @@ export async function generateChapterQuizzes({
 export async function generateSubChapter({
   userMessage,
   systemMessage,
-  previousMessages,
   attempt,
 }: {
   userMessage: string
   systemMessage: string
-  previousMessages: ModelMessage[]
   attempt: number
 }) {
   const subChaptersResult = await generateAI({
     objectSchema: GenerateChapterContentsOutputSchema,
     userMessage,
     systemMessage,
-    previousMessages,
     label: attempt === 0 ? "chapter contents" : `chapter contents retry ${attempt}`,
   })
 
@@ -52,7 +44,6 @@ export async function generateCourseMetadata(topic: string) {
     objectSchema: GenerateChapterListOutputSchema,
     userMessage: topic,
     systemMessage: generateChapterListPrompt,
-    previousMessages: courseDescriptionResult[1],
     label: "chapter list",
   })
 
@@ -63,22 +54,14 @@ export async function generateCourseMetadata(topic: string) {
   return {
     description: courseDescriptionResult[0].description,
     chapterTitles: chapterTitlesResult[0],
-    messages: chapterTitlesResult[1],
   }
 }
 
-export async function generateChapterDescription({
-  chapterTitle,
-  previousMessages,
-}: {
-  chapterTitle: string
-  previousMessages: ModelMessage[]
-}) {
+export async function generateChapterDescription({ chapterTitle }: { chapterTitle: string }) {
   return await generateAI({
     objectSchema: GenerateChapterDescriptionOutputSchema,
     userMessage: chapterTitle,
     systemMessage: generateChapterDescriptionPrompt,
-    previousMessages,
     label: "chapter description",
   })
 }

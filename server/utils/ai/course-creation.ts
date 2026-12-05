@@ -1,16 +1,21 @@
-import type { ModelMessage } from "ai"
+// oxlint-disable no-await-in-loop
 import type { Database } from "~~/server/utils/db"
 
 import { eq } from "drizzle-orm"
-import { MAX_SUBCHAPTER_GENERATION_ATTEMPTS } from "~~/server/constants/resource-creation"
+import {
+  COURSE_GENERATION_DEADLINE_MS,
+  MAX_SUBCHAPTERS_PER_CHAPTER,
+  MAX_SUBCHAPTER_GENERATION_ATTEMPTS,
+  MIN_SUBCHAPTERS_PER_CHAPTER,
+} from "~~/server/constants/resource-creation"
 import * as prompts from "~~/server/utils/ai/prompts/course-creation-prompts"
 
-import type { SubChapterAttemptParams, SubChapterAttemptResult } from "./types"
+import type { GeneratedSubChapter } from "./types"
 
 import { courseAvailabilityTable } from "../../db/schema"
 import { handleGenerationProcessingError } from "./common"
+import { normalizeHtmlContent, normalizeText } from "./helpers"
 import {
-  isGenerationSucceeded,
   buildSubChapterUserMessage,
   finalizeSuccessfulGeneration,
   generateChapterDescription,
@@ -24,188 +29,144 @@ import {
 
 globalThis.AI_SDK_LOG_WARNINGS = false
 
-async function getSubChapterGeneration({
-  chapterTitle,
-  previousTitlesHistory,
-  retryInstruction,
-  lastMessages,
-  attempt,
-  seenTitleSet,
-  seenContentSet,
-}: {
-  chapterTitle: string
-  previousTitlesHistory: string[]
-  retryInstruction: string
-  lastMessages: ModelMessage[]
-  attempt: number
-  seenTitleSet: Set<string>
-  seenContentSet: Set<string>
-}) {
-  const userMessage = buildSubChapterUserMessage({
-    chapterSubject: chapterTitle,
-    previousTitles: previousTitlesHistory,
-    retryInstruction: retryInstruction || undefined,
-  })
-
-  const subChaptersResult = await generateSubChapter({
-    userMessage,
-    systemMessage: prompts.generateChapterContentsPrompt,
-    previousMessages: lastMessages,
-    attempt,
-  })
-
-  const { unique, duplicates } = partitionUniqueSubChapters({
-    generated: subChaptersResult[0],
-    seenTitleSet,
-    seenContentSet,
-  })
-
-  return { unique, duplicates, messages: subChaptersResult[1] }
-}
-
-async function runSubChapterAttempt({
-  chapterTitle,
-  previousTitlesHistory,
-  retryInstruction,
-  lastMessages,
-  attempt,
-  seenTitleSet,
-  seenContentSet,
-}: SubChapterAttemptParams): Promise<SubChapterAttemptResult> {
-  const { unique, duplicates, messages } = await getSubChapterGeneration({
-    chapterTitle,
-    previousTitlesHistory,
-    retryInstruction,
-    lastMessages,
-    attempt,
-    seenTitleSet,
-    seenContentSet,
-  })
-
-  const payload = finalizeSuccessfulGeneration({
-    unique,
-    seenTitleSet,
-    seenContentSet,
-    previousTitlesHistory,
-    messages,
-  })
-
-  if (isGenerationSucceeded(unique, duplicates)) {
-    return {
-      success: true as const,
-      payload,
-    }
-  }
-
-  return {
-    success: false as const,
-    messages,
-    retryInstruction: handleGenerationFailure({
-      chapterTitle,
-      attempt,
-      duplicates,
-      unique,
-    }),
+function assertWithinDeadline(deadline: number) {
+  if (Date.now() > deadline) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: `Course generation exceeded its ${COURSE_GENERATION_DEADLINE_MS / 60_000} minute budget`,
+    })
   }
 }
 
 async function generateUniqueSubChapters({
   chapterTitle,
-  previousMessages,
   seenTitleSet,
   seenContentSet,
   previousTitlesHistory,
+  deadline,
 }: {
   chapterTitle: string
-  previousMessages: ModelMessage[]
   seenTitleSet: Set<string>
   seenContentSet: Set<string>
   previousTitlesHistory: string[]
+  deadline: number
 }) {
-  const attemptGeneration = async (
-    attempt: number,
-    retryInstruction: string,
-    lastMessages: ModelMessage[],
-  ): Promise<ReturnType<typeof finalizeSuccessfulGeneration>> => {
-    if (attempt >= MAX_SUBCHAPTER_GENERATION_ATTEMPTS) {
-      throw createError({
-        statusCode: 500,
-        message: `Failed to generate unique subchapters for chapter "${chapterTitle}" after ${MAX_SUBCHAPTER_GENERATION_ATTEMPTS} attempts`,
-      })
-    }
+  const acceptedSubChapters: GeneratedSubChapter[] = []
+  const acceptedTitleSet = new Set<string>()
+  const acceptedContentSet = new Set<string>()
+  let retryInstruction = ""
 
-    const result = await runSubChapterAttempt({
-      chapterTitle,
-      previousTitlesHistory,
-      retryInstruction,
-      lastMessages,
+  for (let attempt = 0; attempt < MAX_SUBCHAPTER_GENERATION_ATTEMPTS; attempt++) {
+    assertWithinDeadline(deadline)
+
+    const userMessage = buildSubChapterUserMessage({
+      chapterSubject: chapterTitle,
+      previousTitles: previousTitlesHistory,
+      retryInstruction: retryInstruction || undefined,
+    })
+
+    const [generated] = await generateSubChapter({
+      userMessage,
+      systemMessage: prompts.generateChapterContentsPrompt,
       attempt,
+    })
+
+    const { unique, duplicates } = partitionUniqueSubChapters({
+      generated,
       seenTitleSet,
       seenContentSet,
     })
 
-    if (result.success) {
-      return result.payload
+    const rejected = [...duplicates]
+
+    for (const subChapter of unique) {
+      const normalizedTitle = normalizeText(subChapter.title)
+      const normalizedContent = normalizeHtmlContent(subChapter.content)
+
+      if (acceptedTitleSet.has(normalizedTitle) || acceptedContentSet.has(normalizedContent)) {
+        rejected.push(subChapter)
+        continue
+      }
+
+      acceptedSubChapters.push(subChapter)
+      acceptedTitleSet.add(normalizedTitle)
+      acceptedContentSet.add(normalizedContent)
     }
 
-    return attemptGeneration(attempt + 1, result.retryInstruction, result.messages)
+    if (acceptedSubChapters.length >= MIN_SUBCHAPTERS_PER_CHAPTER) {
+      // Only register subchapters once the chapter is actually good enough, so a
+      // failed attempt does not poison the dedup sets for the retry.
+      const finalSubChapters = acceptedSubChapters.slice(0, MAX_SUBCHAPTERS_PER_CHAPTER)
+
+      finalizeSuccessfulGeneration({
+        acceptedSubChapters: finalSubChapters,
+        seenTitleSet,
+        seenContentSet,
+        previousTitlesHistory,
+      })
+
+      return finalSubChapters
+    }
+
+    retryInstruction = handleGenerationFailure({
+      chapterTitle,
+      attempt,
+      duplicates: rejected,
+      unique: acceptedSubChapters,
+    })
   }
 
-  return await attemptGeneration(0, "", previousMessages)
+  throw createError({
+    statusCode: 500,
+    statusMessage: `Failed to generate enough unique subchapters for chapter "${chapterTitle}" after ${MAX_SUBCHAPTER_GENERATION_ATTEMPTS} attempts`,
+  })
 }
 
 async function generateChapterContent({
   chapterTitle,
   chapterIndex,
   totalChapters,
-  previousMessages,
   seenTitleSet,
   seenContentSet,
   previousTitlesHistory,
+  deadline,
 }: {
   chapterTitle: { subject: string }
   chapterIndex: number
   totalChapters: number
-  previousMessages: ModelMessage[]
   seenTitleSet: Set<string>
   seenContentSet: Set<string>
   previousTitlesHistory: string[]
+  deadline: number
 }) {
+  assertWithinDeadline(deadline)
+
   const chapterDescriptionResult = await generateChapterDescription({
     chapterTitle: chapterTitle.subject,
-    previousMessages,
   })
 
-  const [subChapters] = await generateUniqueSubChapters({
+  const subChapters = await generateUniqueSubChapters({
     chapterTitle: chapterTitle.subject,
-    previousMessages: chapterDescriptionResult[1],
     seenTitleSet,
     seenContentSet,
     previousTitlesHistory,
+    deadline,
   })
 
-  // Do not pass the chapter-contents context here: its large example dominates the
-  // prompt and makes the model echo `{ title, content }` sections instead of quizzes.
-  const quizzesResult = await generateChapterQuizzes({
-    subChapters,
-    previousMessages: chapterDescriptionResult[1],
-  })
+  const quizzesResult = await generateChapterQuizzes({ subChapters })
 
   console.log(`Generated chapter ${chapterIndex + 1} of ${totalChapters}`)
 
   return {
-    chapter: {
-      order: chapterIndex + 1,
-      description: chapterDescriptionResult[0].description,
-      title: chapterTitle.subject,
-      subChapters,
-      quizzes: quizzesResult[0],
-    },
-    messages: quizzesResult[1],
+    order: chapterIndex + 1,
+    description: chapterDescriptionResult[0].description,
+    title: chapterTitle.subject,
+    subChapters,
+    quizzes: quizzesResult[0],
   }
 }
 
-export type GeneratedChapter = Awaited<ReturnType<typeof generateChapterContent>>["chapter"]
+export type GeneratedChapter = Awaited<ReturnType<typeof generateChapterContent>>
 export type GeneratedCourse = {
   course: { topic: string; description: string }
   chapters: GeneratedChapter[]
@@ -213,55 +174,54 @@ export type GeneratedCourse = {
 
 async function generateAllChapters({
   chapterTitles,
-  initialMessages,
+  deadline,
 }: {
   chapterTitles: Array<{ subject: string }>
-  initialMessages: ModelMessage[]
+  deadline: number
 }): Promise<GeneratedChapter[]> {
   const chapters: GeneratedChapter[] = []
   const seenTitleSet = new Set<string>()
   const seenContentSet = new Set<string>()
   const previousTitlesHistory: string[] = []
 
-  await chapterTitles.reduce<Promise<ModelMessage[]>>(
-    async (messagesPromise, chapterTitle, index) => {
-      const previousMessages = await messagesPromise
+  for (const [index, chapterTitle] of chapterTitles.entries()) {
+    if (!chapterTitle) {
+      console.error(`Chapter title ${index + 1} is missing`)
+      continue
+    }
 
-      if (!chapterTitle) {
-        console.error(`Chapter title ${index + 1} is missing`)
-        return previousMessages
-      }
+    assertWithinDeadline(deadline)
 
-      try {
-        const result = await generateChapterContent({
-          chapterTitle,
-          chapterIndex: index,
-          totalChapters: chapterTitles.length,
-          previousMessages,
-          seenTitleSet,
-          seenContentSet,
-          previousTitlesHistory,
-        })
+    try {
+      const chapter = await generateChapterContent({
+        chapterTitle,
+        chapterIndex: index,
+        totalChapters: chapterTitles.length,
+        seenTitleSet,
+        seenContentSet,
+        previousTitlesHistory,
+        deadline,
+      })
 
-        chapters.push(result.chapter)
-        return result.messages
-      } catch (error) {
-        console.error(`Failed to generate chapter ${index + 1}: ${chapterTitle?.subject}`, error)
-        throw error
-      }
-    },
-    Promise.resolve(initialMessages),
-  )
+      chapters.push(chapter)
+    } catch (error) {
+      console.error(`Failed to generate chapter ${index + 1}: ${chapterTitle?.subject}`, error)
+      throw error
+    }
+  }
 
   return chapters
 }
 
-export async function generateCourse(topic: string): Promise<GeneratedCourse> {
+export async function generateCourse(
+  topic: string,
+  { deadline = Date.now() + COURSE_GENERATION_DEADLINE_MS } = {},
+): Promise<GeneratedCourse> {
   const metadata = await generateCourseMetadata(topic)
 
   const chapters = await generateAllChapters({
     chapterTitles: metadata.chapterTitles,
-    initialMessages: metadata.messages,
+    deadline,
   })
 
   return {

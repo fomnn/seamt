@@ -5,15 +5,37 @@ import { toJsonSchema } from "@valibot/to-json-schema"
 import { AISDKError, generateText, jsonSchema, Output } from "ai"
 import { DrizzleError, DrizzleQueryError } from "drizzle-orm"
 import * as v from "valibot"
+import { AI_CALL_TIMEOUT_MS } from "~~/server/constants/resource-creation"
 
 export type GenerateAiResult<T extends v.GenericSchema = v.GenericSchema> = [
   v.InferOutput<T>,
   ModelMessage[],
 ]
 
-const runtimeConfig = useRuntimeConfig()
+let deepseek: ReturnType<typeof createDeepSeek> | undefined
 
-const deepseek = createDeepSeek({ apiKey: runtimeConfig.deepseekApiKey })
+/**
+ * Resolve the key lazily. Reading runtime config at module scope freezes it
+ * before Cloudflare injects the Worker env, which can leave the client with an
+ * empty API key in production.
+ */
+function getDeepseek() {
+  if (!deepseek) {
+    const apiKey = process.env.NUXT_DEEPSEEK_API_KEY ?? useRuntimeConfig().deepseekApiKey
+
+    if (!apiKey) {
+      throw createError({
+        statusCode: 500,
+        statusMessage: "NUXT_DEEPSEEK_API_KEY is not configured",
+      })
+    }
+
+    console.info("DeepSeek client initialized, apiKey present:", Boolean(apiKey))
+    deepseek = createDeepSeek({ apiKey })
+  }
+
+  return deepseek
+}
 
 export async function generateAI<T extends v.GenericSchema = v.GenericSchema>({
   objectSchema,
@@ -41,9 +63,11 @@ export async function generateAI<T extends v.GenericSchema = v.GenericSchema>({
   ]
 
   const modelOptions = {
-    model: deepseek("deepseek-chat"),
+    model: getDeepseek()("deepseek-chat"),
     temperature: 0.7,
     maxOutputTokens: 8000,
+    maxRetries: 1,
+    abortSignal: AbortSignal.timeout(AI_CALL_TIMEOUT_MS),
     messages,
   }
 
@@ -177,6 +201,13 @@ export function handleGenerationProcessingError(error: unknown) {
       message: error.message,
       name: error.name,
       stack: error.stack,
+    })
+  } else if (error instanceof v.ValiError) {
+    // A malformed AI response is not transient: retrying the whole course would
+    // regenerate everything and likely fail the same way. Leave the availability
+    // row as failed instead of asking the queue to retry it.
+    console.log("AI output validation error", {
+      issues: error.issues,
     })
   } else {
     console.error("Unknown error", error)

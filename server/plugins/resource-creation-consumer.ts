@@ -8,7 +8,13 @@ export default defineNitroPlugin((nitroApp) => {
     const db = useDatabase(d1)
 
     for (const message of batch.messages) {
-      await processQueueMessage(message.body as unknown as QueueMessage, { db })
+      try {
+        await processQueueMessage(message.body as unknown as QueueMessage, { db })
+        message.ack()
+      } catch (error) {
+        console.error(`Queue message ${message.id} failed, retrying`, error)
+        message.retry()
+      }
     }
   })
 })

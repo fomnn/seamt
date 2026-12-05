@@ -28,31 +28,27 @@ export async function insertGeneratedCourseDataToDb({
   const courseDataToInsert = buildCourseInsert({ courseId, userId, course: data.course })
   const chapterEntities = prepareChapterEntities({ chapters: data.chapters, courseId })
 
-  await db.insert(coursesTable).values({
-    ...courseDataToInsert,
-    isPublic: visibility === "public",
-  })
-
-  await Promise.all(
-    chapterEntities.chapters.map((chapterData) =>
+  // D1 executes a batch as a single transaction, so a retry cannot leave a
+  // partially written course behind. The delete makes the write idempotent:
+  // any rows from a previous incomplete attempt are reset first (cascades).
+  await db.batch([
+    db.delete(coursesTable).where(eq(coursesTable.id, courseId)),
+    db.insert(coursesTable).values({
+      ...courseDataToInsert,
+      isPublic: visibility === "public",
+    }),
+    ...chapterEntities.chapters.map((chapterData) =>
       db.insert(courseChaptersTable).values(chapterData),
     ),
-  )
-
-  await Promise.all(
-    chapterEntities.subChapters.map((subChapterData) =>
+    ...chapterEntities.subChapters.map((subChapterData) =>
       db.insert(courseSubChaptersTable).values(subChapterData),
     ),
-  )
-
-  await Promise.all(
-    chapterEntities.quizzes.map((quizData) => db.insert(courseQuizzesTable).values(quizData)),
-  )
-
-  await db
-    .update(courseAvailabilityTable)
-    .set({
-      status: "generated",
-    })
-    .where(eq(courseAvailabilityTable.courseId, courseId))
+    ...chapterEntities.quizzes.map((quizData) => db.insert(courseQuizzesTable).values(quizData)),
+    db
+      .update(courseAvailabilityTable)
+      .set({
+        status: "generated",
+      })
+      .where(eq(courseAvailabilityTable.courseId, courseId)),
+  ])
 }
