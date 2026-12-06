@@ -5,7 +5,32 @@
     "login": "Masuk",
     "logout": "Keluar",
     "generating": "Memproses",
-    "load_more": "Muat lebih banyak"
+    "load_more": "Muat lebih banyak",
+    "by": "oleh",
+    "resource_actions": {
+      "make_public": "Jadikan publik",
+      "make_private": "Jadikan privat",
+      "delete": "Hapus"
+    },
+    "generation": {
+      "unknown_reason": "silakan coba lagi.",
+      "course_completed": {
+        "title": "Kursus selesai",
+        "description": "Kursus \"{topic}\" sudah siap."
+      },
+      "cheatsheet_completed": {
+        "title": "Cheatsheet selesai",
+        "description": "Cheatsheet \"{topic}\" sudah siap."
+      },
+      "course_failed": {
+        "title": "Pembuatan kursus gagal",
+        "description": "Kursus \"{topic}\" gagal dibuat: {reason}"
+      },
+      "cheatsheet_failed": {
+        "title": "Pembuatan cheatsheet gagal",
+        "description": "Cheatsheet \"{topic}\" gagal dibuat: {reason}"
+      }
+    }
   },
   "nav": {
     "home": "Beranda",
@@ -21,6 +46,12 @@
     "chapters_done": "bab selesai"
   },
   "pages": {
+    "resources": {
+      "tabs": {
+        "courses": "Kursus",
+        "cheatsheets": "Cheatsheet"
+      }
+    },
     "resources-mine": {
       "meta": {
         "title": "Materi Saya | Seamt",
@@ -33,7 +64,9 @@
       },
       "empty": {
         "title": "Kamu belum membuat materi apa pun",
-        "description": "Buat kursus atau cheatsheet pertamamu untuk memulai."
+        "description": "Buat kursus atau cheatsheet pertamamu untuk memulai.",
+        "cheatsheet_title": "Kamu belum membuat cheatsheet apa pun",
+        "cheatsheet_description": "Buat cheatsheet dari topik atau dari salah satu kursusmu untuk memulai."
       }
     },
     "resources-public": {
@@ -52,7 +85,9 @@
       },
       "empty": {
         "title": "Belum ada materi publik",
-        "description": "Jadilah yang pertama membuat dan membagikan materi pembelajaran."
+        "description": "Jadilah yang pertama membuat dan membagikan materi pembelajaran.",
+        "cheatsheet_title": "Belum ada cheatsheet publik",
+        "cheatsheet_description": "Jadilah yang pertama membuat dan membagikan cheatsheet."
       }
     },
     "resources-queued": {
@@ -61,14 +96,32 @@
         "description": "Lihat status resource yang sedang di-generate."
       },
       "header": {
-        "title": "Course yang sedang di generate",
-        "description": "Daftar course yang sedang di generate"
+        "title": "Materi yang sedang di-generate",
+        "description": "Pantau kursus dan cheatsheet selama proses pembuatan"
       },
       "table": {
         "topic": "Topik",
-        "type": "Type",
+        "type": "Tipe",
         "status": "Status",
-        "requested_at": "Requested At"
+        "requested_at": "Diminta Pada"
+      },
+      "type": {
+        "course": "Kursus",
+        "cheatsheet": "Cheatsheet"
+      },
+      "status": {
+        "in_progress": "Diproses",
+        "failed": "Gagal",
+        "generated": "Selesai"
+      },
+      "retry": "Coba lagi",
+      "retry_queued": {
+        "title": "Percobaan ulang masuk antrian",
+        "description": "Membuat ulang \"{topic}\"."
+      },
+      "retry_failed": {
+        "title": "Percobaan ulang gagal",
+        "description": "Silakan coba lagi."
       },
       "empty": {
         "title": "Belum ada apa pun dalam antrian",
@@ -190,6 +243,27 @@
         "description": "Masukkan topik dan AI akan menangani sisanya."
       },
       "form": {
+        "type": {
+          "label": "Apa yang ingin kamu buat?",
+          "options": {
+            "course": "Kursus",
+            "cheatsheet": "Cheatsheet"
+          }
+        },
+        "source": {
+          "label": "Sumber cheatsheet",
+          "description": "Buat cheatsheet dari topik baru atau ringkas salah satu kursusmu.",
+          "options": {
+            "topic": "Dari topik",
+            "course": "Dari kursus"
+          },
+          "course": {
+            "label": "Kursus",
+            "description": "Pilih salah satu kursus yang sudah selesai. Cheatsheet akan memakai bab-babnya sebagai section.",
+            "placeholder": "Pilih kursus",
+            "empty": "Kamu belum punya kursus yang selesai. Buat kursus terlebih dahulu."
+          }
+        },
         "topic": {
           "label": "Topik",
           "description": "Apa yang ingin Anda pelajari? (misal. 'Advanced Vue Composition API', 'Memasak Pasta')",
@@ -216,7 +290,7 @@
       },
       "alert": {
         "title": "Anda belum login!",
-        "description": "Anda harus login terlebih dahulu untuk membuat kursus sendiri",
+        "description": "Login terlebih dahulu untuk membuat kursus atau cheatsheet sendiri",
         "buttons": {
           "login": "Login"
         }
@@ -234,6 +308,10 @@
         "generating_cheatsheet": {
           "title": "Membuat cheatsheet",
           "description": "Mohon tunggu sementara kami membuat cheatsheet Anda"
+        },
+        "generating_cheatsheet_from_course": {
+          "title": "Membuat cheatsheet dari kursus",
+          "description": "Mohon tunggu sementara kami merangkum \"{course}\" menjadi cheatsheet"
         }
       }
     },
@@ -245,6 +323,7 @@
       "header": {
         "headline": "Course Overview"
       },
+      "create_cheatsheet": "Buat cheatsheet",
       "progress": {
         "label": "Progres kursus",
         "done": "Selesai"
@@ -297,6 +376,26 @@
       },
       "header": {
         "headline": "Cheatsheet"
+      },
+      "source_course": "Dibuat dari kursus:",
+      "print": {
+        "theme_label": "Template warna",
+        "mode_label": "Mode",
+        "modes": {
+          "light": "Terang",
+          "dark": "Gelap"
+        },
+        "theme_hint": "Aktifkan \"Background graphics\" dan matikan header/footer browser di dialog print untuk hasil terbaik.",
+        "dark_hint": "Untuk PDF dark, biarkan \"Background graphics\" aktif; jika tidak, teks terang bisa tidak terbaca di halaman putih.",
+        "button": "Cetak / Simpan PDF",
+        "themes": {
+          "blue": "Biru",
+          "purple": "Ungu",
+          "teal": "Teal",
+          "amber": "Amber",
+          "rose": "Rose",
+          "mono": "Monokrom"
+        }
       }
     }
   }

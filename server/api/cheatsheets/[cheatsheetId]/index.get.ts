@@ -24,5 +24,19 @@ export default eventHandler(async (event) => {
     })
   }
 
+  // The source course can be private, so only its owner ever sees the link.
+  if (session.user?.id === cheatsheet.userId && cheatsheet.sourceCourseId) {
+    const db = useDatabase(event)
+    const sourceCourse = await db.query.coursesTable.findFirst({
+      where: { id: cheatsheet.sourceCourseId },
+      columns: {
+        id: true,
+        topic: true,
+      },
+    })
+
+    return { ...cheatsheet, sourceCourse }
+  }
+
   return cheatsheet
 })

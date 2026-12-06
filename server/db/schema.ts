@@ -224,6 +224,9 @@ export const cheatsheetsTable = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => usersTable.id, { onDelete: "cascade" }),
+    sourceCourseId: text("source_course_id").references(() => coursesTable.id, {
+      onDelete: "set null",
+    }),
     ...timestamps,
   },
   (table) => [index("cheatsheets_user_id_idx").on(table.userId)],
@@ -276,12 +279,46 @@ export const cheatsheetAvailabilityTable = sqliteTable(
       .notNull()
       .references(() => usersTable.id, { onDelete: "cascade" }),
     cheatsheetId: text("cheatsheet_id").notNull(),
+    sourceCourseId: text("source_course_id"),
+    generatedTitle: text("generated_title"),
+    generatedDescription: text("generated_description"),
     errorMessage: text("error_message"),
     ...timestamps,
   },
   (table) => [
     uniqueIndex("cheatsheet_availability_cheatsheet_id_unique").on(table.cheatsheetId),
     index("cheatsheet_availability_user_status_idx").on(table.userId, table.status),
+  ],
+)
+
+export const cheatsheetGenerationSectionsTable = sqliteTable(
+  "cheatsheet_generation_sections_table",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    // The cheatsheet row is only written once every section is generated, so
+    // section checkpoints reference the availability job instead.
+    cheatsheetId: text("cheatsheet_id")
+      .notNull()
+      .references(() => cheatsheetAvailabilityTable.cheatsheetId, { onDelete: "cascade" }),
+    order: integer("order").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    entries: text("entries", { mode: "json" }).$type<
+      { order: number; title: string; content: string }[]
+    >(),
+    sourceChapterId: text("source_chapter_id"),
+    status: text("status", { enum: availabilityStatusEnum }).notNull().default("in_progress"),
+    errorMessage: text("error_message"),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("cheatsheet_generation_sections_cheatsheet_order_unique").on(
+      table.cheatsheetId,
+      table.order,
+    ),
+    index("cheatsheet_generation_sections_cheatsheet_id_idx").on(table.cheatsheetId),
   ],
 )
 
@@ -301,6 +338,7 @@ export const relations = defineRelations(
     cheatsheetSectionsTable,
     cheatsheetSectionEntriesTable,
     cheatsheetAvailabilityTable,
+    cheatsheetGenerationSectionsTable,
   },
   // oxlint-disable-next-line max-lines-per-function
   (r) => ({
@@ -415,6 +453,10 @@ export const relations = defineRelations(
         from: r.cheatsheetsTable.id,
         to: r.cheatsheetSectionsTable.cheatsheetId,
       }),
+      sourceCourse: r.one.coursesTable({
+        from: r.cheatsheetsTable.sourceCourseId,
+        to: r.coursesTable.id,
+      }),
     },
     cheatsheetSectionsTable: {
       cheatsheet: r.one.cheatsheetsTable({
@@ -463,3 +505,7 @@ export type InsertCheatsheetSectionEntry = typeof cheatsheetSectionEntriesTable.
 export type SelectCheatsheetSectionEntry = typeof cheatsheetSectionEntriesTable.$inferSelect
 export type InsertCheatsheetAvailability = typeof cheatsheetAvailabilityTable.$inferInsert
 export type SelectCheatsheetAvailability = typeof cheatsheetAvailabilityTable.$inferSelect
+export type InsertCheatsheetGenerationSection =
+  typeof cheatsheetGenerationSectionsTable.$inferInsert
+export type SelectCheatsheetGenerationSection =
+  typeof cheatsheetGenerationSectionsTable.$inferSelect

@@ -6,6 +6,14 @@ type CourseListItem = {
   isPublic: boolean
 }
 
+type CheatsheetListItem = {
+  id: string
+  title: string
+  description: string
+  isPublic: boolean
+  sourceCourseId: string | null
+}
+
 const PAGE_SIZE = 24
 const { t } = useI18n()
 
@@ -14,23 +22,36 @@ type ResourceType = "courses" | "cheatsheets"
 const resourceType = useRouteQuery<ResourceType>("type", "courses")
 const requestFetch = useRequestFetch()
 
-const { data: firstPage } = await useAsyncData("my-courses", () =>
+const resourceTypeItems = computed(() => [
+  {
+    label: t("pages.resources.tabs.courses"),
+    value: "courses",
+    icon: "solar:book-2-line-duotone",
+  },
+  {
+    label: t("pages.resources.tabs.cheatsheets"),
+    value: "cheatsheets",
+    icon: "solar:document-text-line-duotone",
+  },
+])
+
+const { data: firstCoursePage } = await useAsyncData("my-courses", () =>
   requestFetch<CourseListItem[]>("/api/courses", {
     query: { mine: "1", limit: PAGE_SIZE, offset: 0 },
   }),
 )
 
 const extraCourses = ref<CourseListItem[]>([])
-const courses = computed(() => [...(firstPage.value ?? []), ...extraCourses.value])
-const hasMore = ref((firstPage.value?.length ?? 0) === PAGE_SIZE)
-const isLoadingMore = ref(false)
+const courses = computed(() => [...(firstCoursePage.value ?? []), ...extraCourses.value])
+const hasMoreCourses = ref((firstCoursePage.value?.length ?? 0) === PAGE_SIZE)
+const isLoadingMoreCourses = ref(false)
 
-async function loadMore() {
-  if (isLoadingMore.value || !hasMore.value) {
+async function loadMoreCourses() {
+  if (isLoadingMoreCourses.value || !hasMoreCourses.value) {
     return
   }
 
-  isLoadingMore.value = true
+  isLoadingMoreCourses.value = true
 
   try {
     const page = await requestFetch<CourseListItem[]>("/api/courses", {
@@ -38,19 +59,66 @@ async function loadMore() {
     })
 
     extraCourses.value.push(...page)
-    hasMore.value = page.length === PAGE_SIZE
+    hasMoreCourses.value = page.length === PAGE_SIZE
   } finally {
-    isLoadingMore.value = false
+    isLoadingMoreCourses.value = false
   }
 }
 
-const coursesGrids = computed(() =>
+const { data: firstCheatsheetPage } = await useAsyncData("my-cheatsheets", () =>
+  requestFetch<CheatsheetListItem[]>("/api/cheatsheets", {
+    query: { mine: "1", limit: PAGE_SIZE, offset: 0 },
+  }),
+)
+
+const extraCheatsheets = ref<CheatsheetListItem[]>([])
+const cheatsheets = computed(() => [
+  ...(firstCheatsheetPage.value ?? []),
+  ...extraCheatsheets.value,
+])
+const hasMoreCheatsheets = ref((firstCheatsheetPage.value?.length ?? 0) === PAGE_SIZE)
+const isLoadingMoreCheatsheets = ref(false)
+
+async function loadMoreCheatsheets() {
+  if (isLoadingMoreCheatsheets.value || !hasMoreCheatsheets.value) {
+    return
+  }
+
+  isLoadingMoreCheatsheets.value = true
+
+  try {
+    const page = await requestFetch<CheatsheetListItem[]>("/api/cheatsheets", {
+      query: { mine: "1", limit: PAGE_SIZE, offset: cheatsheets.value.length },
+    })
+
+    extraCheatsheets.value.push(...page)
+    hasMoreCheatsheets.value = page.length === PAGE_SIZE
+  } finally {
+    isLoadingMoreCheatsheets.value = false
+  }
+}
+
+const courseCards = computed(() =>
   courses.value.map((course) => ({
+    resourceId: course.id,
+    resourceType: "course" as const,
     title: course.topic,
     description: course.description,
-    to: getDynamicLocalePath("courses-courseId-overview", { courseId: course.id }),
     isPublic: course.isPublic,
-    courseId: course.id,
+    to: getDynamicLocalePath("courses-courseId-overview", { courseId: course.id }),
+    icon: "i-solar-book-2-line-duotone",
+  })),
+)
+
+const cheatsheetCards = computed(() =>
+  cheatsheets.value.map((cheatsheet) => ({
+    resourceId: cheatsheet.id,
+    resourceType: "cheatsheet" as const,
+    title: cheatsheet.title,
+    description: cheatsheet.description,
+    isPublic: cheatsheet.isPublic,
+    to: getDynamicLocalePath("cheatsheets-cheatsheetId", { cheatsheetId: cheatsheet.id }),
+    icon: "i-solar-document-text-line-duotone",
   })),
 )
 
@@ -77,9 +145,16 @@ definePageMeta({
       :title="$t('pages.resources-mine.header.title')"
     />
 
+    <UTabs
+      v-model="resourceType"
+      class="w-full max-w-md"
+      :items="resourceTypeItems"
+      :content="false"
+    />
+
     <template v-if="resourceType === 'courses'">
       <UEmpty
-        v-if="!coursesGrids?.length"
+        v-if="!courseCards.length"
         icon="i-solar-book-2-line-duotone"
         :title="$t('pages.resources-mine.empty.title')"
         :description="$t('pages.resources-mine.empty.description')"
@@ -87,16 +162,39 @@ definePageMeta({
       />
       <UPageGrid v-else>
         <ResourceCard
-          v-for="(course, index) in coursesGrids"
-          :key="index"
-          icon="i-solar-book-2-line-duotone"
+          v-for="course in courseCards"
+          :key="course.resourceId"
           v-bind="course"
           editable
         />
       </UPageGrid>
 
-      <div v-if="hasMore" class="flex justify-center">
-        <UButton variant="outline" :loading="isLoadingMore" @click="loadMore">
+      <div v-if="hasMoreCourses" class="flex justify-center">
+        <UButton variant="outline" :loading="isLoadingMoreCourses" @click="loadMoreCourses">
+          {{ $t("common.load_more") }}
+        </UButton>
+      </div>
+    </template>
+
+    <template v-else>
+      <UEmpty
+        v-if="!cheatsheetCards.length"
+        icon="i-solar-document-text-line-duotone"
+        :title="$t('pages.resources-mine.empty.cheatsheet_title')"
+        :description="$t('pages.resources-mine.empty.cheatsheet_description')"
+        class="py-16"
+      />
+      <UPageGrid v-else>
+        <ResourceCard
+          v-for="cheatsheet in cheatsheetCards"
+          :key="cheatsheet.resourceId"
+          v-bind="cheatsheet"
+          editable
+        />
+      </UPageGrid>
+
+      <div v-if="hasMoreCheatsheets" class="flex justify-center">
+        <UButton variant="outline" :loading="isLoadingMoreCheatsheets" @click="loadMoreCheatsheets">
           {{ $t("common.load_more") }}
         </UButton>
       </div>

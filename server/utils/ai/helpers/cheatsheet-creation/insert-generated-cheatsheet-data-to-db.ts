@@ -19,12 +19,14 @@ export async function insertGeneratedCheatsheetDataToDb({
   data,
   db,
   visibility,
+  sourceCourseId,
 }: {
   cheatsheetId: string
   userId: string
   data: GeneratedCheatsheet
   db: Database
   visibility: "public" | "private"
+  sourceCourseId?: string
 }) {
   const { cheatsheet, sections } = data
 
@@ -32,6 +34,7 @@ export async function insertGeneratedCheatsheetDataToDb({
     cheatsheetId,
     userId,
     cheatsheet,
+    sourceCourseId,
   })
 
   const sectionEntities = prepareSectionEntities({

@@ -3,6 +3,7 @@ import type { Database } from "./db"
 
 import {
   processCheatsheetCreation,
+  processCheatsheetSectionCreation,
   processCourseChapterCreation,
   processCourseCreation,
 } from "./ai"
@@ -30,7 +31,10 @@ export async function processQueueMessage(
       await processCourseChapterCreation({ ...message, db, dispatch })
       break
     case "generate_cheatsheet":
-      await processCheatsheetCreation({ ...message, db })
+      await processCheatsheetCreation({ ...message, db, dispatch })
+      break
+    case "generate_cheatsheet_section":
+      await processCheatsheetSectionCreation({ ...message, db, dispatch })
       break
     default:
       console.warn("Unknown queue message", message)

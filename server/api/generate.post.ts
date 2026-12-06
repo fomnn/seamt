@@ -28,17 +28,17 @@ import type { GeneratedCourse } from "../utils/ai"
 import type { GeneratedCheatsheet, GeneratedSubChapter } from "../utils/ai/types"
 
 export default eventHandler(async (event) => {
-  const { topic, type, visibility } = await readValidatedBody(event, (body) =>
-    v.parse(GenerationBodySchema, body),
-  )
+  const body = await readValidatedBody(event, (value) => v.parse(GenerationBodySchema, value))
   const { user } = await requireUserSession(event)
 
   const db = useDatabase(event.context.cloudflare.env.DB)
   const queue = event.context.cloudflare.env.RESOURCE_CREATION_QUEUE
 
+  const visibility = body.visibility
   const isPublic = visibility === "public"
 
-  if (type === "course") {
+  if (body.type === "course") {
+    const { topic } = body
     const duplicate = await findInProgressCourseByTopic(db, user.id, topic)
 
     if (duplicate) {
@@ -75,7 +75,7 @@ export default eventHandler(async (event) => {
       visibility,
     })
 
-    console.info(`Resource creation job (${type}) sent to queue`)
+    console.info("Resource creation job (course) sent to queue")
 
     return {
       courseAvailability: insertedCourseAvailability as InsertCourseAvailability,
@@ -83,7 +83,28 @@ export default eventHandler(async (event) => {
     }
   }
 
-  const duplicate = await findInProgressCheatsheetByTopic(db, user.id, topic)
+  let topic: string
+  let sourceCourseId: string | undefined
+
+  if ("sourceCourseId" in body) {
+    const sourceCourse = await requireVisibleCourse(event, body.sourceCourseId)
+
+    if (sourceCourse.userId !== user.id) {
+      throw createError({
+        statusCode: 403,
+        statusMessage: "You can only generate a cheatsheet from your own course",
+      })
+    }
+
+    topic = sourceCourse.topic
+    sourceCourseId = sourceCourse.id
+  } else {
+    topic = body.topic
+  }
+
+  const duplicate = sourceCourseId
+    ? await findInProgressCheatsheetBySourceCourse(db, user.id, sourceCourseId)
+    : await findInProgressCheatsheetByTopic(db, user.id, topic)
 
   if (duplicate) {
     return { courseAvailability: null, cheatsheetAvailability: duplicate }
@@ -101,6 +122,7 @@ export default eventHandler(async (event) => {
       topic,
       userId: user.id,
       isPublic,
+      sourceCourseId,
     })
     .returning()
 
@@ -117,9 +139,10 @@ export default eventHandler(async (event) => {
     type: "generate_cheatsheet",
     userId: user.id,
     visibility,
+    sourceCourseId,
   })
 
-  console.info(`Resource creation job (${type}) sent to queue`)
+  console.info("Resource creation job (cheatsheet) sent to queue")
 
   return {
     courseAvailability: null,
@@ -236,6 +259,20 @@ async function findInProgressCheatsheetByTopic(db: Database, userId: string, top
   })
 
   return rows.find((row) => normalizeTopic(row.topic) === normalizeTopic(topic)) ?? null
+}
+
+async function findInProgressCheatsheetBySourceCourse(
+  db: Database,
+  userId: string,
+  sourceCourseId: string,
+) {
+  return await db.query.cheatsheetAvailabilityTable.findFirst({
+    where: {
+      userId,
+      status: "in_progress",
+      sourceCourseId,
+    },
+  })
 }
 
 function normalizeTopic(topic: string) {

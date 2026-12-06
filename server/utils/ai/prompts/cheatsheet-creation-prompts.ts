@@ -29,6 +29,27 @@ Requirements:
 </example>
 `
 
+export const generateCheatsheetDescriptionFromCoursePrompt = `
+<task>
+The user will provide an existing course (title, description, and chapter list). Your task is to generate a concise cheatsheet description (title and description) in Indonesian that condenses that course into a quick reference.
+</task>
+
+<output_format>
+You MUST output only a single JSON object. Do not include any other text.
+
+The JSON must follow this exact structure:
+{
+    "title": "string",
+    "description": "string"
+}
+
+Requirements:
+- Title: 3-7 words, clear and descriptive, clearly a cheatsheet for the course
+- Description: 1-2 paragraphs summarizing what the cheatsheet covers and how it helps review the course
+- Entirely in Indonesian
+</output_format>
+`
+
 export const generateCheatsheetSectionsPrompt = `
 <task>
 The user will provide a cheatsheet topic.
@@ -170,4 +191,39 @@ Other requirements:
 </your_output>
 </example>
 </examples>
+`
+
+export const generateCheatsheetSectionEntriesFromCoursePrompt = `
+<task>
+The user will provide an existing course, one chapter of that course, and the source material for that chapter. Your task is to write the entries for one cheatsheet section that condenses that chapter into a quick reference, in Indonesian. All content must be properly formatted in Markdown.
+</task>
+
+<output_format>
+You MUST output only a single JSON array. Do not include any other text.
+
+Each array item must follow this structure:
+{
+    "title": "string",
+    "content": "string (markdown formatted)"
+}
+
+CRITICAL REQUIREMENTS for the "content" field:
+- MUST be a single string value containing Markdown formatted text
+- MUST NOT be a JSON object, array, or any nested structure
+- Use proper Markdown formatting:
+  - **Code**: Use triple backticks for code blocks with language specification
+  - **Math**: Use LaTeX syntax with double dollar signs for display math ($$...$$) or single dollar signs for inline math ($...$)
+  - **Text**: Use bold, italic, lists, and headings where they help scanning
+- Condense the source material: do not copy long paragraphs from the course
+- Keep the key definitions, syntax, formulas, steps, and pitfalls a learner would need while reviewing
+- Content should be concise (1-2 short paragraphs or a short list) and practical
+- Include relevant examples, formulas, or syntax from the source material where applicable
+
+Other requirements:
+- 3-7 entries for this section
+- Each entry must have a short, clear title (2-6 words)
+- Entirely in Indonesian
+- Only use facts that appear in the provided source material or are directly implied by it
+- Be precise with technical terms, code, and formulas
+</output_format>
 `

@@ -1,16 +1,24 @@
 <script lang="ts" setup>
 import type { TableColumn } from "@nuxt/ui"
 
+type QueuedResource = {
+  id: string
+  type: "course" | "cheatsheet"
+  resourceId: string
+  topic: string
+  status: "in_progress" | "failed" | "generated"
+  errorMessage: string | null
+  isPublic: boolean
+  sourceCourseId: string | null
+  generatedTitle: string | null
+  createdAt: string
+}
+
 const { t } = useI18n()
 const toast = useToast()
+const localePath = useLocalePath()
 
-const { data: queuedResources, refresh } = await useFetch("/api/queued-resources", {
-  transform: (resources) =>
-    resources.map((resource) => ({
-      ...resource,
-      type: (resource as any).courseId ? "course" : "cheatsheet",
-    })),
-})
+const { data: queuedResources, refresh } = await useFetch<QueuedResource[]>("/api/queued-resources")
 
 type QueuedResourcesRow = NonNullable<typeof queuedResources.value>[number]
 const UBadge = resolveComponent("UBadge")
@@ -18,32 +26,55 @@ const UButton = resolveComponent("UButton")
 
 const retryingId = ref<string | null>(null)
 
-async function retryResource(row: QueuedResourcesRow) {
-  const resource = row as any
-  const type = resource.courseId ? "course" : "cheatsheet"
+function generatedLink(resource: QueuedResource) {
+  if (resource.type === "course") {
+    return localePath({
+      name: "courses-courseId-overview",
+      params: { courseId: resource.resourceId },
+    })
+  }
 
-  retryingId.value = resource.id
+  return localePath({
+    name: "cheatsheets-cheatsheetId",
+    params: { cheatsheetId: resource.resourceId },
+  })
+}
+
+async function retryResource(row: QueuedResourcesRow) {
+  retryingId.value = row.id
+
+  const body =
+    row.type === "cheatsheet" && row.sourceCourseId
+      ? {
+          type: "cheatsheet" as const,
+          sourceCourseId: row.sourceCourseId,
+          visibility: row.isPublic ? ("public" as const) : ("private" as const),
+        }
+      : {
+          type: row.type,
+          topic: row.topic,
+          visibility: row.isPublic ? ("public" as const) : ("private" as const),
+        }
 
   try {
     await $fetch("/api/generate", {
       method: "POST",
-      body: {
-        topic: resource.topic,
-        type,
-        visibility: resource.isPublic ? "public" : "private",
-      },
+      body,
     })
 
     await refresh()
     toast.add({
-      title: "Retry queued",
-      description: `Generating "${resource.topic}" again.`,
+      title: t("pages.resources-queued.retry_queued.title"),
+      description: t("pages.resources-queued.retry_queued.description", { topic: row.topic }),
       color: "info",
     })
   } catch (error) {
     toast.add({
-      title: "Retry failed",
-      description: error instanceof Error ? error.message : "Please try again.",
+      title: t("pages.resources-queued.retry_failed.title"),
+      description:
+        error instanceof Error
+          ? error.message
+          : t("pages.resources-queued.retry_failed.description"),
       color: "error",
     })
   } finally {
@@ -56,34 +87,34 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
     accessorKey: "topic",
     header: t("pages.resources-queued.table.topic"),
     cell: ({ row }) => {
-      const text = row.getValue("topic")
-
+      const resource = row.original
       const status = row.getValue("status") as string
-      const isCourse = row.getValue("type") === "course"
+      const text = resource.generatedTitle ?? resource.topic
 
-      const resourceId = (row.original as any).courseId ?? (row.original as any).cheatsheetId
+      if (status !== "generated") {
+        return text
+      }
 
-      const to = `/${isCourse ? "courses" : "cheatsheets"}/${resourceId}${isCourse ? "/overview" : ""}`
-
-      const el =
-        status === "generated"
-          ? h(
-              UButton,
-              {
-                to,
-                variant: "link",
-                class: "p-0 capitalize",
-              },
-              () => text,
-            )
-          : text
-
-      return el
+      return h(
+        UButton,
+        {
+          to: generatedLink(resource),
+          variant: "link",
+          class: "p-0 capitalize",
+        },
+        () => text,
+      )
     },
   },
   {
     accessorKey: "type",
     header: t("pages.resources-queued.table.type"),
+    cell: ({ row }) =>
+      t(
+        row.getValue("type") === "course"
+          ? "pages.resources-queued.type.course"
+          : "pages.resources-queued.type.cheatsheet",
+      ),
   },
   {
     accessorKey: "status",
@@ -96,14 +127,16 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
         generated: "success" as const,
       }[status]
 
-      const text = {
-        in_progress: "In Progress",
-        failed: "Failed",
-        generated: "Generated",
-      }[status]
+      const text = t(
+        status === "failed"
+          ? "pages.resources-queued.status.failed"
+          : status === "generated"
+            ? "pages.resources-queued.status.generated"
+            : "pages.resources-queued.status.in_progress",
+      )
 
       const badge = h(UBadge, { class: "capitalize", variant: "subtle", color }, () => text)
-      const errorMessage = (row.original as any).errorMessage as string | undefined
+      const errorMessage = (row.original as QueuedResource).errorMessage
 
       if (status === "failed" && errorMessage) {
         return h("div", { class: "flex flex-col gap-1" }, [
@@ -141,10 +174,10 @@ const columns: TableColumn<QueuedResourcesRow>[] = [
         return null
       }
 
-      const resource = row.original as any
+      const resource = row.original as QueuedResource
 
       return h(UButton, {
-        label: "Retry",
+        label: t("pages.resources-queued.retry"),
         size: "xs",
         variant: "soft",
         color: "primary",

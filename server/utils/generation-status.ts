@@ -5,6 +5,7 @@ import type { Database } from "./db"
 
 import {
   cheatsheetAvailabilityTable,
+  cheatsheetGenerationSectionsTable,
   courseAvailabilityTable,
   courseGenerationChaptersTable,
 } from "../db/schema"
@@ -58,6 +59,30 @@ export async function markCheatsheetGenerationFailed(
     .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId))
 }
 
+export async function markCheatsheetSectionFailed(
+  db: Database,
+  cheatsheetId: string,
+  order: number,
+  error: unknown,
+) {
+  const errorMessage = getGenerationErrorMessage(error)
+
+  await db
+    .update(cheatsheetGenerationSectionsTable)
+    .set({
+      status: "failed",
+      errorMessage,
+    })
+    .where(
+      and(
+        eq(cheatsheetGenerationSectionsTable.cheatsheetId, cheatsheetId),
+        eq(cheatsheetGenerationSectionsTable.order, order),
+      ),
+    )
+
+  await markCheatsheetGenerationFailed(db, cheatsheetId, error)
+}
+
 export async function markQueueMessageFailed(message: QueueMessage, db: Database, error: unknown) {
   switch (message.type) {
     case "generate_course":
@@ -68,6 +93,9 @@ export async function markQueueMessageFailed(message: QueueMessage, db: Database
       break
     case "generate_cheatsheet":
       await markCheatsheetGenerationFailed(db, message.cheatsheetId, error)
+      break
+    case "generate_cheatsheet_section":
+      await markCheatsheetSectionFailed(db, message.cheatsheetId, message.order, error)
       break
   }
 }
