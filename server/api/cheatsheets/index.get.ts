@@ -40,7 +40,7 @@ export default eventHandler(async (event) => {
     })
   }
 
-  return await db.query.cheatsheetsTable.findMany({
+  const cheatsheets = await db.query.cheatsheetsTable.findMany({
     columns: {
       id: true,
       title: true,
@@ -76,5 +76,15 @@ export default eventHandler(async (event) => {
     },
     limit,
     offset,
+  })
+
+  if (mine) {
+    return cheatsheets
+  }
+
+  // The linked course can be private; only its owner may learn its id.
+  return cheatsheets.map(({ sourceCourseId, ...cheatsheet }) => {
+    void sourceCourseId
+    return cheatsheet
   })
 })
