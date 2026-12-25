@@ -15,6 +15,7 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
+    "code-check": "pnpm lint && pnpm fmt:check",
     "typecheck": "nuxt typecheck",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx .dev-scripts/migrate-db.ts",
@@ -57,28 +58,10 @@
     "oxfmt": "^0.32.0",
     "oxlint": "^1.96.0",
     "tailwindcss": "^4.3.5",
-    "tsrs": "^7.1.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.3.14",
     "wrangler": "^4.171.0"
   },
-  "packageManager": "pnpm@12.30.1",
-  "pnpm": {
-    "overrides": {
-      "@tiptap/core": "3.35.1",
-      "@tiptap/pm": "3.35.1",
-      "citty": "0.1.6"
-    },
-    "onlyBuiltDependencies": [
-      "@parcel/watcher",
-      "@tailwindcss/oxide",
-      "esbuild",
-      "msgpackr-extract",
-      "sharp",
-      "unrs-resolver",
-      "vue-demi",
-      "workerd"
-    ]
-  }
+  "packageManager": "pnpm@12.30.1"
 }
