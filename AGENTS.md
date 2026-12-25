@@ -22,7 +22,7 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 - Dev: `pnpm dev` — port **3100**, not the Nuxt default. It proxies local D1/KV from `wrangler.jsonc` through Wrangler (`getPlatformProxy`, state in `.wrangler/state`), but the Nuxt dev server has no queue consumer.
 - Local Cloudflare runtime: `pnpm preview` (full build + `wrangler dev`). This runs the actual Worker, including the queue consumer, against the same local D1/KV state.
 - Build: `pnpm build`. Deploy: `pnpm deploy` (build + `wrangler deploy` from the repo root using root `wrangler.jsonc`). `nitro.cloudflare.deployConfig` is disabled so Wrangler uses the root config directly and named environments work.
-- CI: `.github/workflows/deploy.yml` runs only on push to `main` (install → migration drift check → build → apply remote D1 migrations → deploy; the migrate step writes a D1 Time Travel restore bookmark to the job summary). `.github/workflows/deploy-dev.yml` runs on pushes to any other branch and deploys the `dev` Wrangler environment (`seamt-dev` at `dev.seamt.perkedel.org`, with separate D1/KV/queue) after applying migrations to dev D1. There are no CI lint/typecheck/tests, so run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` yourself before pushing.
+- CI: `.github/workflows/deploy.yml` runs only on push to `main` (install → migration drift check → build → apply remote D1 migrations → deploy; the migrate step writes a D1 Time Travel restore bookmark to the job summary). `.github/workflows/deploy-dev.yml` runs on pushes to the `dev` branch (and manual dispatch), uses the GitHub `dev` environment with dev-only secrets (`DEV_*`), and deploys the `dev` Wrangler environment (`seamt-dev` at `dev.seamt.perkedel.org`, with separate D1/KV/queue) after applying migrations to dev D1. There are no CI lint/typecheck/tests, so run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` yourself before pushing.
 - Lint: `pnpm lint` / `pnpm lint:fix` (**oxlint**, not ESLint). `max-lines` is an **error at 600 lines** — split files rather than growing them.
 - Format: `pnpm fmt` / `pnpm fmt:check` (**oxfmt**, not Prettier). Style: no semicolons, 2-space indent, imports auto-sorted. Existing code is oxfmt-formatted — keep it that way. `*.md` and generated/migration files are ignored by oxfmt.
 - Typecheck: `pnpm typecheck` (`nuxt typecheck`, needs `.nuxt` present).
@@ -95,6 +95,7 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 
 - Local dev needs `.env` at minimum with `NUXT_SESSION_PASSWORD` (session encryption). Google login needs `NUXT_OAUTH_GOOGLE_CLIENT_ID` / `NUXT_OAUTH_GOOGLE_CLIENT_SECRET`; AI generation needs `NUXT_DEEPSEEK_API_KEY`; `NUXT_SIMULATE_GENERATION=1` fakes generation. Copy `.env.example` to start.
 - Prod secrets (`NUXT_DEEPSEEK_API_KEY`, `NUXT_SESSION_PASSWORD`, OAuth keys) are set in CI via `wrangler-action` secrets — never commit them.
+- Dev deploys use the GitHub `dev` environment with separate `DEV_*` secrets (session password, OAuth client, DeepSeek key, Cloudflare API token) copied into the dev Worker as `NUXT_*`. The Cloudflare account ID is shared.
 
 ## Repo caveats
 

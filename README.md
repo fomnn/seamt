@@ -70,7 +70,7 @@ Local D1 and KV are proxied from `wrangler.jsonc` through Wrangler, so no extern
 | `pnpm cf-typegen` | Regenerate `shared/worker-configuration.d.ts` |
 | `pnpm commit` | Commitizen conventional commit |
 
-Run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` before pushing — CI does not run them; on push to `main` it checks for missing migrations, applies pending ones to production D1, then builds and deploys. Pushes to any branch other than `main` deploy to the separate `seamt-dev` environment at `dev.seamt.perkedel.org` using its own D1, KV, and queue.
+Run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` before pushing — CI does not run them; on push to `main` it checks for missing migrations, applies pending ones to production D1, then builds and deploys. Pushes to the `dev` branch deploy to the separate `seamt-dev` environment at `dev.seamt.perkedel.org` using its own D1, KV, and queue (or run the workflow manually with `workflow_dispatch`).
 
 ### Database migrations
 
@@ -102,4 +102,16 @@ Course reads are cached in KV via `cachedFunction` wrappers in `server/db/querie
 
 Deploys target Cloudflare Workers. `pnpm deploy` builds and runs `wrangler deploy` using the root `wrangler.jsonc` (D1, KV, Queues, and the custom domain). Production secrets are set as Worker secrets and never committed.
 
-The `dev` environment in `wrangler.jsonc` is deployed automatically by `.github/workflows/deploy-dev.yml` from any non-`main` branch, including its own remote D1 migrations. Use `pnpm db:migrate:remote:dev` to apply migrations to the dev D1 manually. Dev Google login needs `https://dev.seamt.perkedel.org/auth/google` added to the OAuth client's authorized redirect URIs.
+The `dev` environment in `wrangler.jsonc` is deployed by `.github/workflows/deploy-dev.yml` on pushes to the `dev` branch (or manual dispatch), including its own remote D1 migrations. Use `pnpm db:migrate:remote:dev` to apply migrations to the dev D1 manually.
+
+Dev deploys run in the GitHub `dev` environment and use dev-only secrets so branch code never receives production credentials:
+
+| Secret | Notes |
+| --- | --- |
+| `DEV_CLOUDFLARE_API_TOKEN` | Scoped to the dev Worker, dev D1, dev KV, and dev queue |
+| `CLOUDFLARE_ACCOUNT_ID` | Shared repository secret |
+| `DEV_NUXT_SESSION_PASSWORD` | Distinct from production so dev sessions are not valid there |
+| `DEV_NUXT_OAUTH_GOOGLE_CLIENT_ID` / `_SECRET` | Separate Google OAuth client with `https://dev.seamt.perkedel.org/auth/google` as an authorized redirect URI |
+| `DEV_NUXT_DEEPSEEK_API_KEY` | Separate or capped key for dev generation |
+
+Configure the `dev` environment's deployment branch policy to allow only the `dev` branch. The workflow copies these values into the Worker under their usual `NUXT_*` names.
