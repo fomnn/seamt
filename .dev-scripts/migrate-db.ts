@@ -10,6 +10,16 @@ const TARGET = "./d1-migrations"
 const args = process.argv.slice(2)
 
 const isRemote = args.includes("--remote")
+const envIndex = args.indexOf("--env")
+const environment = envIndex === -1 ? undefined : args[envIndex + 1]
+
+if (envIndex !== -1 && !environment) {
+  console.error("❌ Missing value for --env")
+  process.exit(1)
+}
+
+const target = environment ? "DB" : "seamt"
+const envFlag = environment ? ` --env ${environment}` : ""
 
 try {
   // Setup
@@ -26,9 +36,11 @@ try {
   })
 
   // Run migration
-  console.log(`\n🚀 Running migrations to ${isRemote ? "remote" : "local"}, please wait...`)
+  console.log(
+    `\n🚀 Running migrations to ${isRemote ? "remote" : "local"}${environment ? ` (${environment})` : ""}, please wait...`,
+  )
   const { stderr } = await execPromise(
-    `wrangler d1 migrations apply seamt --${isRemote ? "remote" : "local"}`,
+    `wrangler d1 migrations apply ${target} --${isRemote ? "remote" : "local"}${envFlag}`,
   )
   if (stderr) console.warn("⚠️  Warnings:", stderr)
 
