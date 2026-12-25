@@ -74,7 +74,14 @@ body {
 .content-container ol {
   margin-bottom: 0.75rem;
   padding-left: 1.25rem;
+}
+
+.content-container ul {
   list-style-type: disc;
+}
+
+.content-container ol {
+  list-style-type: decimal;
 }
 
 .content-container li {
