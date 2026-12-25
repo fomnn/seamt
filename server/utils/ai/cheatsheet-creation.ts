@@ -5,8 +5,9 @@ import type {
 import type { QueueDispatcher } from "~~/server/types/queue"
 import type { Database } from "~~/server/utils/db"
 
-import { and, eq } from "drizzle-orm"
+import { and, eq, isNull, lte, or } from "drizzle-orm"
 import {
+  CHEATSHEET_SECTION_LEASE_MS,
   MAX_CHEATSHEET_ENTRIES,
   MAX_CHEATSHEET_SECTIONS,
 } from "~~/server/constants/resource-creation"
@@ -297,7 +298,21 @@ async function dispatchNextCheatsheetSection({
     return
   }
 
-  const nextSection = sections.find((section) => section.status !== "generated")
+  const now = Date.now()
+  const hasActiveLease = sections.some(
+    (section) =>
+      section.status === "in_progress" &&
+      section.leaseExpiresAt !== null &&
+      section.leaseExpiresAt.getTime() > now,
+  )
+
+  // Another delivery is already generating the next section; it will dispatch
+  // the following one once it commits its result.
+  if (hasActiveLease) {
+    return
+  }
+
+  const nextSection = sections.find((section) => section.status === "in_progress")
 
   if (nextSection) {
     await dispatch({
@@ -392,6 +407,8 @@ export async function processCheatsheetSectionCreation({
   db: Database
   dispatch: QueueDispatcher
 }) {
+  let claimToken: string | undefined
+
   try {
     const availability = await db.query.cheatsheetAvailabilityTable.findFirst({
       where: { cheatsheetId },
@@ -419,36 +436,82 @@ export async function processCheatsheetSectionCreation({
       return
     }
 
-    if (checkpoint.status !== "generated") {
-      const entries = await generateEntriesForSection({ availability, checkpoint, db })
-
-      await db
-        .update(cheatsheetGenerationSectionsTable)
-        .set({
-          entries,
-          status: "generated",
-          errorMessage: null,
-        })
-        .where(
-          and(
-            eq(cheatsheetGenerationSectionsTable.cheatsheetId, cheatsheetId),
-            eq(cheatsheetGenerationSectionsTable.order, order),
-          ),
-        )
-
-      // Touch the job row so the stale-generation check sees progress.
-      await db
-        .update(cheatsheetAvailabilityTable)
-        .set({ errorMessage: null })
-        .where(eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId))
-
-      console.info(`Generated cheatsheet section ${order} for ${cheatsheetId}`)
+    if (checkpoint.status === "generated") {
+      // A redelivered message after another delivery generated this section
+      // must not dispatch the next section a second time.
+      return
     }
+
+    const now = new Date()
+    const token = crypto.randomUUID()
+    const claimed = await db
+      .update(cheatsheetGenerationSectionsTable)
+      .set({
+        claimToken: token,
+        leaseExpiresAt: new Date(now.getTime() + CHEATSHEET_SECTION_LEASE_MS),
+      })
+      .where(
+        and(
+          eq(cheatsheetGenerationSectionsTable.cheatsheetId, cheatsheetId),
+          eq(cheatsheetGenerationSectionsTable.order, order),
+          eq(cheatsheetGenerationSectionsTable.status, "in_progress"),
+          or(
+            isNull(cheatsheetGenerationSectionsTable.leaseExpiresAt),
+            lte(cheatsheetGenerationSectionsTable.leaseExpiresAt, now),
+          ),
+        ),
+      )
+      .returning({ id: cheatsheetGenerationSectionsTable.id })
+
+    if (claimed.length === 0) {
+      return
+    }
+
+    claimToken = token
+
+    const entries = await generateEntriesForSection({ availability, checkpoint, db })
+
+    const updated = await db
+      .update(cheatsheetGenerationSectionsTable)
+      .set({
+        entries,
+        status: "generated",
+        errorMessage: null,
+        claimToken: null,
+        leaseExpiresAt: null,
+      })
+      .where(
+        and(
+          eq(cheatsheetGenerationSectionsTable.cheatsheetId, cheatsheetId),
+          eq(cheatsheetGenerationSectionsTable.order, order),
+          eq(cheatsheetGenerationSectionsTable.status, "in_progress"),
+          eq(cheatsheetGenerationSectionsTable.claimToken, token),
+        ),
+      )
+      .returning({ id: cheatsheetGenerationSectionsTable.id })
+
+    if (updated.length === 0) {
+      console.warn(`Cheatsheet section ${order} for ${cheatsheetId} lost its claim`)
+      return
+    }
+
+    // Touch the job row so the stale-generation check sees progress.
+    await db
+      .update(cheatsheetAvailabilityTable)
+      .set({ errorMessage: null })
+      .where(
+        and(
+          eq(cheatsheetAvailabilityTable.cheatsheetId, cheatsheetId),
+          eq(cheatsheetAvailabilityTable.status, "in_progress"),
+        ),
+      )
+
+    console.info(`Generated cheatsheet section ${order} for ${cheatsheetId}`)
 
     await dispatchNextCheatsheetSection({ cheatsheetId, db, dispatch })
   } catch (error) {
     if (!isRetryableGenerationError(error)) {
-      await markCheatsheetSectionFailed(db, cheatsheetId, order, error)
+      await markCheatsheetSectionFailed(db, cheatsheetId, order, error, claimToken)
     }
 
     handleGenerationProcessingError(error)

@@ -311,6 +311,8 @@ export const cheatsheetGenerationSectionsTable = sqliteTable(
     sourceChapterId: text("source_chapter_id"),
     status: text("status", { enum: availabilityStatusEnum }).notNull().default("in_progress"),
     errorMessage: text("error_message"),
+    claimToken: text("claim_token"),
+    leaseExpiresAt: integer("lease_expires_at", { mode: "timestamp" }),
     ...timestamps,
   },
   (table) => [
