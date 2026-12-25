@@ -18,7 +18,8 @@
     "typecheck": "nuxt typecheck",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx .dev-scripts/migrate-db.ts",
-    "db:migrate:remote": "pnpm run db:migrate --remote"
+    "db:migrate:remote": "pnpm run db:migrate --remote",
+    "db:migrate:remote:dev": "pnpm run db:migrate --remote --env dev"
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^2.0.84",

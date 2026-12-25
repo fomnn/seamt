@@ -66,11 +66,11 @@ Local D1 and KV are proxied from `wrangler.jsonc` through Wrangler, so no extern
 | `pnpm fmt` / `pnpm fmt:check` | oxfmt |
 | `pnpm typecheck` | `nuxt typecheck` (needs `.nuxt`, created by `pnpm install`) |
 | `pnpm db:generate` | Generate a Drizzle migration folder from schema changes |
-| `pnpm db:migrate` / `db:migrate:remote` | Apply migrations to local / remote D1 |
+| `pnpm db:migrate` / `db:migrate:remote` / `db:migrate:remote:dev` | Apply migrations to local / production / dev D1 |
 | `pnpm cf-typegen` | Regenerate `shared/worker-configuration.d.ts` |
 | `pnpm commit` | Commitizen conventional commit |
 
-Run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` before pushing — CI does not run them; on push to `main` it checks for missing migrations, applies pending ones to remote D1, then builds and deploys.
+Run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` before pushing — CI does not run them; on push to `main` it checks for missing migrations, applies pending ones to production D1, then builds and deploys. Pushes to any branch other than `main` deploy to the separate `seamt-dev` environment at `dev.seamt.perkedel.org` using its own D1, KV, and queue.
 
 ### Database migrations
 
@@ -101,3 +101,5 @@ Course reads are cached in KV via `cachedFunction` wrappers in `server/db/querie
 ## Deployment
 
 Deploys target Cloudflare Workers. `pnpm deploy` builds and runs `wrangler deploy` using the root `wrangler.jsonc` (D1, KV, Queues, and the custom domain). Production secrets are set as Worker secrets and never committed.
+
+The `dev` environment in `wrangler.jsonc` is deployed automatically by `.github/workflows/deploy-dev.yml` from any non-`main` branch, including its own remote D1 migrations. Use `pnpm db:migrate:remote:dev` to apply migrations to the dev D1 manually. Dev Google login needs `https://dev.seamt.perkedel.org/auth/google` added to the OAuth client's authorized redirect URIs.

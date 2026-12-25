@@ -20,8 +20,8 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 - Install: `pnpm install` (pnpm 10 pinned via `packageManager`, CI uses Node 22; runs `nuxt prepare` via postinstall, generating `.nuxt` — required before typecheck).
 - Dev: `pnpm dev` — port **3100**, not the Nuxt default. It proxies local D1/KV from `wrangler.jsonc` through Wrangler (`getPlatformProxy`, state in `.wrangler/state`), but the Nuxt dev server has no queue consumer.
 - Local Cloudflare runtime: `pnpm preview` (full build + `wrangler dev`). This runs the actual Worker, including the queue consumer, against the same local D1/KV state.
-- Build: `pnpm build`. Deploy: `pnpm deploy` (build + `wrangler deploy` from the repo root, using root `wrangler.jsonc`). Nitro also emits a generated `.output/server/wrangler.json`; it does not modify the root file.
-- CI: `.github/workflows/deploy.yml` runs only on push to `main` (install → migration drift check → build → apply remote D1 migrations → deploy; the migrate step writes a D1 Time Travel restore bookmark to the job summary). There are no CI lint/typecheck/tests, so run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` yourself before pushing.
+- Build: `pnpm build`. Deploy: `pnpm deploy` (build + `wrangler deploy` from the repo root using root `wrangler.jsonc`). `nitro.cloudflare.deployConfig` is disabled so Wrangler uses the root config directly and named environments work.
+- CI: `.github/workflows/deploy.yml` runs only on push to `main` (install → migration drift check → build → apply remote D1 migrations → deploy; the migrate step writes a D1 Time Travel restore bookmark to the job summary). `.github/workflows/deploy-dev.yml` runs on pushes to any other branch and deploys the `dev` Wrangler environment (`seamt-dev` at `dev.seamt.perkedel.org`, with separate D1/KV/queue) after applying migrations to dev D1. There are no CI lint/typecheck/tests, so run `pnpm lint`, `pnpm fmt:check`, and `pnpm typecheck` yourself before pushing.
 - Lint: `pnpm lint` / `pnpm lint:fix` (**oxlint**, not ESLint). `max-lines` is an **error at 600 lines** — split files rather than growing them.
 - Format: `pnpm fmt` / `pnpm fmt:check` (**oxfmt**, not Prettier). Style: no semicolons, 2-space indent, imports auto-sorted. Existing code is oxfmt-formatted — keep it that way. `*.md` and generated/migration files are ignored by oxfmt.
 - Typecheck: `pnpm typecheck` (`nuxt typecheck`, needs `.nuxt` present).
@@ -43,7 +43,7 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 ## DB / migrations (biggest gotcha)
 
 - Schema lives in `server/db/schema.ts`; `pnpm db:generate` (drizzle-kit) writes folder-per-migration under `server/db/migrations/<ts>_<name>/`.
-- Wrangler D1 needs flat `.sql` files, so **never run `wrangler d1 migrations apply` directly**. Use `pnpm db:migrate` (local) or `pnpm db:migrate:remote` (prod): `.dev-scripts/migrate-db.ts` copies each folder's `migration.sql` into a temp `d1-migrations/`, applies via wrangler, then cleans up.
+- Wrangler D1 needs flat `.sql` files, so **never run `wrangler d1 migrations apply` directly**. Use `pnpm db:migrate` (local), `pnpm db:migrate:remote` (prod), or `pnpm db:migrate:remote:dev` (dev environment): `.dev-scripts/migrate-db.ts` copies each folder's `migration.sql` into a temp `d1-migrations/`, applies via wrangler, then cleans up.
 - Don't hand-edit already-applied migrations. Some folders (e.g. `20260321161000_profile_owner_unique/`) intentionally have no `snapshot.json` — that is fine.
 - `useDatabase(...)` accepts either an `H3Event` or a raw `D1Database` and returns a Drizzle instance with relations bound. Both forms appear in the codebase.
 - Run `pnpm db:migrate` before `pnpm dev`/`pnpm preview` on a fresh checkout. CI fails if `pnpm db:generate` would create a migration that is not committed, then applies pending migrations to remote D1 before deploying (a D1 Time Travel restore bookmark is printed in the job summary). `pnpm deploy` locally still does **not** apply migrations; use `pnpm db:migrate:remote`. Migrations run while the previous Worker and queue consumer may still serve traffic, so keep them additive/backward-compatible (expand/contract for renames and drops).
@@ -94,4 +94,4 @@ Seamt is an AI platform: type any topic and it generates structured learning mat
 
 ## Repo caveats
 
-- `.output/`, `.nuxt/`, `.wrangler/`, `d1-migrations/`, `node_modules/`, and `.env` are gitignored build/state dirs; don't edit generated files by hand. `.output/server/wrangler.json` and `shared/worker-configuration.d.ts` are generated.
+- `.output/`, `.nuxt/`, `.wrangler/`, `d1-migrations/`, `node_modules/`, and `.env` are gitignored build/state dirs; don't edit generated files by hand. `shared/worker-configuration.d.ts` is generated.
