@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["import", "typescript", "promise"],
+  "plugins": ["typescript", "promise"],
   "categories": {
     "correctness": "deny",
     "suspicious": "deny",
