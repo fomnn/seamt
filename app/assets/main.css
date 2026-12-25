@@ -162,12 +162,15 @@ body {
 @page {
   size: A4;
   margin: 14mm 16mm;
+  background: var(--cheat-doc-bg, #fff);
 }
 
 @media print {
   html,
   body {
-    background: #fff !important;
+    background: var(--cheat-doc-bg, #fff) !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .cheatsheet-page {

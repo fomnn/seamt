@@ -18,14 +18,13 @@ const props = defineProps<{
   sections: CheatsheetSection[]
   sourceCourse?: { id: string; topic: string } | null
   sourceCourseTo?: string
-  themeVariables: Record<string, string>
 }>()
 
 const { t } = useI18n()
 </script>
 
 <template>
-  <article class="cheatsheet-doc mx-auto w-full max-w-5xl" :style="props.themeVariables">
+  <article class="cheatsheet-doc mx-auto w-full max-w-5xl">
     <header class="cheatsheet-doc__header">
       <p class="cheatsheet-doc__eyebrow">
         {{ t("pages.cheatsheet.header.headline") }}

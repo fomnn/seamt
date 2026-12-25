@@ -68,6 +68,17 @@ const activeThemeVariables = computed(() =>
   mode.value === "dark" ? activeTheme.value.darkVariables : activeTheme.value.variables,
 )
 
+// Theme variables live on <html> so the compiled `@page` rule can paint the
+// printed page margins with the same background as the document.
+useHead({
+  htmlAttrs: {
+    style: () =>
+      Object.entries(activeThemeVariables.value)
+        .map(([key, value]) => `${key}:${value}`)
+        .join(";"),
+  },
+})
+
 const modeOptions = computed(() => [
   {
     value: "light" as const,
@@ -218,7 +229,6 @@ useSeoMeta({
       :sections="data.sections"
       :source-course="data.sourceCourse"
       :source-course-to="sourceCourseTo"
-      :theme-variables="activeThemeVariables"
     />
   </div>
 </template>
