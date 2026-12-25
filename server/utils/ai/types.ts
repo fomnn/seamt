@@ -10,6 +10,7 @@ export interface CreateCheatsheetInput {
   cheatsheetId: string
   userId: string
   visibility: "public" | "private"
+  sourceCourseId?: string
 }
 
 export interface GeneratedSubChapter {

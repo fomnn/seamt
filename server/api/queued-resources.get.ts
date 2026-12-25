@@ -52,12 +52,15 @@ export default eventHandler(async (event) => {
       resource.createdAt !== null &&
       resource.createdAt.getTime() < staleBefore,
   )
-  const staleCheatsheets = cheatsheetsAvailability.filter(
-    (resource) =>
-      resource.status === "in_progress" &&
-      resource.createdAt !== null &&
-      resource.createdAt.getTime() < staleBefore,
-  )
+  const staleCheatsheets = cheatsheetsAvailability.filter((resource) => {
+    if (resource.status !== "in_progress") {
+      return false
+    }
+
+    const lastProgress = resource.updatedAt ?? resource.createdAt
+
+    return lastProgress !== null && lastProgress.getTime() < staleBefore
+  })
 
   if (staleCourses.length > 0) {
     await db
@@ -89,16 +92,20 @@ export default eventHandler(async (event) => {
   ])
 
   const resourcesAvailability = [
-    ...coursesAvailability.map((resource) =>
-      staleIds.has(resource.id)
+    ...coursesAvailability.map((resource) => ({
+      ...(staleIds.has(resource.id)
         ? { ...resource, status: "failed" as const, errorMessage: "Generation timed out" }
-        : resource,
-    ),
-    ...cheatsheetsAvailability.map((resource) =>
-      staleIds.has(resource.id)
+        : resource),
+      type: "course" as const,
+      resourceId: resource.courseId,
+    })),
+    ...cheatsheetsAvailability.map((resource) => ({
+      ...(staleIds.has(resource.id)
         ? { ...resource, status: "failed" as const, errorMessage: "Generation timed out" }
-        : resource,
-    ),
+        : resource),
+      type: "cheatsheet" as const,
+      resourceId: resource.cheatsheetId,
+    })),
   ].toSorted((a, b) => {
     if (!a.createdAt || !b.createdAt) {
       return 0

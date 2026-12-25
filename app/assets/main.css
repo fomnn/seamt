@@ -37,6 +37,146 @@ body {
   --ui-border-inverted: var(--ui-color-neutral-900);
 }
 
+.content-container h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.content-container h2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.content-container h3 {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.content-container h4 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.content-container p {
+  margin-bottom: 0.75rem;
+  line-height: 1.625;
+}
+
+.content-container ul,
+.content-container ol {
+  margin-bottom: 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.content-container ul {
+  list-style-type: disc;
+}
+
+.content-container ol {
+  list-style-type: decimal;
+}
+
+.content-container li {
+  margin-bottom: 0.25rem;
+}
+
+.content-container blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 3px solid rgba(255, 255, 255, 0.4);
+  background-color: rgba(255, 255, 255, 0.05);
+  font-style: italic;
+}
+
+.content-container pre {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: rgb(28, 38, 61);
+  color: #f8fafc;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.content-container pre code {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.95em;
+  background: rgb(28, 38, 61);
+}
+
+.content-container code {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  background: rgba(28, 40, 92, 0.7);
+  color: #f8fafc;
+}
+
+.content-container table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+
+.content-container table th,
+.content-container table td {
+  padding: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  text-align: left;
+}
+
+.content-container table thead {
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+.content-container table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.content-container figure {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.content-container figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+@page {
+  size: A4;
+  margin: 14mm 16mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .cheatsheet-page {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
 .dark {
   --ui-primary: var(--ui-color-primary-400);
   --ui-secondary: var(--ui-color-secondary-400);

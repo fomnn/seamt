@@ -5,7 +5,7 @@ import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 const { t } = useI18n()
 const route = useTypedLocaleRoute("courses-courseId-overview")
 const localePath = useLocalePath()
-const { loggedIn } = useUserSession()
+const { loggedIn, user } = useUserSession()
 
 const { data: course, error: courseError } = await useFetch(
   `/api/courses/${route.params.courseId as NotAnEmptyString}`,
@@ -52,6 +52,10 @@ const items = computed(
 
 const courseTitle = computed(() => course.value?.topic)
 const courseDescription = computed(() => course.value?.description)
+const isOwner = computed(() => Boolean(user.value && course.value?.userId === user.value.id))
+const createCheatsheetTo = computed(
+  () => `${localePath("generate")}?type=cheatsheet&courseId=${route.params.courseId}`,
+)
 
 useSeoMeta({
   title: computed(() =>
@@ -70,6 +74,12 @@ useSeoMeta({
 <template>
   <UContainer class="space-y-8">
     <UPageHeader :description="courseDescription" headline="Course Overview" :title="courseTitle" />
+
+    <div v-if="isOwner" class="flex justify-end">
+      <UButton :to="createCheatsheetTo" icon="solar:document-text-line-duotone" variant="soft">
+        {{ $t("pages.course-overview.create_cheatsheet") }}
+      </UButton>
+    </div>
 
     <div v-if="loggedIn && progress" class="space-y-2">
       <div class="flex items-center justify-between text-sm">

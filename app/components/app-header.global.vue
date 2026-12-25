@@ -45,7 +45,7 @@ async function logout() {
 </script>
 
 <template>
-  <UHeader mode="modal" title="Seamt">
+  <UHeader class="print:hidden" mode="modal" title="Seamt">
     <UNavigationMenu :items="items" />
 
     <template #body>

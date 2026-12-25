@@ -20,11 +20,19 @@ export interface GenerateCheatsheetMessage {
   cheatsheetId: string
   userId: string
   visibility: "public" | "private"
+  sourceCourseId?: string
+}
+
+export interface GenerateCheatsheetSectionMessage {
+  type: "generate_cheatsheet_section"
+  cheatsheetId: string
+  order: number
 }
 
 export type QueueMessage =
   | GenerateCourseMessage
   | GenerateCourseChapterMessage
   | GenerateCheatsheetMessage
+  | GenerateCheatsheetSectionMessage
 
 export type QueueDispatcher = (message: QueueMessage) => Promise<void>

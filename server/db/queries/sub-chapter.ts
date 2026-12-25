@@ -1,7 +1,7 @@
 import type { H3Event } from "h3"
 
 import { CACHED_FUNCTION_NAMES } from "~~/server/constants/cache"
-import { sanitizeGeneratedHtml } from "~~/server/utils/sanitize-html"
+import { sanitizeGeneratedHtml } from "~~/shared/utils/sanitize-html"
 
 export const cachedSubChaptersByChapterId = cachedFunction(
   async (event: H3Event, chapterId: string) => {

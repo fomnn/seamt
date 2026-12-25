@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import type { NotAnEmptyString } from "~/types/NotAnEmptyString"
 import { NuxtLink } from "#components"
 
 const {
-  courseId,
+  resourceId,
+  resourceType,
   isPublic,
   to,
   editable = false,
   author,
 } = defineProps<{
-  courseId: string
+  resourceId: string
+  resourceType: "course" | "cheatsheet"
   title: string
   description: string
   to: string
@@ -19,30 +20,26 @@ const {
   author?: string
 }>()
 
+const { t } = useI18n()
+
 const isOpen = ref(false)
 const menuRef = ref(null)
 
+const apiBase = computed(() =>
+  resourceType === "course" ? `/api/courses/${resourceId}` : `/api/cheatsheets/${resourceId}`,
+)
+
 function toggleMenu() {
   isOpen.value = !isOpen.value
-}
-
-async function refreshCourses() {
-  await refreshNuxtData(["my-courses", "courses"])
 }
 
 async function handleUpdateVisibility() {
   isOpen.value = false
   if (!editable) return
 
-  if (isPublic) {
-    await $fetch(`/api/courses/${courseId as NotAnEmptyString}/update-to-private`, {
-      method: "POST",
-    })
-  } else {
-    await $fetch(`/api/courses/${courseId as NotAnEmptyString}/update-to-public`, {
-      method: "POST",
-    })
-  }
+  await $fetch(`${apiBase.value}/update-to-${isPublic ? "private" : "public"}`, {
+    method: "POST",
+  })
 
   await refreshNuxtData()
 }
@@ -51,11 +48,11 @@ async function handleDelete() {
   isOpen.value = false
   if (!editable) return
 
-  await $fetch(`/api/courses/${courseId as NotAnEmptyString}`, {
+  await $fetch(apiBase.value, {
     method: "DELETE",
   })
 
-  await refreshCourses()
+  await refreshNuxtData()
 }
 
 onClickOutside(menuRef, () => {
@@ -102,14 +99,18 @@ onClickOutside(menuRef, () => {
               @click.stop="handleUpdateVisibility"
             >
               <UIcon :name="isPublic ? 'i-lucide-lock' : 'i-lucide-globe'" class="mr-3 h-4 w-4" />
-              {{ isPublic ? "Ubah ke Privat" : "Ubah ke Publik" }}
+              {{
+                isPublic
+                  ? t("common.resource_actions.make_private")
+                  : t("common.resource_actions.make_public")
+              }}
             </button>
             <button
               class="flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700"
               @click.stop="handleDelete"
             >
               <UIcon name="i-lucide-trash" class="mr-3 h-4 w-4" />
-              Hapus
+              {{ t("common.resource_actions.delete") }}
             </button>
           </div>
         </Transition>
@@ -124,7 +125,7 @@ onClickOutside(menuRef, () => {
         {{ description }}
       </p>
       <div v-if="author" class="text-xs text-gray-500 dark:text-gray-400 mt-3">
-        <Icon name="solar:user-hand-up-linear" /> oleh
+        <Icon name="solar:user-hand-up-linear" /> {{ t("common.by") }}
         <span class="font-medium capitalize">{{ author }}</span>
       </div>
     </div>

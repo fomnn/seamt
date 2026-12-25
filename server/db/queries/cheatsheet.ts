@@ -12,8 +12,11 @@ export const cachedCheatsheet = cachedFunction(
       },
       with: {
         sections: {
+          orderBy: { order: "asc" },
           with: {
-            entries: true,
+            entries: {
+              orderBy: { order: "asc" },
+            },
           },
         },
       },

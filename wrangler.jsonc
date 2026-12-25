@@ -3,7 +3,7 @@
   "name": "seamt",
   "main": ".output/server/index.mjs",
   "compatibility_date": "2025-10-20",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "no_nodejs_compat_v2"],
   "assets": {
     "directory": ".output/public",
     "binding": "ASSETS",
@@ -57,6 +57,47 @@
       "enabled": true,
       "persist": true,
       "head_sampling_rate": 1,
+    },
+  },
+  "env": {
+    "dev": {
+      "name": "seamt-dev",
+      "routes": [
+        {
+          "pattern": "dev.seamt.perkedel.org",
+          "custom_domain": true,
+        },
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "seamt-dev",
+          "database_id": "7978e07a-df83-42c9-b2ec-18c71d7a9c33",
+          "migrations_dir": "./d1-migrations",
+        },
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "KV_CACHE",
+          "id": "d150fa272ccb40e098a25f8d2ab01a3f",
+        },
+      ],
+      "queues": {
+        "producers": [
+          {
+            "queue": "seamt-resource-creation-queue-dev",
+            "binding": "RESOURCE_CREATION_QUEUE",
+          },
+        ],
+        "consumers": [
+          {
+            "queue": "seamt-resource-creation-queue-dev",
+            "max_batch_size": 1,
+            "max_retries": 3,
+            "retry_delay": 30,
+          },
+        ],
+      },
     },
   },
 }

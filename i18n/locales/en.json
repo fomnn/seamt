@@ -5,7 +5,32 @@
     "login": "Login",
     "logout": "Logout",
     "generating": "Generating",
-    "load_more": "Load more"
+    "load_more": "Load more",
+    "by": "by",
+    "resource_actions": {
+      "make_public": "Make public",
+      "make_private": "Make private",
+      "delete": "Delete"
+    },
+    "generation": {
+      "unknown_reason": "please try again.",
+      "course_completed": {
+        "title": "Course completed",
+        "description": "The course \"{topic}\" is ready."
+      },
+      "cheatsheet_completed": {
+        "title": "Cheatsheet completed",
+        "description": "The cheatsheet \"{topic}\" is ready."
+      },
+      "course_failed": {
+        "title": "Course generation failed",
+        "description": "The course \"{topic}\" failed to generate: {reason}"
+      },
+      "cheatsheet_failed": {
+        "title": "Cheatsheet generation failed",
+        "description": "The cheatsheet \"{topic}\" failed to generate: {reason}"
+      }
+    }
   },
   "nav": {
     "home": "Home",
@@ -21,6 +46,12 @@
     "chapters_done": "chapters completed"
   },
   "pages": {
+    "resources": {
+      "tabs": {
+        "courses": "Courses",
+        "cheatsheets": "Cheatsheets"
+      }
+    },
     "resources-mine": {
       "meta": {
         "title": "My Resources | Seamt",
@@ -33,7 +64,9 @@
       },
       "empty": {
         "title": "You haven't created any resources yet",
-        "description": "Generate your first course or cheatsheet to get started."
+        "description": "Generate your first course or cheatsheet to get started.",
+        "cheatsheet_title": "You haven't created any cheatsheets yet",
+        "cheatsheet_description": "Generate a cheatsheet from a topic or from one of your courses to get started."
       }
     },
     "resources-public": {
@@ -52,7 +85,9 @@
       },
       "empty": {
         "title": "No public resources yet",
-        "description": "Be the first to create and share learning materials."
+        "description": "Be the first to create and share learning materials.",
+        "cheatsheet_title": "No public cheatsheets yet",
+        "cheatsheet_description": "Be the first to create and share a cheatsheet."
       }
     },
     "resources-queued": {
@@ -61,14 +96,32 @@
         "description": "View the status of your resources being generated."
       },
       "header": {
-        "title": "Courses Being Generated",
-        "description": "List of courses being generated"
+        "title": "Resources Being Generated",
+        "description": "Track courses and cheatsheets while they are being generated"
       },
       "table": {
         "topic": "Topic",
         "type": "Type",
         "status": "Status",
         "requested_at": "Requested At"
+      },
+      "type": {
+        "course": "Course",
+        "cheatsheet": "Cheatsheet"
+      },
+      "status": {
+        "in_progress": "In Progress",
+        "failed": "Failed",
+        "generated": "Generated"
+      },
+      "retry": "Retry",
+      "retry_queued": {
+        "title": "Retry queued",
+        "description": "Generating \"{topic}\" again."
+      },
+      "retry_failed": {
+        "title": "Retry failed",
+        "description": "Please try again."
       },
       "empty": {
         "title": "Nothing in the queue",
@@ -190,6 +243,27 @@
         "description": "Enter a topic and AI will handle the rest."
       },
       "form": {
+        "type": {
+          "label": "What do you want to create?",
+          "options": {
+            "course": "Course",
+            "cheatsheet": "Cheatsheet"
+          }
+        },
+        "source": {
+          "label": "Cheatsheet source",
+          "description": "Create a cheatsheet from a new topic or condense one of your courses.",
+          "options": {
+            "topic": "From a topic",
+            "course": "From a course"
+          },
+          "course": {
+            "label": "Course",
+            "description": "Choose one of your finished courses. The cheatsheet uses its chapters as sections.",
+            "placeholder": "Select a course",
+            "empty": "You don't have any finished courses yet. Create a course first."
+          }
+        },
         "topic": {
           "label": "Topic",
           "description": "What do you want to learn about? (e.g. 'Advanced Vue Composition API', 'Cooking Pasta')",
@@ -216,7 +290,7 @@
       },
       "alert": {
         "title": "You're not logged in yet!",
-        "description": "You have to logged in first to generate you own course",
+        "description": "Log in first to generate your own course or cheatsheet",
         "buttons": {
           "login": "Login"
         }
@@ -234,6 +308,10 @@
         "generating_cheatsheet": {
           "title": "Generating cheatsheet",
           "description": "Please wait while we generate your cheatsheet"
+        },
+        "generating_cheatsheet_from_course": {
+          "title": "Generating cheatsheet from course",
+          "description": "Please wait while we condense \"{course}\" into a cheatsheet"
         }
       }
     },
@@ -245,6 +323,7 @@
       "header": {
         "headline": "Course Overview"
       },
+      "create_cheatsheet": "Create cheatsheet",
       "progress": {
         "label": "Course progress",
         "done": "Completed"
@@ -297,6 +376,26 @@
       },
       "header": {
         "headline": "Cheatsheet"
+      },
+      "source_course": "Generated from course:",
+      "print": {
+        "theme_label": "Color template",
+        "mode_label": "Mode",
+        "modes": {
+          "light": "Light",
+          "dark": "Dark"
+        },
+        "theme_hint": "Enable \"Background graphics\" and disable browser headers/footers in the print dialog for the best result.",
+        "dark_hint": "For a dark PDF, keep \"Background graphics\" enabled; otherwise light text may be unreadable on a white page.",
+        "button": "Print / Save as PDF",
+        "themes": {
+          "blue": "Blue",
+          "purple": "Purple",
+          "teal": "Teal",
+          "amber": "Amber",
+          "rose": "Rose",
+          "mono": "Monochrome"
+        }
       }
     }
   }

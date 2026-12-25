@@ -79,7 +79,7 @@ export default defineNuxtConfig({
       cache: { driver: "cloudflare-kv-binding", binding: "KV_CACHE" },
     },
     cloudflare: {
-      deployConfig: true,
+      deployConfig: false,
       nodeCompat: true,
     },
   },

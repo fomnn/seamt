@@ -15,10 +15,12 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
+    "code-check": "pnpm lint && pnpm fmt:check",
     "typecheck": "nuxt typecheck",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx .dev-scripts/migrate-db.ts",
-    "db:migrate:remote": "pnpm run db:migrate --remote"
+    "db:migrate:remote": "pnpm run db:migrate --remote",
+    "db:migrate:remote:dev": "pnpm run db:migrate --remote --env dev"
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^2.0.84",
@@ -40,6 +42,8 @@
     "animejs": "^4.5.0",
     "consola": "^3.4.2",
     "drizzle-orm": "1.0.0-rc.6",
+    "katex": "^0.19.1",
+    "marked": "^18.4.0",
     "nuxt": "^4.7.1",
     "nuxt-auth-utils": "0.5.28",
     "pinia": "^3.0.4",
@@ -60,20 +64,5 @@
     "vue-tsc": "^3.3.14",
     "wrangler": "^4.171.0"
   },
-  "packageManager": "pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32",
-  "pnpm": {
-    "overrides": {
-      "citty": "0.1.6"
-    },
-    "onlyBuiltDependencies": [
-      "@parcel/watcher",
-      "@tailwindcss/oxide",
-      "esbuild",
-      "msgpackr-extract",
-      "sharp",
-      "unrs-resolver",
-      "vue-demi",
-      "workerd"
-    ]
-  }
+  "packageManager": "pnpm@12.30.1"
 }

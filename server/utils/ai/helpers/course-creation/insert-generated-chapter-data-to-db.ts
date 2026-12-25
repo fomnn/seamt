@@ -7,7 +7,7 @@ import {
   courseQuizzesTable,
   courseSubChaptersTable,
 } from "~~/server/db/schema"
-import { sanitizeGeneratedHtml } from "~~/server/utils/sanitize-html"
+import { sanitizeGeneratedHtml } from "~~/shared/utils/sanitize-html"
 
 import type { GeneratedChapter } from "../../course-creation"
 

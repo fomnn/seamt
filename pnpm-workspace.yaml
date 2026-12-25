@@ -1,11 +1,21 @@
 packages:
   - "."
 
-onlyBuiltDependencies:
-  - "@parcel/watcher"
-  - "@tailwindcss/oxide"
-  - esbuild
-  - msgpackr-extract
-  - sharp
-  - unrs-resolver
-  - vue-demi
+overrides:
+  "@tiptap/core": "3.35.1"
+  "@tiptap/pm": "3.35.1"
+  citty: "0.1.6"
+
+allowBuilds:
+  "@parcel/watcher": true
+  "@tailwindcss/oxide": true
+  esbuild: true
+  msgpackr-extract: true
+  sharp: true
+  unrs-resolver: true
+  vue-demi: true
+  workerd: true
+
+permissions:
+  drizzle-kit:
+    skills: false

@@ -1,8 +1,10 @@
 import { FilterXSS } from "xss"
 
-// Mirrors the tags the course-creation prompt allows. Anything outside this
-// list is stripped; scripts and other dangerous containers are removed with
-// their contents. The `xss` package also rejects javascript: URLs on href/src.
+// Allowlist for generated HTML. Course subchapter HTML uses these tags directly;
+// cheatsheet Markdown is rendered to HTML with `marked` and then sanitized here
+// before display. Anything outside this list is stripped; scripts and other
+// dangerous containers are removed with their contents. The `xss` package also
+// rejects javascript: URLs on href/src.
 const allowedTags: Record<string, string[]> = {
   a: ["href", "title"],
   blockquote: [],
@@ -12,6 +14,7 @@ const allowedTags: Record<string, string[]> = {
   col: [],
   colgroup: [],
   dd: [],
+  del: [],
   div: [],
   dl: [],
   dt: [],

@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import type { InferOutput } from "valibot"
-import type { GenerationBodySchema } from "~~/shared/validations/course-creation"
+type CourseOption = {
+  id: string
+  topic: string
+}
 
 const { t } = useI18n()
 const { loggedIn } = useUserSession()
@@ -8,48 +10,142 @@ const toast = useToast()
 const formGenerateRef = useTemplateRef("formGenerateRef")
 const { addResource } = useRecentlyQueuedResourcesStore()
 const localePath = useLocalePath()
+const route = useRoute()
 
+const generationType = ref<GenerationType>("course")
+const cheatsheetSource = ref<"topic" | "course">("topic")
 const topic = ref("")
+const sourceCourseId = ref("")
 const visibility = ref<"public" | "private">("private")
-
 const isLoading = ref(false)
-let generationType: GenerationType
 
-function submitGenerateCourseButtonClicked(type: GenerationType) {
-  generationType = type
+const queryType = route.query.type
+if (queryType === "course" || queryType === "cheatsheet") {
+  generationType.value = queryType
+}
+
+const queryCourseId = route.query.courseId
+if (typeof queryCourseId === "string" && queryCourseId) {
+  generationType.value = "cheatsheet"
+  cheatsheetSource.value = "course"
+  sourceCourseId.value = queryCourseId
+}
+
+const requestFetch = useRequestFetch()
+
+const { data: courses, execute: loadCourseOptions } = await useAsyncData(
+  "course-options",
+  () => requestFetch<CourseOption[]>("/api/courses/options"),
+  {
+    immediate: false,
+    default: () => [],
+  },
+)
+
+if (loggedIn.value) {
+  await loadCourseOptions()
+}
+
+const courseOptions = computed(() =>
+  (courses.value ?? []).map((course) => ({
+    label: course.topic,
+    value: course.id,
+  })),
+)
+
+const selectedCourse = computed(
+  () => courses.value?.find((course) => course.id === sourceCourseId.value) ?? null,
+)
+
+const canSubmit = computed(() => {
+  if (!loggedIn.value || isLoading.value) {
+    return false
+  }
+
+  if (generationType.value === "course") {
+    return topic.value.trim().length >= 3
+  }
+
+  if (cheatsheetSource.value === "course") {
+    return Boolean(sourceCourseId.value)
+  }
+
+  return topic.value.trim().length >= 3
+})
+
+function submitGenerate() {
   formGenerateRef.value?.submit()
 }
 
-async function generateCourse() {
-  isLoading.value = true
-
-  const body: InferOutput<typeof GenerationBodySchema> = {
-    topic: topic.value,
-    type: generationType,
-    visibility: visibility.value,
+async function generateResource() {
+  if (!canSubmit.value) {
+    return
   }
 
+  isLoading.value = true
+
+  const body =
+    generationType.value === "course"
+      ? {
+          type: "course" as const,
+          topic: topic.value.trim(),
+          visibility: visibility.value,
+        }
+      : cheatsheetSource.value === "course"
+        ? {
+            type: "cheatsheet" as const,
+            sourceCourseId: sourceCourseId.value,
+            visibility: visibility.value,
+          }
+        : {
+            type: "cheatsheet" as const,
+            topic: topic.value.trim(),
+            visibility: visibility.value,
+          }
+
   try {
-    const { courseAvailability } = await $fetch("/api/generate", {
+    const { courseAvailability, cheatsheetAvailability } = await $fetch("/api/generate", {
       method: "POST",
       body,
     })
 
     if (courseAvailability) {
-      addResource(courseAvailability.courseId, topic.value)
+      addResource({
+        type: "course",
+        id: courseAvailability.courseId,
+        topic: courseAvailability.topic,
+      })
     }
 
-    toast.add({
-      title:
-        generationType === "course"
-          ? t("pages.generate.toast.generating_course.title")
-          : t("pages.generate.toast.generating_cheatsheet.title"),
-      description:
-        generationType === "course"
-          ? t("pages.generate.toast.generating_course.description")
-          : t("pages.generate.toast.generating_cheatsheet.description"),
-      color: "info",
-    })
+    if (cheatsheetAvailability) {
+      addResource({
+        type: "cheatsheet",
+        id: cheatsheetAvailability.cheatsheetId,
+        topic: cheatsheetAvailability.topic,
+      })
+    }
+
+    if (generationType.value === "course") {
+      toast.add({
+        title: t("pages.generate.toast.generating_course.title"),
+        description: t("pages.generate.toast.generating_course.description"),
+        color: "info",
+      })
+    } else if (cheatsheetSource.value === "course") {
+      toast.add({
+        title: t("pages.generate.toast.generating_cheatsheet_from_course.title"),
+        description: t("pages.generate.toast.generating_cheatsheet_from_course.description", {
+          course: selectedCourse.value?.topic ?? t("pages.generate.form.source.course.label"),
+        }),
+        color: "info",
+      })
+    } else {
+      toast.add({
+        title: t("pages.generate.toast.generating_cheatsheet.title"),
+        description: t("pages.generate.toast.generating_cheatsheet.description"),
+        color: "info",
+      })
+    }
   } catch (error) {
     toast.add({
       title: "Generation failed",
@@ -60,6 +156,32 @@ async function generateCourse() {
     isLoading.value = false
   }
 }
+
+const typeItems = computed(() => [
+  {
+    label: t("pages.generate.form.type.options.course"),
+    value: "course",
+    icon: "solar:book-2-line-duotone",
+  },
+  {
+    label: t("pages.generate.form.type.options.cheatsheet"),
+    value: "cheatsheet",
+    icon: "solar:document-text-line-duotone",
+  },
+])
+
+const sourceItems = computed(() => [
+  {
+    label: t("pages.generate.form.source.options.topic"),
+    value: "topic",
+    icon: "solar:text-field-focus-line-duotone",
+  },
+  {
+    label: t("pages.generate.form.source.options.course"),
+    value: "course",
+    icon: "solar:course-up-line-duotone",
+  },
+])
 
 useSeoMeta({
   title: t("pages.generate.meta.title"),
@@ -95,8 +217,77 @@ useSeoMeta({
       :title="$t('pages.generate.alert.title')"
       variant="soft"
     />
-    <UForm ref="formGenerateRef" class="space-y-6" @submit.prevent="generateCourse">
+    <UForm ref="formGenerateRef" class="space-y-6" @submit.prevent="generateResource">
+      <UFormField :label="$t('pages.generate.form.type.label')" name="type">
+        <UTabs
+          v-model="generationType"
+          class="w-full"
+          :content="false"
+          :disabled="!loggedIn"
+          :items="typeItems"
+        />
+      </UFormField>
+
+      <template v-if="generationType === 'cheatsheet'">
+        <UFormField
+          :description="$t('pages.generate.form.source.description')"
+          :label="$t('pages.generate.form.source.label')"
+          name="cheatsheetSource"
+        >
+          <UTabs
+            v-model="cheatsheetSource"
+            class="w-full"
+            :content="false"
+            :disabled="!loggedIn"
+            :items="sourceItems"
+          />
+        </UFormField>
+
+        <UFormField
+          v-if="cheatsheetSource === 'course'"
+          :description="$t('pages.generate.form.source.course.description')"
+          :label="$t('pages.generate.form.source.course.label')"
+          name="sourceCourseId"
+          required
+        >
+          <USelect
+            v-model="sourceCourseId"
+            class="w-full"
+            :disabled="!loggedIn"
+            icon="solar:course-up-line-duotone"
+            :items="courseOptions"
+            :placeholder="$t('pages.generate.form.source.course.placeholder')"
+            size="lg"
+          />
+          <template #help>
+            <span v-if="courseOptions.length === 0">
+              {{ $t("pages.generate.form.source.course.empty") }}
+            </span>
+          </template>
+        </UFormField>
+
+        <UFormField
+          v-if="cheatsheetSource === 'topic'"
+          :description="$t('pages.generate.form.topic.description')"
+          :label="$t('pages.generate.form.topic.label')"
+          name="topic"
+          required
+        >
+          <UInput
+            id="topic"
+            v-model="topic"
+            class="w-full"
+            :disabled="!loggedIn"
+            icon="solar:text-field-focus-line-duotone"
+            :placeholder="$t('pages.generate.form.topic.placeholder')"
+            size="lg"
+            type="text"
+          />
+        </UFormField>
+      </template>
+
       <UFormField
+        v-else
         :description="$t('pages.generate.form.topic.description')"
         :label="$t('pages.generate.form.topic.label')"
         name="topic"
@@ -128,22 +319,21 @@ useSeoMeta({
         <span>{{ $t("pages.generate.info") }}</span>
       </div>
       <div class="flex gap-3">
-        <!-- <UButton
-          class="cursor-pointer"
-          color="neutral"
-          :disabled="!loggedIn || isLoading"
-          icon="solar:document-text-line-duotone"
-          :label="$t('pages.generate.form.buttons.generate_cheatsheet')"
-          variant="ghost"
-          @click="submitGenerateCourseButtonClicked('cheatsheet')"
-        /> -->
         <UButton
           class="cursor-pointer"
-          :disabled="!loggedIn || isLoading"
-          icon="solar:play-stream-line-duotone"
-          :label="$t('pages.generate.form.buttons.generate_course')"
+          :disabled="!canSubmit"
+          :icon="
+            generationType === 'course'
+              ? 'solar:play-stream-line-duotone'
+              : 'solar:document-text-line-duotone'
+          "
+          :label="
+            generationType === 'course'
+              ? $t('pages.generate.form.buttons.generate_course')
+              : $t('pages.generate.form.buttons.generate_cheatsheet')
+          "
           :loading="isLoading"
-          @click="submitGenerateCourseButtonClicked('course')"
+          @click="submitGenerate"
         />
       </div>
     </div>
